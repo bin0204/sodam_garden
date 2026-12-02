@@ -189,6 +189,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--chija);outline-
 .cell img{width:74%;height:74%;margin-bottom:10px}
 .cell.dim{background:#ece4d0}
 .cell.dim img{filter:brightness(0);opacity:.16}
+.cell.gift{background:#fff3cf;box-shadow:inset 0 0 0 2px var(--chija),0 2px 0 var(--chija-d)}
+#nav .dot.num{width:auto;min-width:19px;height:19px;padding:0 5px;border-radius:10px;top:-7px;right:-5px;font:400 12px/19px var(--f-d);color:#fff;text-align:center}
 .cell.cur{box-shadow:inset 0 0 0 2.5px var(--chija),0 2px 0 var(--chija-d);background:#fff3cf}
 .cell small{position:absolute;bottom:2px;left:2px;right:2px;text-align:center;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pick{flex:1;border-radius:12px;padding:10px 4px;background:var(--btn-g);border:1.5px solid #cdb886;box-shadow:0 3px 0 #bfa670;font-family:var(--f-d);display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;margin-bottom:3px}
@@ -317,6 +319,7 @@ const SAVE='sodam-garden-save-v1';
 /* 소식: 큰 패치를 올릴 때 맨 앞에 한 묶음을 넣고 n을 1 올림(작은 고침은 넣지 않음).
    하던 사람은 다음에 들어올 때 한 번 보고, 더 보기 → 소식에서 다시 봄. build.ps1이 맨 앞 n을 version.txt에 적음 */
 const NEWS=[
+ {n:8,d:'12월 2일',t:'선물함이 생겼어요',l:['받은 도구와 모래시계는 아래 가운데 보따리의 선물함으로 와요','선물을 누르면 판에 놓여요','모래시계는 이제 판에 놓는 물건이에요','쉬는 도구 위에 올리면 바로 깨워요']},
  {n:7,d:'12월 2일',t:'덩굴 푸는 법이 달라졌어요',l:['덩굴에 같은 것을 올리면 묻힌 물건이 그 단계 그대로 풀려요','올린 물건은 쓰여 사라져요(전처럼 한 단계 오르지 않아요)','아직 묻혀 있던 칸의 물건이 바뀌었어요','오늘 과제는 합치기 화면 아래 줄과 뜰 화면에서 바로 눌러요']},
  {n:6,d:'12월 2일',t:'일일 과제와 어려운 주문',l:['날마다 과제 셋, 다 받으면 상자가 열려요(더 보기 → 과제)','가끔 어려운 주문이 와요. 엽전 1.5배에 옥구슬이 덤','기력 통이 50에서 시작해요. 엽전으로 150까지 키워요']},
  {n:5,d:'12월 2일',t:'안뜰이 열렸어요',l:['뒤뜰을 다 가꾸면 뒷문 너머 둘째 뜰이 열려요','우물가·채마밭·사랑채·차밭 언덕, 할 일 열일곱 가지','강아지 식구 넷이 더 찾아와요','구역을 끝내면 여분 도구와 모래시계를 받아요','장터 값이 단계가 높을수록 크게 올랐어요','옥구슬을 누르면 얻는 곳이 나와요']},
@@ -340,7 +343,8 @@ const CH={
  wd:{n:'나무',bg:'#eee0c9',it:['나뭇가지','장작','널판','걸상','싸리울','평상','원두막','솟을대문','정자']},
  po:{n:'그릇',bg:'#d6ebe4',it:['흙덩이','질그릇','뚝배기','옹기','백자 사발','청자 주전자','청화 병','달항아리']},
  fd:{n:'다과',bg:'#f7eccb',it:['쌀 한 줌','가래떡','인절미','송편','화전','약과','다식 접시','다과상']},
- fi:{n:'물고기',bg:'#d6e8f3',it:['멸치','피라미','붕어','메기','잉어','비단잉어','황금잉어']}
+ fi:{n:'물고기',bg:'#d6e8f3',it:['멸치','피라미','붕어','메기','잉어','비단잉어','황금잉어']},
+ hg:{n:'모래시계',bg:'#f6efda',it:['모래시계']}
 };
 const GEN={
  seed:{n:'씨앗 주머니',out:['fl'],d:'꽃 재료가 나와요'},
@@ -592,6 +596,7 @@ const ICONS={
  p_yeon:c=>FACE(c,{cl:'#8cc0ae',bk:c=>E(c,32,17,19,12,'#2b2622'),hr:c=>{HAIR(c,'#2b2622');L(c,[32,12,32,23],1.2,'#4a3f3a');L(c,[45,17,56,13],2.2,'#e8b23a');E(c,57,12.5,2.6,2.6,'#d9483a')}})
 };
 for(const id of['muk','chi','bori','hodu','nun','kong','som','bam','dal'])ICONS['p_'+id]=c=>{E(c,32,34,30,30,'#e7f2ec');DOG(c,32,60,1.75,WHO[id].cat,0,9)};
+ART.hg=[ICONS.hg];
 function artOf(k){if(ICONS[k])return ICONS[k];if(k[0]==='g'&&k[1]==='_')return GART[k.slice(2)];return ART[k.slice(0,2)][+k.slice(2)-1]}
 function mkSprite(draw,px){
  const t=document.createElement('canvas');t.width=t.height=px;const tc=t.getContext('2d');tc.scale(px/64,px/64);draw(tc);
@@ -733,7 +738,7 @@ function need(lv){return 20+20*(lv-1)+5*(lv-1)*(lv-1)}
 function dayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function initCells(){const b=[];INIT.forEach(r=>r.split(' ').forEach(tk=>{if(tk==='..')b.push(null);else if(tk==='S.')b.push({g:'seed'});else if(tk==='T.')b.push({g:'tool'});else b.push({k:KM[tk[0]],t:+tk[1],l:1,h:1})}));return b}
 function newState(){const b=initCells();revealIn(b);
- return{v:5,name:'',garden:'소담뜰',lv:1,xp:0,coin:0,gem:0,en:CFG.EN_MAX,enMax:CFG.EN_MAX,enAt:Date.now(),b,bag:[],bagN:CFG.BAG0,orders:[null,null,null],on:0,done:{},area:0,cats:['muk'],notes:[0],pend:[],seen:{},tut:0,snd:1,giftDay:'',play:0,intro:0,end:0,news:NEWS_N,toolBuy:0,hg:0,att:{n:0,day:''},shop:null,dq:null,ts:0}}
+ return{v:5,name:'',garden:'소담뜰',lv:1,xp:0,coin:0,gem:0,en:CFG.EN_MAX,enMax:CFG.EN_MAX,enAt:Date.now(),b,bag:[],bagN:CFG.BAG0,orders:[null,null,null],on:0,done:{},area:0,cats:['muk'],notes:[0],pend:[],seen:{},tut:0,snd:1,giftDay:'',play:0,intro:0,end:0,news:NEWS_N,toolBuy:0,hg:0,att:{n:0,day:''},shop:null,dq:null,gifts:[],ts:0}}
 function fixState(s){const d=newState();if(s.news===undefined)s.news=0;for(const k in d)if(s[k]===undefined)s[k]=d[k];if(!Array.isArray(s.b)||s.b.length!==N)s.b=d.b;if((s.v|0)<2){s.b.forEach(it=>{if(it&&it.l)it.h=1});revealIn(s.b);s.v=2}if(!Array.isArray(s.orders))s.orders=[];while(s.orders.length<3)s.orders.push(null);
  /* v3: 단계가 늘고 묻힌 물건이 높아짐 — 아직 묻힌 칸은 새 판의 것으로, 나머지는 단계 번호만 옮김 */
  if((s.v|0)<3){const ini=initCells(),mp=it=>{if(it&&it.k&&TMAP[it.k]&&TMAP[it.k][it.t])it.t=TMAP[it.k][it.t]};
@@ -742,6 +747,8 @@ function fixState(s){const d=newState();if(s.news===undefined)s.news=0;for(const
   for(const k in s.seen)if(TMAP[k]&&TMAP[k][s.seen[k]])s.seen[k]=TMAP[k][s.seen[k]];if(s.tut>=3)s.tut++;s.v=3}
  /* v4: 수풀 속 물건이 한 번 더 높아짐 — 아직 묻힌 칸만 새 판의 것으로 바꿈 */
  if((s.v|0)<5){const ini=initCells();s.b.forEach((it,i)=>{if(it&&!it.g&&it.l&&ini[i]&&ini[i].k){it.k=ini[i].k;it.t=ini[i].t}});s.v=5}
+ /* 선물함: 옛 모래시계 개수(S.hg)와 판에 놓일 도구(S.pend)를 선물함으로 옮김 */
+ if(!Array.isArray(s.gifts))s.gifts=[];for(let i=0;i<(s.hg|0);i++)s.gifts.push({k:'hg',t:1});s.hg=0;if(Array.isArray(s.pend))while(s.pend.length){const p=String(s.pend.shift()).split(':');if(GEN[p[0]])s.gifts.push({g:p[0],v:Math.min(TOOL_MAX,+p[1]||1)})}
  return s}
 /* 수풀(h)은 옆 칸(위·아래·양옆)이 비었거나 풀린 물건이면 걷혀서 덩굴에 감긴 물건(l)이 됨 */
 function revealIn(b,cb){let n=0;const op=i=>{const it=b[i];return !it||!it.l};for(let i=0;i<N;i++){const it=b[i];if(!it||!it.h)continue;const x=i%COLS,y=i/COLS|0;if((x>0&&op(i-1))||(x<COLS-1&&op(i+1))||(y>0&&op(i-COLS))||(y<ROWS-1&&op(i+COLS))){delete it.h;n++;if(cb)cb(i)}}return n}
@@ -803,7 +810,7 @@ function canFill(o,m){m=Object.assign({},m||freeCount());for(const n of o.nd){co
 function needSet(){const s={};S.orders.forEach(o=>{if(o)o.nd.forEach(n=>{s[n.k+n.t]=1})});return s}
 function give(i){const o=S.orders[i];if(!o||!canFill(o))return;
  o.nd.forEach(n=>{const ok=(it,ix)=>it&&!it.g&&!it.l&&it.k===n.k&&it.t===n.t;let j=S.b.findIndex((it,ix)=>ok(it)&&ix!==sel);if(j<0)j=S.b.findIndex(it=>ok(it));burst(j,'#e8b23a');S.b[j]=null;if(sel===j)sel=-1});
- S.coin+=o.coin;dq('order',1);if(o.gem){S.gem+=o.gem;bump($('hGem'))}if(o.tool&&GEN[o.tool])S.pend.push(o.tool+':'+giftLv(o.tool));S.play++;S.orders[i]=null;SFX.give();bump($('hCoin'));addXp(o.xp);if(S.tut===2)S.tut=3;
+ S.coin+=o.coin;dq('order',1);if(o.gem){S.gem+=o.gem;bump($('hGem'))}if(o.tool&&GEN[o.tool])gift({g:o.tool,v:giftLv(o.tool)});S.play++;S.orders[i]=null;SFX.give();bump($('hCoin'));addXp(o.xp);if(S.tut===2)S.tut=3;
  setTimeout(()=>{if(S&&!S.orders[i]){newOrder(i);ordIn=i;renderOrders();needDraw=true;save()}},220);placePend();refresh()}
 function renderOrders(){const w=$('orders');w.innerHTML='';const m=freeCount();
  S.orders.forEach((o,i)=>{if(!o){w.append(h('div','ord wait','새 주문 오는 중'));return}
@@ -828,8 +835,15 @@ function nearEmpty(i){const x0=i%COLS,y0=i/COLS|0;let best=-1,bd=1e9;for(let j=0
 function cellXY(i){return[i%COLS*CS+CS/2,(i/COLS|0)*CS+CS/2]}
 function burst(i,col){const[x,y]=cellXY(i),t0=performance.now();for(let k=0;k<9;k++){const a=k/9*6.2832+Math.random()*.5,v=.05+Math.random()*.07;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t0,c:col})}}
 function seen(k,t){if((S.seen[k]||0)<t){S.seen[k]=t;const g=t>=9?3:t>=7?2:t>=5?1:0;if(g){S.gem+=g;bump($('hGem'))}if(t>=4)toast('새로 얻음: '+CH[k].it[t-1]+(g?' · 옥구슬 +'+g:''))}}
-/* S.pend = 판에 놓일 도구('seed' 또는 단계가 붙은 'seed:3'). 빈 칸이 생길 때까지 기다림 */
-function placePend(){while(S.pend.length){const j=nearEmpty(24);if(j<0)return;const p=String(S.pend.shift()).split(':'),g=p[0],v=Math.min(TOOL_MAX,+p[1]||1);if(!GEN[g])continue;S.b[j]=v>1?{g,v}:{g};pops[j]=performance.now();toast('새 도구가 판에 놓였어요: '+GEN[g].n+(v>1?' Lv '+v:''))}}
+/* 선물함(S.gifts): 받은 도구·모래시계·물건이 쌓이는 곳. 아래 가운데 보따리 단추에서 눌러 판으로 꺼냄.
+   항목은 도구 {g,v} 또는 물건 {k,t}. placePend는 옛 저장의 S.pend('seed:3' 꼴)를 선물함으로 옮기기만 함 */
+function gift(x,quiet){S.gifts.push(x);if(!quiet)toast('선물이 왔어요 · 아래 보따리에서 꺼내요')}
+function placePend(){while(S.pend&&S.pend.length){const p=String(S.pend.shift()).split(':'),g=p[0],v=Math.min(TOOL_MAX,+p[1]||1);if(GEN[g])S.gifts.push({g,v})}}
+function giftName(x){return x.g?GEN[x.g].n+(x.v>1?' Lv '+x.v:''):CH[x.k].it[x.t-1]}
+function takeGift(j){const x=S.gifts[j];if(!x)return false;const e=nearEmpty(24);if(e<0){SFX.no();toast('판에 빈 칸이 없어요');return false}S.gifts.splice(j,1);S.b[e]=x.g?(x.v>1?{g:x.g,v:x.v}:{g:x.g}):{k:x.k,t:x.t};pops[e]=performance.now();if(!x.g&&(S.seen[x.k]||0)<x.t)S.seen[x.k]=x.t;SFX.give();refresh();return true}
+/* 모래시계는 판에 놓는 물건(갈래 hg). 판과 보따리에 있는 것만 셈 */
+function hgCount(){let n=0;S.b.forEach(it=>{if(it&&it.k==='hg'&&!it.l)n++});S.bag.forEach(it=>{if(it.k==='hg')n++});return n}
+function hgTake(){let j=S.b.findIndex(it=>it&&it.k==='hg'&&!it.l);if(j>=0){S.b[j]=null;if(sel===j)sel=-1;return true}j=S.bag.findIndex(it=>it.k==='hg');if(j>=0){S.bag.splice(j,1);return true}return false}
 /* 도구는 GEN_N번 꺼내면 GEN_MS 동안 쉼. 도구 칸에 c(이번에 꺼낸 횟수)·r(다시 깨는 때)를 적어 둠 */
 function tlv(it){return Math.min(TOOL_MAX,Math.max(1,it.v|0))}
 function GL(it){return lvStat(tlv(it))}
@@ -842,7 +856,7 @@ function genRest(it,now){if(!it.r)return 0;now=now||Date.now();const ms=GL(it).m
 function mmss(ms){const s=Math.ceil(ms/1000);return(s/60|0)+':'+String(s%60).padStart(2,'0')}
 /* 여분 도구는 가진 것 가운데 가장 높은 단계보다 한 단계 아래로 옴(둘을 모아 합친 뒤 본래 것과 다시 합침) */
 function giftLv(g){let top=1;S.b.forEach(it=>{if(it&&it.g===g)top=Math.max(top,tlv(it))});return Math.max(1,top-1)}
-function giveTool(g){S.pend.push(g+':'+giftLv(g));placePend()}
+function giveTool(g){gift({g,v:giftLv(g)})}
 /* 도구 창: 지금과 다음 단계를 나란히 보여 주고, 키우는 법(같은 것 둘 합치기)과 여분 구하기를 알려 줌 */
 function openTool(i){const it=S.b[i];if(!it||!it.g)return;const g=GEN[it.g],lv=tlv(it),a=lvStat(lv),nx=lv<TOOL_MAX?lvStat(lv+1):null,hi=x=>Math.round((x.t2+x.t3+x.t4)*100)+'%';
  modal(b=>{const hd=h('div','nh');hd.append(img('g_'+it.g),h('h2','',g.n+' Lv '+lv));b.append(hd);
@@ -854,8 +868,8 @@ function openTool(i){const it=S.b[i];if(!it||!it.g)return;const g=GEN[it.g],lv=t
 function buyTool(g){const p=toolPrice();if(S.gem<p){SFX.no();toast('옥구슬이 '+(p-S.gem)+'개 모자라요');return}if(nearEmpty(24)<0){SFX.no();toast('판에 빈 칸이 없어요');return}
  S.gem-=p;S.toolBuy=(S.toolBuy|0)+1;SFX.give();closeModal();giveTool(g);refresh()}
 /* 모래시계: 쉬는 도구를 바로 깨움. 출석과 장터에서 얻음 */
-function wake(i){const it=S.b[i];if(!it||!it.g||!genRest(it))return;if((S.hg|0)<1){SFX.no();toast('모래시계가 없어요');return}
- S.hg--;delete it.r;it.c=0;SFX.give();pops[i]=performance.now();burst(i,'#f6cf63');toast('모래시계를 썼어요 · '+S.hg+'개 남음');refresh()}
+function wake(i){const it=S.b[i];if(!it||!it.g||!genRest(it))return;if(!hgTake()){SFX.no();toast('모래시계가 없어요');return}
+ delete it.r;it.c=0;SFX.give();pops[i]=performance.now();burst(i,'#f6cf63');toast('모래시계를 썼어요 · '+hgCount()+'개 남음');refresh()}
 
 /* ───── 일일 과제: 날마다 셋. 하나씩 엽전을 받고, 셋을 다 받으면 상자(모래시계·옥구슬). 길잡이가 끝난 뒤부터 셈.
    S.dq={day,q:[{k 종류,n 목표,p 한 만큼,got 받음,t 단계}],box 상자 받음} ───── */
@@ -878,7 +892,7 @@ function openQuests(){const d=dqToday();
   if(d.box)r.append(h('small','','받음'));else r.append(btn('열기','sb'+(all?' pri':' off'),dqBox));b.append(r);
   const e=h('div','row end');e.append(btn('닫기','sb pri',closeModal));b.append(e)})}
 function dqTake(j){const d=dqToday(),x=d.q[j];if(!x||x.got)return;if(x.p<x.n){SFX.no();toast('아직 다 하지 못했어요');return}x.got=1;S.coin+=dqCoin();SFX.give();bump($('hCoin'));refresh();openQuests()}
-function dqBox(){const d=dqToday();if(d.box)return;if(!d.q.every(x=>x.got)){SFX.no();toast('과제 셋을 먼저 받아요');return}d.box=1;S.hg=(S.hg|0)+1;S.gem+=2;SFX.give();bump($('hGem'));refresh();openQuests();toast('상자: 모래시계 1 · 옥구슬 2')}
+function dqBox(){const d=dqToday();if(d.box)return;if(!d.q.every(x=>x.got)){SFX.no();toast('과제 셋을 먼저 받아요');return}d.box=1;gift({k:'hg',t:1},1);S.gem+=2;SFX.give();bump($('hGem'));refresh();openQuests();toast('상자: 모래시계 1 · 옥구슬 2')}
 
 /* ───── 출석: 하루 한 번, 이레를 한 바퀴로. 빠진 날이 있어도 차례는 이어짐 ───── */
 const ATT=[['en',20],['coin',0],['hg',1],['en',30],['gem',3],['hg',2],['tool',1]];
@@ -887,10 +901,10 @@ function attText(r){return r[0]==='en'?'기력 '+r[1]:r[0]==='coin'?'엽전 '+at
 function openAtt(){const got=S.att.day===dayKey(),cur=got?(S.att.n-1)%7:S.att.n%7;
  modal(b=>{const hd=h('div','nh');hd.append(img('p_muk'),h('h2','','출석'));b.append(hd,h('p','',got?'오늘 것은 받았어요. 내일 또 와요.':'하루에 한 번 받아요. 이레째에는 도구가 와요.'));
   const g=h('div','att');ATT.forEach((r,i)=>{const done=i<cur||(got&&i===cur),d=h('div','atd'+(done?' done':'')+(!got&&i===cur?' now':'')+(i===6?' last':''));d.append(h('b','',(i+1)+'일'),img(r[0]==='tool'?'g_tool':r[0]),h('span','',attText(r)));g.append(d)});
-  b.append(g,h('small','','가진 모래시계 '+(S.hg|0)+'개 · 쉬는 도구를 바로 깨워요'));
+  b.append(g,h('small','','모래시계와 도구는 아래 보따리의 선물함으로 와요'));
   const e=h('div','row end');if(got)e.append(btn('닫기','sb pri',closeModal));else e.append(btn('나중에','sb',closeModal),btn('받기','sb pri',claimAtt));b.append(e)})}
 function claimAtt(){const today=dayKey();if(S.att.day===today)return;const r=ATT[S.att.n%7],tx=attText(r);S.att.n++;S.att.day=today;
- if(r[0]==='en')S.en+=r[1];else if(r[0]==='coin')S.coin+=attCoin();else if(r[0]==='hg')S.hg=(S.hg|0)+r[1];else if(r[0]==='gem')S.gem+=r[1];else{const ow=ownTools();if(ow.length)giveTool(ow[Math.random()*ow.length|0])}
+ if(r[0]==='en')S.en+=r[1];else if(r[0]==='coin')S.coin+=attCoin();else if(r[0]==='hg'){for(let i=0;i<r[1];i++)gift({k:'hg',t:1},1)}else if(r[0]==='gem')S.gem+=r[1];else{const ow=ownTools();if(ow.length)giveTool(ow[Math.random()*ow.length|0])}
  SFX.give();refresh();openAtt();toast('출석 선물: '+tx)}
 
 /* ───── 장터: 방물장수가 날마다 물건 셋을 가져옴. 엽전으로 높은 단계 물건을, 옥구슬로 모래시계를 삼 ───── */
@@ -906,13 +920,13 @@ function openShop(){const sh=shopStock();
  modal(b=>{const hd=h('div','nh');hd.append(img('shop'),h('h2','','장터'));b.append(hd,h('p','','방물장수가 오늘 가져온 것이에요.\n하루에 한 번씩만 살 수 있고, 단계가 높을수록 값이 크게 뛰어요.'));
   sh.items.forEach((x,j)=>{const r=h('div','tk'),tx=h('div','tx'),p=shopPrice(x.t);tx.append(h('b','',CH[x.k].it[x.t-1]),h('small','',CH[x.k].n+' '+x.t+'단계'));r.append(img(x.k+x.t),tx);
    if(x.sold)r.append(h('small','','팔렸어요'));else{const bt=btn('','sb'+(S.coin>=p?' pri':' off'),()=>buyGood(j));bt.append(img('coin'),document.createTextNode(' '+p));r.append(bt)}b.append(r)});
-  const r=h('div','tk'),tx=h('div','tx'),left=CFG.SHOP_HG-(sh.hg|0);tx.append(h('b','','모래시계'),h('small','','쉬는 도구를 바로 깨워요 · 가진 것 '+(S.hg|0)+'개'));r.append(img('hg'),tx);
+  const r=h('div','tk'),tx=h('div','tx'),left=CFG.SHOP_HG-(sh.hg|0);tx.append(h('b','','모래시계'),h('small','','쉬는 도구에 올리면 깨워요 · 가진 것 '+(hgCount()+S.gifts.filter(x=>x.k==='hg').length)+'개'));r.append(img('hg'),tx);
   if(left<1)r.append(h('small','','내일 또 와요'));else{const bt=btn('','sb'+(S.gem>=CFG.HG_GEM?' pri':' off'),buyHg);bt.append(img('gem'),document.createTextNode(' '+CFG.HG_GEM));r.append(bt)}b.append(r);
   const e=h('div','row end');e.append(btn('닫기','sb pri',closeModal));b.append(e)})}
 function buyGood(j){const sh=shopStock(),x=sh.items[j];if(!x||x.sold)return;const p=shopPrice(x.t);if(S.coin<p){SFX.no();toast('엽전이 '+(p-S.coin)+'냥 모자라요');return}const e=nearEmpty(24);if(e<0){SFX.no();toast('판에 빈 칸이 없어요');return}
  S.coin-=p;x.sold=1;S.b[e]={k:x.k,t:x.t};pops[e]=performance.now();if((S.seen[x.k]||0)<x.t)S.seen[x.k]=x.t;SFX.give();refresh();openShop()}
 function buyHg(){const sh=shopStock();if((sh.hg|0)>=CFG.SHOP_HG)return;if(S.gem<CFG.HG_GEM){SFX.no();toast('옥구슬이 '+(CFG.HG_GEM-S.gem)+'개 모자라요');return}
- S.gem-=CFG.HG_GEM;sh.hg=(sh.hg|0)+1;S.hg=(S.hg|0)+1;SFX.give();refresh();openShop()}
+ S.gem-=CFG.HG_GEM;sh.hg=(sh.hg|0)+1;gift({k:'hg',t:1},1);SFX.give();refresh();openShop()}
 function readyTool(){let o=-1;for(let i=0;i<N;i++){const it=S.b[i];if(it&&it.g&&!genRest(it)){if(it.g==='seed')return i;if(o<0)o=i}}return o}
 function spawn(i){const cell=S.b[i],g=GEN[cell.g],rest=genRest(cell);if(rest){SFX.no();toast(g.n+' 쉬는 중 · '+mmss(rest)+' 뒤에 깨요');renderInfo();return}if(S.en<1){SFX.no();openEnergy();return}const j=nearEmpty(i);if(j<0){SFX.no();toast('판이 가득 찼어요');return}
  const L=GL(cell);S.en--;cell.c=(cell.c|0)+1;if(cell.c>=L.n){cell.r=Date.now()+L.ms;cell.c=0}const k=g.out[Math.random()*g.out.length|0],rr=Math.random(),t=rr<L.t4?4:rr<L.t4+L.t3?3:rr<L.t4+L.t3+L.t2?2:1;S.b[j]={k,t};seen(k,t);S.play++;
@@ -922,6 +936,8 @@ function canMerge(a,b){return a&&b&&!a.g&&!b.g&&!a.l&&a.k===b.k&&a.t===b.t&&a.t<
 function drop(from,to){sellArm=-1;if(to<0||to===from)return;const a=S.b[from],b=S.b[to];if(!a||a.l)return;
  if(!b){S.b[to]=a;S.b[from]=null;sel=to;refresh();return}
  if(b.h){SFX.no();toast('수풀에 가려져 있어요');return}
+ /* 모래시계를 쉬는 도구에 올리면 바로 깨움 */
+ if(a.k==='hg'&&b.g){if(!genRest(b)){SFX.no();toast('쉬는 도구에만 쓸 수 있어요');return}S.b[from]=null;delete b.r;b.c=0;SFX.give();pops[to]=performance.now();burst(to,'#f6cf63');toast('모래시계로 '+GEN[b.g].n+'를 깨웠어요');sel=to;refresh();return}
  /* 같은 도구·같은 단계 둘을 합치면 도구 단계가 오름(새 도구는 가득 찬 채로 시작) */
  if(a.g&&b.g&&a.g===b.g&&tlv(a)===tlv(b)){const nv=tlv(a)+1;if(nv>TOOL_MAX){SFX.no();toast('가장 높은 단계예요');return}
   S.b[from]=null;S.b[to]={g:a.g,v:nv};pops[to]=performance.now();burst(to,'#f6cf63');SFX.merge(4);S.play++;sel=to;toast(GEN[a.g].n+' Lv '+nv+' · 더 많이, 더 좋은 것이 나와요');placePend();refresh();return}
@@ -930,7 +946,7 @@ function drop(from,to){sellArm=-1;if(to<0||to===from)return;const a=S.b[from],b=
  if(canMerge(a,b)){const wl=b.l;S.b[from]=null;S.b[to]={k:a.k,t:a.t+1};pops[to]=performance.now();burst(to,'#ffffff');SFX.merge(a.t);seen(a.k,a.t+1);S.play++;dq('merge',1);if(wl)dq('unlock',1);dq('tier',a.t+1);if(S.tut===1)S.tut=2;else if(S.tut===3&&wl)S.tut=Object.keys(S.done).length?5:4;sel=to;placePend();refresh();return}
  if(b.l){SFX.no();toast('덩굴에 감긴 것은 같은 것으로만 풀려요');return}
  S.b[to]=a;S.b[from]=b;sel=to;refresh()}
-function sell(i){const it=S.b[i];if(!it||it.g||it.l)return;const v=Math.max(1,Math.floor(VAL[it.t]*CFG.SELL));S.coin+=v;burst(i,'#e8b23a');S.b[i]=null;sel=-1;if(v)bump($('hCoin'));placePend();refresh()}
+function sell(i){const it=S.b[i];if(!it||it.g||it.l)return;if(it.k==='hg'){SFX.no();toast('모래시계는 팔 수 없어요');return}const v=Math.max(1,Math.floor(VAL[it.t]*CFG.SELL));S.coin+=v;burst(i,'#e8b23a');S.b[i]=null;sel=-1;if(v)bump($('hCoin'));placePend();refresh()}
 function toBag(i){const it=S.b[i];if(!it||it.g||it.l)return;if(S.bag.length>=S.bagN){toast('보따리가 가득 찼어요');return}S.bag.push(it);S.b[i]=null;sel=-1;placePend();refresh()}
 function fromBag(j){const e=nearEmpty(24);if(e<0){toast('판에 빈 칸이 없어요');return false}S.b[e]=S.bag.splice(j,1)[0];pops[e]=performance.now();refresh();return true}
 function refresh(){if(revealIn(S.b,i=>{const n=performance.now();rev[i]=n;pops[i]=n;burst(i,'#7fb568')}))SFX.rev();hud();renderOrders();renderInfo();needDraw=true;save()}
@@ -940,8 +956,9 @@ function renderInfo(){if(sellArm!==sel)sellArm=-1;const w=$('info');w.innerHTML=
  if(it.h){const ic0=h('div','ic'),tx0=h('div','tx');ic0.append(img('bush'));tx0.append(h('b','','수풀'),h('small','','옆 칸을 풀면 무엇인지 드러나요'));w.append(ic0,tx0);return}
  const ic=h('button','ic'),tx=h('div','tx');ic.type='button';ic.setAttribute('aria-label','차례 보기');
  if(it.g){const g=GEN[it.g];ic.style.background='#ffe9ad';ic.append(img('g_'+it.g));ic.onclick=()=>openChain(g.out[0],0);const rest=genRest(it),sm=h('small','',rest?'쉬는 중 · '+mmss(rest):(GL(it).n-(it.c|0))+'번 남음 · '+g.d);sm.id='gRest';tx.append(h('b','',g.n+' Lv '+tlv(it)),sm);w.append(ic,tx);
-  if(rest&&(S.hg|0)>0){const wk=btn('깨우기 ','sb pri',()=>wake(sel));wk.append(img('hg'),document.createTextNode(' '+S.hg));w.append(wk)}
+  if(rest&&hgCount()>0){const wk=btn('깨우기 ','sb pri',()=>wake(sel));wk.append(img('hg'),document.createTextNode(' '+hgCount()));w.append(wk)}
   w.append(btn('키우기','sb'+(twin(sel)>=0?' pri':''),()=>openTool(sel)));return}
+ if(it.k==='hg'){ic.append(img('hg'));tx.append(h('b','','모래시계'),h('small','','쉬는 도구 위에 올리면 바로 깨워요'));w.append(ic,tx,btn('보따리','sb',()=>toBag(sel)));return}
  const ch=CH[it.k],mx=it.t>=ch.it.length;ic.append(img(it.k+it.t));ic.onclick=()=>openChain(it.k,it.t);
  tx.append(h('b','',ch.it[it.t-1]),h('small','',it.l?'덩굴에 감김 · 같은 것을 올리면 풀려요':ch.n+' '+it.t+'단계'+(mx?' · 끝 단계':' · 다음 '+ch.it[it.t])));w.append(ic,tx);
  /* 팔기는 한 번 더 물음(실수로 누른 것을 취소할 수 있게). 판 것은 되살 수 없음 */
@@ -1003,7 +1020,8 @@ function matLack(t,hc){hc=hc||haveCount();const o=[];(t.m||[]).forEach(q=>{const
 function takeMats(t){(t.m||[]).forEach(q=>{for(let n=0;n<q[2];n++){let j=S.b.findIndex(it=>it&&!it.g&&!it.l&&it.k===q[0]&&it.t===q[1]);if(j>=0){S.b[j]=null;if(sel===j)sel=-1}else{j=S.bag.findIndex(it=>it.k===q[0]&&it.t===q[1]);if(j>=0)S.bag.splice(j,1)}}})}
 function taskNeed(){const s={},t=nextTask();if(t)(t.m||[]).forEach(q=>{s[q[0]+q[1]]=1});return s}
 function canDo(t){return !!t&&S.coin>=t.c&&!matLack(t).length}
-function navDot(){const t=nextTask(),b=$('nGarden');let d=b.querySelector('.dot');const on=canDo(t)&&view!=='garden';if(on&&!d)b.append(h('i','dot'));else if(!on&&d)d.remove();b.classList.toggle('hint',on&&S.tut===4);const m=$('nMore'),md=m.querySelector('.dot'),mo=dqClaimable();if(mo&&!md)m.append(h('i','dot'));else if(!mo&&md)md.remove()}
+function navDot(){const t=nextTask(),b=$('nGarden');let d=b.querySelector('.dot');const on=canDo(t)&&view!=='garden';if(on&&!d)b.append(h('i','dot'));else if(!on&&d)d.remove();b.classList.toggle('hint',on&&S.tut===4);const m=$('nMore'),md=m.querySelector('.dot'),mo=dqClaimable();if(mo&&!md)m.append(h('i','dot'));else if(!mo&&md)md.remove();
+ const bg=$('nBag'),bd=bg.querySelector('.dot'),gn=S.gifts?S.gifts.length:0;if(gn){if(bd)bd.textContent=gn;else bg.append(h('i','dot num',String(gn)))}else if(bd)bd.remove()}
 function pickStyle(t,cb){const pg=taskPage(t.id);if(pg!==gPage){gPage=pg;renderTasks()}pv={id:t.id,v:S.done[t.id]!==undefined?S.done[t.id]|0:0};
  modal(b=>{b.append(h('h2','',t.n),h('p','','골라 보면 위 그림에 바로 보여요.'));const r=h('div','row'),ps=[];r.style.flexWrap='nowrap';
   t.st.forEach((nm,v)=>{const p=h('button','pick'+(v===pv.v?' on':''));p.type='button';const sw=h('i');sw.style.background=t.sc[v];p.append(sw,document.createTextNode(nm));p.onclick=()=>{if(!pv)return;pv.v=v;ps.forEach((q,j)=>q.classList.toggle('on',j===v))};ps.push(p);r.append(p)});
@@ -1020,10 +1038,10 @@ function areaOpen(){if(GFX.a&&GFX.a.t0>1e11){GFX.a.t0=performance.now()/1000;SFX
 function areaDone(Ls){const a=AREAS[S.area];S.area++;S.gem+=CFG.AREA_GEM;if(S.area<AREAS.length)GFX.a={k:S.area,t0:1e12};
  if(a.cat){S.cats.push(a.cat);Ls.push(['me',a.catLine])}
  if(a.note!=null){S.notes.push(a.note);Ls.push(['muk','멍!\n(먹물이가 쪽지를 물고 왔다)'],['note',NOTES[a.note]])}
- if(a.gen){S.pend.push(a.gen);Ls.push(['me','새 도구 '+GEN[a.gen].n+'를 얻었다.\n옥구슬 +'+CFG.AREA_GEM])}
+ if(a.gen){gift({g:a.gen,v:1},1);Ls.push(['me','새 도구 '+GEN[a.gen].n+'를 얻었다.\n아래 보따리에서 꺼내자. 옥구슬 +'+CFG.AREA_GEM])}
  /* 안뜰 구역의 보상: 여분 도구(가진 것 가운데 아무거나)와 모래시계 */
- if(a.tools||a.hg){const ow=ownTools(),got=[];for(let i=0;i<(a.tools|0)&&ow.length;i++){const g=ow[Math.random()*ow.length|0];S.pend.push(g+':'+giftLv(g));got.push(GEN[g].n)}if(a.hg)S.hg=(S.hg|0)+a.hg;
-  Ls.push(['me',(got.length?'여분 도구를 얻었다: '+got.join(', ')+'\n':'')+(a.hg?'모래시계 +'+a.hg+' · ':'')+'옥구슬 +'+CFG.AREA_GEM])}
+ if(a.tools||a.hg){const ow=ownTools(),got=[];for(let i=0;i<(a.tools|0)&&ow.length;i++){const g=ow[Math.random()*ow.length|0];gift({g,v:giftLv(g)},1);got.push(GEN[g].n)}for(let i=0;i<(a.hg|0);i++)gift({k:'hg',t:1},1);
+  Ls.push(['me',(got.length?'보따리에 선물이 왔다: '+got.join(', ')+'\n':'')+(a.hg?'모래시계 +'+a.hg+' · ':'')+'옥구슬 +'+CFG.AREA_GEM])}
  if(S.area>=AREAS.length){S.end=1;Ls.push(['me','안뜰까지 다 가꿨다.\n둘째 이야기 끝. 다음 이야기는 준비 중.'])}else Ls.push(['me',a.next||('다음은 '+AREAS[S.area].n+' 차례다.\n수풀을 걷어 내자.')]);
  placePend()}
 function costEl(n){const c=h('small','cost');c.append(img('coin'),document.createTextNode(n+'냥'));return c}
@@ -1049,7 +1067,9 @@ function openChain(k,t){modal(b=>{const ch=CH[k],sn=Math.max(S.seen[k]||0,t||0,1
  ch.it.forEach((nm,i)=>{const kn=i<sn,c=h('div','cell'+(kn?'':' dim')+(i+1===t?' cur':''));c.append(h('i','no',String(i+1)),img(k+(i+1)),h('small','',kn?nm:'?'));g.append(c)});
  const sr=h('div','row'),own=ownTools();sr.append(h('b','','얻는 곳'));Object.keys(GEN).filter(x=>GEN[x].out.indexOf(k)>=0).forEach(x=>{const has=own.indexOf(x)>=0,p=h('span','pill');p.append(img(has?'g_'+x:'more'),document.createTextNode(has?GEN[x].n:'아직 없는 도구'));sr.append(p)});
  const e=h('div','row end');e.append(btn('닫기','sb pri',closeModal));b.append(g,sr,e)})}
-function openBag(){modal(b=>{b.append(h('h2','','보따리'),h('p','',S.bag.length+' / '+S.bagN+'칸 · 누르면 판으로 꺼내요'));const g=h('div','grid');
+function openBag(){modal(b=>{b.append(h('h2','','보따리'));
+ if(S.gifts.length){b.append(h('b','','받은 선물 '+S.gifts.length+'개 · 누르면 판에 놓여요'));const gg=h('div','grid');S.gifts.forEach((x,j)=>{const c=h('button','cell gift');c.type='button';c.append(img(x.g?'g_'+x.g:x.k+x.t),h('small','',giftName(x)));c.onclick=()=>{takeGift(j);openBag()};gg.append(c)});b.append(gg)}
+ b.append(h('p','','넣어 둔 것 '+S.bag.length+' / '+S.bagN+'칸 · 누르면 판으로 꺼내요'));const g=h('div','grid');
  for(let i=0;i<S.bagN;i++){const it=S.bag[i],c=h('button','cell');c.type='button';if(it){c.append(img(it.k+it.t),h('small','',CH[it.k].it[it.t-1]));c.onclick=()=>{fromBag(i);openBag()}}else c.disabled=true;g.append(c)}
  const e=h('div','row end');if(S.bagN<CFG.BAG_MAX){const x=btn('칸 늘리기 ','sb',()=>{if(S.gem<CFG.BAG_GEM){SFX.no();toast('옥구슬이 모자라요');return}S.gem-=CFG.BAG_GEM;S.bagN++;refresh();openBag()});x.append(img('gem'),document.createTextNode(' '+CFG.BAG_GEM));e.append(x)}
  e.append(btn('닫기','sb pri',closeModal));b.append(g,e)})}
@@ -1059,7 +1079,7 @@ function openEnergy(){const mx=enMax();modal(b=>{const hd=h('div','nh');hd.appen
  if(mx<CFG.EN_CAP){const r=h('div','tk'),tx=h('div','tx'),p=enUpCost();tx.append(h('b','','기력 통 키우기'),h('small','',mx+' → '+(mx+CFG.EN_STEP)+' · 끝은 '+CFG.EN_CAP));
   const u=btn('','sb'+(S.coin>=p?' pri':' off'),()=>{const c=enUpCost();if(S.coin<c){SFX.no();toast('엽전이 '+(c-S.coin)+'냥 모자라요');return}S.coin-=c;S.enMax=enMax()+CFG.EN_STEP;S.en+=CFG.EN_STEP;SFX.give();refresh();openEnergy()});u.append(img('coin'),document.createTextNode(' '+p));r.append(img('en'),tx,u);b.append(r)}
  const e=h('div','row end'),x=btn('기력 +'+CFG.EN_BUY+' ','sb',()=>{if(S.gem<CFG.EN_BUY_GEM){SFX.no();toast('옥구슬이 모자라요');return}S.gem-=CFG.EN_BUY_GEM;S.en+=CFG.EN_BUY;SFX.give();refresh();closeModal()});x.append(img('gem'),document.createTextNode(' '+CFG.EN_BUY_GEM));e.append(x,btn('닫기','sb pri',closeModal));b.append(e)})}
-function openMore(){modal(b=>{b.append(h('h2','','더 보기'),h('p','','· 노란 칸(도구)을 누르면 재료가 나와요\n· 같은 것 둘을 끌어다 합치면 한 단계 위로\n· 덩굴은 같은 것을 올리면 풀려요(올린 것은 쓰여요)\n· 수풀은 옆 칸이 풀리면 걷혀요\n· 뜰을 고치려면 엽전과 재료가 함께 들어요\n· 초록 표시는 주문한 것, 파란 점은 뜰 재료\n· 주문을 채우면 엽전, 엽전으로 뜰을 고쳐요\n· 기력은 2분에 1씩 차요\n· 도구는 여러 번 꺼내면 잠깐 쉬어요\n· 같은 도구 둘을 합치면 도구 단계가 올라요'));
+function openMore(){modal(b=>{b.append(h('h2','','더 보기'),h('p','','· 노란 칸(도구)을 누르면 재료가 나와요\n· 같은 것 둘을 끌어다 합치면 한 단계 위로\n· 덩굴은 같은 것을 올리면 풀려요(올린 것은 쓰여요)\n· 수풀은 옆 칸이 풀리면 걷혀요\n· 뜰을 고치려면 엽전과 재료가 함께 들어요\n· 초록 표시는 주문한 것, 파란 점은 뜰 재료\n· 주문을 채우면 엽전, 엽전으로 뜰을 고쳐요\n· 기력은 2분에 1씩 차요\n· 도구는 여러 번 꺼내면 잠깐 쉬어요\n· 같은 도구 둘을 합치면 도구 단계가 올라요\n· 받은 선물은 아래 보따리에서 꺼내요'));
  const cats=h('div','row');S.cats.forEach(id=>{const s=h('span','pill');s.append(img('p_'+id),document.createTextNode(WHO[id].n));cats.append(s)});b.append(h('b','','강아지 식구 '+S.cats.length+'마리'),cats);
  const lb=h('label','fld','뜰 이름'),inp=h('input');inp.id='gName';inp.maxLength=10;inp.value=S.garden;inp.autocomplete='off';inp.onchange=()=>{const v=inp.value.trim().slice(0,10);if(v){S.garden=v;renderTasks();save()}};lb.append(inp);b.append(lb);
  const mn=h('div','row');mn.append(btn('과제','sb'+(dqClaimable()?' pri':''),openQuests),btn('출석','sb',openAtt),btn('쪽지','sb',openNotes),btn('소식','sb',()=>openNews(false)));b.append(mn);
