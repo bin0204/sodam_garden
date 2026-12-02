@@ -24,4 +24,8 @@ $head = @'
 $out = $head + "`n" + $src.Substring(0, $i) + "`n</head>`n<body>" + $src.Substring($i).TrimEnd() + "`n</body>`n</html>`n"
 [IO.File]::WriteAllText("$d\index.html", $out, $utf8)
 [IO.File]::WriteAllText("$d\test.html", $out, $utf8)
+# version.txt = number of the newest NEWS entry. A page left open compares it with its own to offer a reload.
+$m = [regex]::Match($src, 'const NEWS=\[\s*\{n:(\d+)')
+if (-not $m.Success) { throw 'src/sodam-garden.html has no NEWS entry' }
+[IO.File]::WriteAllText("$d\version.txt", $m.Groups[1].Value, $utf8)
 "index.html: $([Math]::Round($out.Length/1024)) KB"
