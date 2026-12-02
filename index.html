@@ -33,7 +33,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{background:var(--ok);background-image:radial-gradient(120% 55% at 50% 0,rgba(255,255,255,.6),transparent 62%),repeating-linear-gradient(45deg,rgba(255,255,255,.14) 0 2px,transparent 2px 26px),repeating-linear-gradient(-45deg,rgba(255,255,255,.14) 0 2px,transparent 2px 26px),linear-gradient(180deg,#cfe7dc,#a6cbba);background-attachment:fixed;color:var(--ink);font-family:var(--f-b);font-size:14px;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid var(--chija);outline-offset:2px}
-#app{height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:6px;padding-block:6px 9px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#app{height:100%;max-width:clamp(480px,58vh,680px);margin:0 auto;display:flex;flex-direction:column;gap:6px;padding-block:6px 9px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 
 /* 위 재화 줄: 레벨 메달 + 짙은 통(그림이 왼쪽으로 삐져나옴) */
 #hud{display:flex;gap:14px;align-items:center;flex:none;padding:1px 2px 4px}
@@ -83,7 +83,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--chija);outline-
 .ord.ok .give{background:var(--go-g);color:#fff;box-shadow:0 3px 0 var(--song-d);text-shadow:0 1px 0 rgba(0,0,0,.25);margin-bottom:3px}
 
 /* 판: 나무 틀에 담긴 쟁반 */
-#bw{flex:1;min-height:0;display:grid;place-items:center}
+#bw{flex:1;min-height:0;display:grid;place-items:center;margin-inline:-10px}
 #cv{touch-action:none;display:block;border-radius:11px;box-shadow:var(--frame);margin-bottom:6px}
 /* 고른 물건 줄: 양옆에 나무 막대가 달린 족자 */
 #info{position:relative;height:52px;flex:none;margin:0 7px 6px;background:var(--hanji) var(--paper);border-block:2px solid var(--edge);box-shadow:0 3px 0 var(--edge-d);display:flex;align-items:center;gap:6px;padding:0 10px;min-width:0}
@@ -324,6 +324,26 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--chija);outline-
 @media (max-width:350px) and (max-height:700px){
   .ord .who{padding-left:0}.ord .who img{width:22px;height:22px}.ord .need{padding-left:10px;gap:3px}.ni{width:30px;height:30px}.ni img{width:27px;height:27px}
 }
+/* 판이 높이에 걸려 작아질 때(sizeBoard가 #app에 tight를 붙임): 주문의 이름 띠를 접고 정보 줄을 낮춰 판에 자리를 줌 */
+#app.tight #orders{padding-top:8px}
+#app.tight .ord{min-height:0;padding:5px 6px;gap:4px}
+#app.tight .ord .who{position:absolute;left:-5px;top:-9px;z-index:1;margin:0;padding:0;height:auto;background:none;box-shadow:none}
+#app.tight .ord .who img{position:static;display:block;width:26px;height:26px}
+#app.tight .ord .who span{display:none}
+#app.tight .ord .need{margin-top:0;padding-left:16px}
+#app.tight #info{height:40px;margin-bottom:4px}
+#app.tight #info::before,#app.tight #info::after{top:-4px;bottom:-5px}
+#app.tight #info .ic{width:32px;height:32px}#app.tight #info .ic img{width:28px;height:28px}
+#app.tight #info .sb{height:29px}
+/* 낮고 넓은 화면(PC 창 등): 주문을 판 오른쪽에 세로로 세워 판이 화면 높이를 다 씀 */
+@media (min-width:640px) and (max-height:760px){
+  #app{max-width:700px}
+  #scrBoard:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 168px;grid-template-rows:minmax(0,1fr) auto;column-gap:18px;row-gap:4px}
+  #scrBoard #orders{grid-column:2;grid-row:1/3;grid-template-columns:1fr;grid-auto-rows:min-content;align-content:start;gap:16px;padding-top:14px}
+  #scrBoard #bw{grid-column:1;grid-row:1;margin-inline:0}
+  #scrBoard #info{grid-column:1;grid-row:2}
+  #nav{width:100%;max-width:480px;margin-inline:auto}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -386,15 +406,17 @@ const NEWS=[
 ];
 const NEWS_N=NEWS[0].n;
 /* 살림 값은 여기 한곳에 모음 — 나중에 상점·과금을 붙일 때 이 표만 고치면 됨 */
-const CFG={EN_MAX:50,EN_CAP:150,EN_STEP:10,EN_MS:120000,LV_EN:30,LV_GEM:2,EN_BUY_GEM:5,EN_BUY:40,BAG0:4,BAG_MAX:32,BAG_GEM:8,GIFT_EN:20,GIFT_GEM:1,AREA_GEM:10,SELL:.25,TOOL_ORD:.1,TOOL_GEM:20,TOOL_GEM_UP:10,HG_GEM:4,SHOP_HG:2,HARD_ORD:.15,SIDE_P:.2,NB_P:.35};
+const CFG={EN_MAX:50,EN_CAP:150,EN_STEP:10,EN_MS:120000,LV_EN:30,LV_GEM:2,EN_BUY_GEM:5,EN_BUY:40,BAG0:4,BAG_MAX:32,BAG_GEM:8,GIFT_EN:20,GIFT_GEM:1,AREA_GEM:10,SELL:.25,TOOL_ORD:.1,TOOL_GEM:20,TOOL_GEM_UP:10,HG_GEM:4,SHOP_HG:2,HARD_ORD:.15,SIDE_P:.2,NB_P:.35,COL_P:[30000,100000]};
 /* 도구 단계: n번 꺼내면 ms 동안 쉼, t2·t3 = 2·3단계 물건이 바로 나올 확률. 도구 칸의 v가 단계(없으면 1).
    단계는 같은 도구·같은 단계 둘을 합쳐서 올림. 여분 도구는 도구가 걸린 큰 주문(TOOL_ORD 확률)이나 옥구슬로만 얻음 */
 const TOOL_MAX=11;
 function lvStat(v){return{n:20+(v-1)*5,ms:180000-(v-1)*6000,t2:.06+(v-1)*.03,t3:Math.max(0,(v-2)*.018),t4:Math.max(0,(v-6)*.012)}}
-const COLS=7,ROWS=9,N=COLS*ROWS;
+/* 판은 가로 7칸에서 시작해 엽전으로 9칸까지 넓힘(S.cols). S가 정해질 때(enter)마다 setCols로 맞춤 */
+const ROWS=9;let COLS=7,N=COLS*ROWS;
+function setCols(n){COLS=n>=7&&n<=9?n|0:7;N=COLS*ROWS}
 /* 맨 밑줄(아홉째 줄)은 보물 칸: 탐나는 물건이 보이고, 엽전(p)을 내면 물건과 함께 칸이 열림. 칸에는 l과 $(값)가 함께 붙어, 풀린 물건으로 세지 않음 */
 const TRE=[{k:'sc',t:1,p:2000},{k:'cn',t:3,p:5000},{k:'gm',t:1,p:10000},{k:'sm',t:1,p:20000},{k:'sc',t:1,p:40000},{k:'gm',t:2,p:80000},{k:'jk',t:2,p:150000}];
-function addTre(b){if(b.length===COLS*8)TRE.forEach(x=>b.push({k:x.k,t:x.t,l:1,$:x.p}));return b}
+function addTre(b){if(b.length===56)TRE.forEach(x=>b.push({k:x.k,t:x.t,l:1,$:x.p}));return b}
 function priceTxt(n){return n>=10000?(n/10000)+'만':(n/1000)+'천'}
 /* 단계마다의 값(엽전)과 경험: 물건은 갈래마다 15단계까지 */
 const VAL=[0,2,5,11,24,52,110,230,480,1000,2100,4400,9200,19000,40000,84000],XPV=[0,1,2,4,8,16,32,64,128,256,512,1024,2048,4096,8192,16384];
@@ -1160,9 +1182,9 @@ const pops={},rev={},flies=[],parts=[],GFX={g:null,a:null};let pv=null,busy=fals
 function need(lv){return 20+20*(lv-1)+5*(lv-1)*(lv-1)}
 function dayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function initCells(){const b=[];INIT.forEach(r=>r.split(' ').forEach(tk=>{if(tk==='..')b.push(null);else if(tk==='S.')b.push({g:'seed'});else if(tk==='T.')b.push({g:'tool'});else b.push({k:KM[tk[0]],t:+tk[1],l:1,h:1})}));return addTre(b)}
-function newState(){const b=initCells();revealIn(b);
- return{v:5,name:'',garden:'소담뜰',lv:1,xp:0,coin:0,gem:0,en:CFG.EN_MAX,enMax:CFG.EN_MAX,enAt:Date.now(),b,bag:[],bagN:CFG.BAG0,orders:[null,null,null],on:0,done:{},area:0,cats:['muk'],notes:[0],pend:[],seen:{},tut:0,snd:1,giftDay:'',play:0,intro:0,end:0,news:NEWS_N,toolBuy:0,hg:0,att:{n:0,day:''},shop:null,dq:null,gifts:[],pet:{},col:{},tseen:{},wk:null,ts:0}}
-function fixState(s){const d=newState();if(s.news===undefined)s.news=0;for(const k in d)if(s[k]===undefined)s[k]=d[k];if(!Array.isArray(s.b)||(s.b.length!==N&&s.b.length!==COLS*8))s.b=d.b;if((s.v|0)<2){s.b.forEach(it=>{if(it&&it.l)it.h=1});revealIn(s.b);s.v=2}if(!Array.isArray(s.orders))s.orders=[];while(s.orders.length<3)s.orders.push(null);
+function newState(){const b=initCells();revealIn(b,null,7);
+ return{v:5,cols:7,name:'',garden:'소담뜰',lv:1,xp:0,coin:0,gem:0,en:CFG.EN_MAX,enMax:CFG.EN_MAX,enAt:Date.now(),b,bag:[],bagN:CFG.BAG0,orders:[null,null,null],on:0,done:{},area:0,cats:['muk'],notes:[0],pend:[],seen:{},tut:0,snd:1,giftDay:'',play:0,intro:0,end:0,news:NEWS_N,toolBuy:0,hg:0,att:{n:0,day:''},shop:null,dq:null,gifts:[],pet:{},col:{},tseen:{},wk:null,ts:0}}
+function fixState(s){const d=newState();if(s.news===undefined)s.news=0;for(const k in d)if(s[k]===undefined)s[k]=d[k];if(!(s.cols>=7&&s.cols<=9))s.cols=7;if(!Array.isArray(s.b)||(s.b.length!==s.cols*ROWS&&!(s.cols===7&&s.b.length===56))){s.b=d.b;s.cols=7}if((s.v|0)<2){s.b.forEach(it=>{if(it&&it.l)it.h=1});revealIn(s.b,null,7);s.v=2}if(!Array.isArray(s.orders))s.orders=[];while(s.orders.length<3)s.orders.push(null);
  /* v3: 단계가 늘고 묻힌 물건이 높아짐 — 아직 묻힌 칸은 새 판의 것으로, 나머지는 단계 번호만 옮김 */
  if((s.v|0)<3){const ini=initCells(),mp=it=>{if(it&&it.k&&TMAP[it.k]&&TMAP[it.k][it.t])it.t=TMAP[it.k][it.t]};
   s.b.forEach((it,i)=>{if(!it||it.g)return;if(it.l&&ini[i]&&ini[i].k){it.k=ini[i].k;it.t=ini[i].t}else mp(it)});
@@ -1176,7 +1198,19 @@ function fixState(s){const d=newState();if(s.news===undefined)s.news=0;for(const
  if(!Array.isArray(s.gifts))s.gifts=[];for(let i=0;i<(s.hg|0);i++)s.gifts.push({k:'hg',t:1});s.hg=0;if(Array.isArray(s.pend))while(s.pend.length){const p=String(s.pend.shift()).split(':');if(GEN[p[0]])s.gifts.push({g:p[0],v:Math.min(TOOL_MAX,+p[1]||1)})}
  return s}
 /* 수풀(h)은 옆 칸(위·아래·양옆)이 비었거나 풀린 물건이면 걷혀서 덩굴에 감긴 물건(l)이 됨 */
-function revealIn(b,cb){let n=0;const op=i=>{const it=b[i];return !it||!it.l};for(let i=0;i<N;i++){const it=b[i];if(!it||!it.h)continue;const x=i%COLS,y=i/COLS|0;if((x>0&&op(i-1))||(x<COLS-1&&op(i+1))||(y>0&&op(i-COLS))||(y<ROWS-1&&op(i+COLS))){delete it.h;n++;if(cb)cb(i)}}return n}
+function revealIn(b,cb,w){w=w||COLS;let n=0;const op=i=>{const it=b[i];return !it||!it.l};for(let i=0;i<b.length;i++){const it=b[i];if(!it||!it.h)continue;const x=i%w,y=i/w|0;if((x>0&&op(i-1))||(x<w-1&&op(i+1))||(y>0&&op(i-w))||(i+w<b.length&&op(i+w))){delete it.h;n++;if(cb)cb(i)}}return n}
+/* 판 넓히기: 엽전을 내면 오른쪽에 세로 한 줄(9칸)이 늘어남. 칸 번호가 바뀌므로 번호로 적어 둔 것(고른 칸·효과)은 비움 */
+function colPrice(){return S.cols<9?CFG.COL_P[S.cols-7]:null}
+function buyCol(){const p=colPrice();if(p==null||S.tut<5||busy)return;if(S.coin<p){SFX.no();toast('엽전이 '+(p-S.coin)+'냥 모자라요');return}
+ S.coin-=p;const nb=[];for(let r=0;r<ROWS;r++){for(let c=0;c<COLS;c++)nb.push(S.b[r*COLS+c]||null);nb.push(null)}S.b=nb;S.cols=COLS+1;setCols(S.cols);
+ sel=-1;sellArm=-1;drag=null;for(const k in pops)delete pops[k];for(const k in rev)delete rev[k];flies.length=0;parts.length=0;
+ SFX.give();bump($('hCoin'));closeModal();sizeBoard();refresh();toast('판이 넓어졌어요 · 가로 '+COLS+'칸')}
+function openExp(){const p=colPrice();
+ modal(b=>{const hd=h('div','nh');hd.append(img('merge'),h('h2','','판 넓히기'));b.append(hd);
+  if(p==null)b.append(h('p','','끝까지 넓혔어요 · 가로 9칸'));
+  else{b.append(h('p','','세로 한 줄(9칸)이 늘어요.\n칸은 조금 작아져요.'));
+   const r=h('div','tk'),tx=h('div','tx'),bt=btn('','sb'+(S.coin>=p?' pri':' off'),buyCol);tx.append(h('b','','가로 '+COLS+'칸 → '+(COLS+1)+'칸'),h('small','',COLS<8?'9칸까지 넓힐 수 있어요':'마지막 넓히기'));bt.append(img('coin'),document.createTextNode(' '+p.toLocaleString('en-US')));r.append(img('merge'),tx,bt);b.append(r)}
+  const e=h('div','row end');e.append(btn('닫기','sb pri',closeModal));b.append(e)})}
 function load(){try{const r=localStorage.getItem(SAVE);if(r)return fixState(JSON.parse(r))}catch(e){}return null}
 let saveT=0;function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,400)}
 function saveNow(){if(!S)return;S.ts=Date.now();const j=JSON.stringify(S);try{localStorage.setItem(SAVE,j)}catch(e){}cloudPush(j)}
@@ -1502,13 +1536,14 @@ function openShop(){const sh=shopStock();
    if(x.sold)r.append(h('small','','팔렸어요'));else{const bt=btn('','sb'+(S.coin>=p?' pri':' off'),()=>buyGood(j));bt.append(img('coin'),document.createTextNode(' '+p));r.append(bt)}b.append(r)});
   const r=h('div','tk'),tx=h('div','tx'),left=CFG.SHOP_HG-(sh.hg|0);tx.append(h('b','','모래시계'),h('small','','쉬는 도구에 올리면 깨워요 · 가진 것 '+(hgCount()+S.gifts.filter(x=>x.k==='hg').length)+'개'));r.append(img('hg'),tx);
   if(left<1)r.append(h('small','','내일 또 와요'));else{const bt=btn('','sb'+(S.gem>=CFG.HG_GEM?' pri':' off'),buyHg);bt.append(img('gem'),document.createTextNode(' '+CFG.HG_GEM));r.append(bt)}b.append(r);
+  if(S.tut>=5&&S.cols<9){const r2=h('div','tk'),t2=h('div','tx');t2.append(h('b','','판 넓히기'),h('small','','가로 '+COLS+'칸 → '+(COLS+1)+'칸'));r2.append(img('merge'),t2,btn('보기','sb',openExp));b.append(r2)}
   const e=h('div','row end');e.append(btn('닫기','sb pri',closeModal));b.append(e)})}
 function buyGood(j){const sh=shopStock(),x=sh.items[j];if(!x||x.sold)return;const p=shopPrice(x.t);if(S.coin<p){SFX.no();toast('엽전이 '+(p-S.coin)+'냥 모자라요');return}const e=nearEmpty(24);if(e<0){SFX.no();toast('판에 빈 칸이 없어요');return}
  S.coin-=p;x.sold=1;S.b[e]={k:x.k,t:x.t};pops[e]=performance.now();if((S.seen[x.k]||0)<x.t)S.seen[x.k]=x.t;SFX.give();refresh();openShop()}
 function buyHg(){const sh=shopStock();if((sh.hg|0)>=CFG.SHOP_HG)return;if(S.gem<CFG.HG_GEM){SFX.no();toast('옥구슬이 '+(CFG.HG_GEM-S.gem)+'개 모자라요');return}
  S.gem-=CFG.HG_GEM;sh.hg=(sh.hg|0)+1;gift({k:'hg',t:1},1);SFX.give();refresh();openShop()}
 function readyTool(){let o=-1;for(let i=0;i<N;i++){const it=S.b[i];if(it&&it.g&&!genRest(it)){if(it.g==='seed')return i;if(o<0)o=i}}return o}
-function spawn(i){const cell=S.b[i],g=GEN[cell.g],rest=genRest(cell);if(rest){SFX.no();toast(g.n+' 쉬는 중 · '+mmss(rest)+' 뒤에 깨요');renderInfo();return}if(S.en<1){SFX.no();openEnergy();return}const j=nearEmpty(i);if(j<0){SFX.no();toast('판이 가득 찼어요');return}
+function spawn(i){const cell=S.b[i],g=GEN[cell.g],rest=genRest(cell);if(rest){SFX.no();toast(g.n+' 쉬는 중 · '+mmss(rest)+' 뒤에 깨요');renderInfo();return}if(S.en<1){SFX.no();openEnergy();return}const j=nearEmpty(i);if(j<0){SFX.no();toast(S.cols<9&&S.tut>=5?'판이 가득 찼어요 · 장터에서 넓혀요':'판이 가득 찼어요');return}
  const L=GL(cell);S.en--;cell.c=(cell.c|0)+1;if(cell.c>=L.n){cell.r=Date.now()+L.ms;cell.c=0}/* 가끔 곁갈래가 섞여 나옴(길잡이 뒤부터) */const os=g.side&&S.tut>=5&&Math.random()<CFG.SIDE_P?g.side:g.out,k=os[Math.random()*os.length|0],rr=Math.random(),t=rr<L.t4?4:rr<L.t4+L.t3?3:rr<L.t4+L.t3+L.t2?2:1;S.b[j]={k,t};seen(k,t);S.play++;
  const a=cellXY(i),b=cellXY(j);flies.push({to:j,fx:a[0],fy:a[1],tx:b[0],ty:b[1],t0:performance.now()});SFX.spawn();dq('tap',1);if(S.tut===0&&findPair())S.tut=1;refresh()}
 function tap(i){sellArm=-1;const it=S.b[i];if(!it){sel=-1;renderInfo();return}sel=i;if(it.g)spawn(i);else if(it.k==='sm'&&!it.l)pullSm(i);else renderInfo()}
@@ -1544,7 +1579,7 @@ function fromBag(j){const e=nearEmpty(24);if(e<0){toast('판에 빈 칸이 없�
 function refresh(){if(revealIn(S.b,i=>{const n=performance.now();rev[i]=n;pops[i]=n;burst(i,'#7fb568')}))SFX.rev();S.b.forEach(it=>{if(it&&it.g&&(S.tseen[it.g]|0)<tlv(it))S.tseen[it.g]=tlv(it)});hud();renderOrders();renderInfo();needDraw=true;save()}
 function renderInfo(){if(sellArm!==sel)sellArm=-1;const w=$('info');w.innerHTML='';const it=sel>=0?S.b[sel]:null;
  if(!it){const tx=h('div','tx');
-  tx.append(h('b','',S.tut<5?TIPS[S.tut]:'물건을 누르면 설명이 나와요'),h('small','',S.tut<5?'길잡이 '+(S.tut+1)+' / 5 · 손가락을 따라 해 보세요':'초록 표시는 주문한 것, 파란 점은 뜰 재료'));w.append(tx);if(S.tut>=5)w.append(dqBtn());return}
+  tx.append(h('b','',S.tut<5?TIPS[S.tut]:'물건을 눌러 봐요'),h('small','',S.tut<5?'길잡이 '+(S.tut+1)+' / 5 · 손가락을 따라 해 보세요':'초록 = 주문 · 파란 점 = 뜰 재료'));w.append(tx);if(S.tut>=5){if(S.cols<9){const eb=btn('넓히기','sb',openExp);eb.setAttribute('aria-label','판 넓히기');w.append(eb)}w.append(dqBtn())}return}
  if(it.h){const ic0=h('div','ic'),tx0=h('div','tx');ic0.append(img('bush'));tx0.append(h('b','','수풀'),h('small','','옆 칸을 풀면 무엇인지 드러나요'));w.append(ic0,tx0);return}
  const ic=h('button','ic'),tx=h('div','tx');ic.type='button';ic.setAttribute('aria-label','차례 보기');
  if(it.g){const g=GEN[it.g];ic.style.background='#ffe9ad';ic.append(img('g_'+it.g+tlv(it)));ic.onclick=()=>openChain(g.out[0],0);const rest=genRest(it),sm=h('small','',rest?'쉬는 중 · '+mmss(rest):(GL(it).n-(it.c|0))+'번 남음 · '+g.d);sm.id='gRest';tx.append(h('b','',toolName(it)+' Lv '+tlv(it)),sm);w.append(ic,tx);
@@ -1603,7 +1638,10 @@ function drawBoard(now){needDraw=false;const c=$('cv').getContext('2d');c.setTra
  if(S.tut<5&&!talkQ&&!dragging){const tx=TIPS[S.tut],bh=CS*.62;c.font=Math.round(CS*.31)+'px Jua,"Malgun Gothic",sans-serif';const bw=c.measureText(tx).width+CS*.7,bx0=(COLS*CS-bw)/2,by0=CS*.14;c.globalAlpha=.94;R(c,bx0,by0,bw,bh,bh/2,'#2f5d7c');c.globalAlpha=1;c.fillStyle='#ffffff';c.textAlign='center';c.textBaseline='middle';c.fillText(tx,COLS*CS/2,by0+bh/2+1)}}
 function cellAt(x,y){if(x<0||y<0||x>=COLS*CS||y>=ROWS*CS)return-1;return(y/CS|0)*COLS+(x/CS|0)}
 /* 판 둘레에 나무 틀(그림자)이 있어 그만큼 비워 둠: 양옆은 화면 여백으로 조금 나가도 됨 */
-function sizeBoard(){const w=$('bw'),cs=Math.floor(Math.min((w.clientWidth-6)/COLS,(w.clientHeight-(innerHeight<=820?23:30))/ROWS));if(cs<12)return;if(cs===CS&&$('cv').style.width===COLS*cs+'px')return;CS=cs;dpr=Math.min(3,window.devicePixelRatio||1);const cv=$('cv');cv.style.width=COLS*CS+'px';cv.style.height=ROWS*CS+'px';cv.width=Math.round(COLS*CS*dpr);cv.height=Math.round(ROWS*CS*dpr);needDraw=true}
+function sizeBoard(){const w=$('bw'),ap=$('app'),pad=innerHeight<=820?23:30,m=()=>[(w.clientWidth-6)/COLS,(w.clientHeight-pad)/ROWS];
+ /* 판이 높이에 걸려 작아지면 주문의 이름 띠를 접고 정보 줄을 낮춰(tight) 판에 자리를 줌 */
+ ap.classList.remove('tight');let a=m();if(a[1]<a[0]-.5){ap.classList.add('tight');a=m()}
+ const cs=Math.floor(Math.min(a[0],a[1]));if(cs<12)return;if(cs===CS&&$('cv').style.width===COLS*cs+'px')return;CS=cs;dpr=Math.min(3,window.devicePixelRatio||1);const cv=$('cv');cv.style.width=COLS*CS+'px';cv.style.height=ROWS*CS+'px';cv.width=Math.round(COLS*CS*dpr);cv.height=Math.round(ROWS*CS*dpr);needDraw=true}
 function sizeScene(cv,maxH,ratio){const w=cv.parentElement.clientWidth;if(w<20)return;const hh=Math.round(Math.min(w*(ratio||.725),maxH||9999));const d=Math.min(3,window.devicePixelRatio||1);cv.style.height=hh+'px';cv.width=Math.round(w*d);cv.height=Math.round(hh*d)}
 function drawScene(cv,now,st){if(cv.width<20)return;const c=cv.getContext('2d'),W=cv.width,H=cv.height,s=Math.min(W/664,H/440);c.setTransform(s,0,0,s,W/2-724*s,H/2-404*s);worldIso(c,now/1000,st,st===S?pv:null,null,null)}
 (function(){const cv=$('cv');const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
@@ -1788,7 +1826,7 @@ function show(v){view=v;$('scrBoard').hidden=v!=='board';$('scrGarden').hidden=v
 /* 뜰 그림은 화면에서 남는 자리를 다 씀(아래의 지금 할 일 한 장을 뺀 나머지) */
 function sizeGarden(){const cv=$('gcv'),w=cv.clientWidth,hh=cv.clientHeight;if(w<20||hh<20)return;const d=Math.min(3,window.devicePixelRatio||1),pw=Math.round(w*d),ph=Math.round(hh*d);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}}
 function showStart(){$('start').hidden=false;sizeScene($('sCv'))}
-function enter(){$('start').hidden=true;S.orders.forEach((o,i)=>{if(!o)newOrder(i)});tickEn();show('garden');refresh();if(!S.intro)say([['me','여기가 스승님의 별서…\n온통 잡초뿐이네.'],['muk','멍!\n(검은 강아지가 쪽지를 물고 왔다)'],['note',NOTES[0]],['me','좋아, 하나씩 되살려 보자.\n아래 오른쪽 끝을 눌러 합치기 판으로 가자.']],()=>{S.intro=1;saveNow()});else if(S.area<AREAS.length&&!nextTask()){const Ls=[];areaDone(Ls);refresh();say(Ls,areaOpen)}else if((S.news|0)<NEWS_N)openNews(true);else checkGift()}
+function enter(){$('start').hidden=true;setCols(S.cols);sel=-1;S.orders.forEach((o,i)=>{if(!o)newOrder(i)});tickEn();show('garden');refresh();if(!S.intro)say([['me','여기가 스승님의 별서…\n온통 잡초뿐이네.'],['muk','멍!\n(검은 강아지가 쪽지를 물고 왔다)'],['note',NOTES[0]],['me','좋아, 하나씩 되살려 보자.\n아래 오른쪽 끝을 눌러 합치기 판으로 가자.']],()=>{S.intro=1;saveNow()});else if(S.area<AREAS.length&&!nextTask()){const Ls=[];areaDone(Ls);refresh();say(Ls,areaOpen)}else if((S.news|0)<NEWS_N)openNews(true);else checkGift()}
 /* 하루에 한 번 출석 창을 띄움(길잡이가 끝난 뒤부터). 받는 것은 창의 '받기' 단추로 */
 function checkGift(){if(!S||S.tut<5||!S.att||S.att.day===dayKey()||!$('modal').hidden||talkQ)return;openAtt()}
 function loop(now){requestAnimationFrame(loop);if(!S){if(!$('start').hidden)drawScene($('sCv'),now,DEMO);return}
