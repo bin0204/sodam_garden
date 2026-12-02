@@ -51,6 +51,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--chija);outline-
 .ord.rare .who{padding-right:24px}
 .ord .tool{position:absolute;right:-7px;top:-12px;z-index:1;width:31px;height:31px;border-radius:9px;background:#ffe9ad;display:grid;place-items:center;box-shadow:0 0 0 2px var(--chija),0 2px 0 2px var(--chija-d);transform:rotate(9deg)}
 .ord .tool img{width:26px;height:26px}
+.ord .tool b{position:absolute;right:-6px;bottom:-6px;font:400 11px/15px var(--f-d);background:var(--jindal);color:#fff;border-radius:8px;padding:0 4px;box-shadow:0 0 0 1.5px var(--cream)}
 .ord.in{animation:ordIn .3s cubic-bezier(.2,.9,.3,1.25)}
 @keyframes ordIn{from{transform:translateY(-12px) scale(.88);opacity:0}}
 .ord.wait{align-items:center;justify-content:center;color:var(--mute);font-size:12px;border-style:dashed;background:rgba(255,250,240,.5);box-shadow:none}
@@ -136,6 +137,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--chija);outline-
 
 .pbar{position:relative;flex:1;max-width:160px;height:17px;border-radius:9px;background:#efe3c4;box-shadow:inset 0 0 0 1.5px #cdb886;overflow:hidden;margin-left:12px}
 .pbar i{display:block;height:100%;background:linear-gradient(180deg,#8fca77,#5f9a4e)}
+.pbar.dqb{display:block;max-width:none;margin:4px 0 0}
 .pbar b{position:absolute;inset:0;font:400 11px/17px var(--f-d);text-align:center;color:#4a3826}
 .cell .no{position:absolute;left:4px;top:2px;font:400 10px/1.2 var(--f-d);font-style:normal;color:#a89466}
 #mBox .tk>img{width:38px;height:38px;flex:none}
@@ -301,6 +303,7 @@ const SAVE='sodam-garden-save-v1';
 /* 소식: 큰 패치를 올릴 때 맨 앞에 한 묶음을 넣고 n을 1 올림(작은 고침은 넣지 않음).
    하던 사람은 다음에 들어올 때 한 번 보고, 더 보기 → 소식에서 다시 봄. build.ps1이 맨 앞 n을 version.txt에 적음 */
 const NEWS=[
+ {n:6,d:'12월 2일',t:'일일 과제와 어려운 주문',l:['날마다 과제 셋, 다 받으면 상자가 열려요(더 보기 → 과제)','가끔 어려운 주문이 와요. 엽전 1.5배에 옥구슬이 덤','기력 통이 50에서 시작해요. 엽전으로 150까지 키워요']},
  {n:5,d:'12월 2일',t:'안뜰이 열렸어요',l:['뒤뜰을 다 가꾸면 뒷문 너머 둘째 뜰이 열려요','우물가·채마밭·사랑채·차밭 언덕, 할 일 열일곱 가지','강아지 식구 넷이 더 찾아와요','구역을 끝내면 여분 도구와 모래시계를 받아요','장터 값이 단계가 높을수록 크게 올랐어요','옥구슬을 누르면 얻는 곳이 나와요']},
  {n:4,d:'12월 2일',t:'출석과 장터가 열렸어요',l:['날마다 출석 선물, 이레째에는 도구가 와요','모래시계로 쉬는 도구를 바로 깨워요','장터에서 엽전으로 높은 단계 물건을 사요','도구가 Lv 11까지 자라요','수풀 속 물건이 더 높은 단계가 됐어요','팔기는 한 번 더 물어요']},
  {n:3,d:'12월 2일',t:'도구를 키울 수 있어요',l:['같은 도구 둘을 합치면 도구 단계가 올라요','단계가 오르면 더 많이, 더 좋은 것이 나와요','여분 도구는 도구 그림이 붙은 큰 주문에서 드물게 나와요','처음 꺼내는 횟수가 스무 번으로 늘었어요']},
@@ -309,7 +312,7 @@ const NEWS=[
 ];
 const NEWS_N=NEWS[0].n;
 /* 살림 값은 여기 한곳에 모음 — 나중에 상점·과금을 붙일 때 이 표만 고치면 됨 */
-const CFG={EN_MAX:100,EN_MS:120000,LV_EN:30,LV_GEM:2,EN_BUY_GEM:5,EN_BUY:40,BAG0:4,BAG_MAX:12,BAG_GEM:8,GIFT_EN:20,GIFT_GEM:1,AREA_GEM:10,SELL:.25,TOOL_ORD:.1,TOOL_GEM:20,TOOL_GEM_UP:10,HG_GEM:4,SHOP_HG:2};
+const CFG={EN_MAX:50,EN_CAP:150,EN_STEP:10,EN_MS:120000,LV_EN:30,LV_GEM:2,EN_BUY_GEM:5,EN_BUY:40,BAG0:4,BAG_MAX:12,BAG_GEM:8,GIFT_EN:20,GIFT_GEM:1,AREA_GEM:10,SELL:.25,TOOL_ORD:.1,TOOL_GEM:20,TOOL_GEM_UP:10,HG_GEM:4,SHOP_HG:2,HARD_ORD:.15};
 /* 도구 단계: n번 꺼내면 ms 동안 쉼, t2·t3 = 2·3단계 물건이 바로 나올 확률. 도구 칸의 v가 단계(없으면 1).
    단계는 같은 도구·같은 단계 둘을 합쳐서 올림. 여분 도구는 도구가 걸린 큰 주문(TOOL_ORD 확률)이나 옥구슬로만 얻음 */
 const TOOL_MAX=11;
@@ -713,7 +716,7 @@ function need(lv){return 20+20*(lv-1)+5*(lv-1)*(lv-1)}
 function dayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function initCells(){const b=[];INIT.forEach(r=>r.split(' ').forEach(tk=>{if(tk==='..')b.push(null);else if(tk==='S.')b.push({g:'seed'});else if(tk==='T.')b.push({g:'tool'});else b.push({k:KM[tk[0]],t:+tk[1],l:1,h:1})}));return b}
 function newState(){const b=initCells();revealIn(b);
- return{v:4,name:'',garden:'소담뜰',lv:1,xp:0,coin:0,gem:0,en:CFG.EN_MAX,enAt:Date.now(),b,bag:[],bagN:CFG.BAG0,orders:[null,null,null],on:0,done:{},area:0,cats:['muk'],notes:[0],pend:[],seen:{},tut:0,snd:1,giftDay:'',play:0,intro:0,end:0,news:NEWS_N,toolBuy:0,hg:0,att:{n:0,day:''},shop:null,ts:0}}
+ return{v:4,name:'',garden:'소담뜰',lv:1,xp:0,coin:0,gem:0,en:CFG.EN_MAX,enMax:CFG.EN_MAX,enAt:Date.now(),b,bag:[],bagN:CFG.BAG0,orders:[null,null,null],on:0,done:{},area:0,cats:['muk'],notes:[0],pend:[],seen:{},tut:0,snd:1,giftDay:'',play:0,intro:0,end:0,news:NEWS_N,toolBuy:0,hg:0,att:{n:0,day:''},shop:null,dq:null,ts:0}}
 function fixState(s){const d=newState();if(s.news===undefined)s.news=0;for(const k in d)if(s[k]===undefined)s[k]=d[k];if(!Array.isArray(s.b)||s.b.length!==N)s.b=d.b;if((s.v|0)<2){s.b.forEach(it=>{if(it&&it.l)it.h=1});revealIn(s.b);s.v=2}if(!Array.isArray(s.orders))s.orders=[];while(s.orders.length<3)s.orders.push(null);
  /* v3: 단계가 늘고 묻힌 물건이 높아짐 — 아직 묻힌 칸은 새 판의 것으로, 나머지는 단계 번호만 옮김 */
  if((s.v|0)<3){const ini=initCells(),mp=it=>{if(it&&it.k&&TMAP[it.k]&&TMAP[it.k][it.t])it.t=TMAP[it.k][it.t]};
@@ -758,8 +761,11 @@ function showTalk(){const q=talkQ,w=q.lines[q.i][0],tx=q.lines[q.i][1],box=$('tB
 function talkNext(){if(!talkQ)return;talkQ.i++;if(talkQ.i>=talkQ.lines.length){const th=talkQ.then;talkQ=null;$('talk').hidden=true;if(th)th()}else showTalk()}
 
 /* ───── 기력·경험 ───── */
-function tickEn(){const now=Date.now();if(S.enAt>now)S.enAt=now;if(S.en>=CFG.EN_MAX){S.enAt=now;return}const n=Math.floor((now-S.enAt)/CFG.EN_MS);if(n>0){S.en=Math.min(CFG.EN_MAX,S.en+n);S.enAt+=n*CFG.EN_MS;if(S.en>=CFG.EN_MAX)S.enAt=now;hud();save()}}
-function enTimer(){const e=$('enT');if(S.en>=CFG.EN_MAX){e.textContent='가득';return}const s=Math.max(0,Math.ceil((CFG.EN_MS-(Date.now()-S.enAt))/1000));e.textContent=(s/60|0)+':'+String(s%60).padStart(2,'0')}
+/* 기력 통: 처음 EN_MAX(50)에서 시작해 엽전으로 EN_STEP씩 EN_CAP까지 키움(S.enMax). 값은 키울수록 오름 */
+function enMax(){return S&&S.enMax||CFG.EN_MAX}
+function enUpCost(){const k=Math.round((enMax()-CFG.EN_MAX)/CFG.EN_STEP);return 100+100*k+25*k*k}
+function tickEn(){const now=Date.now(),mx=enMax();if(S.enAt>now)S.enAt=now;if(S.en>=mx){S.enAt=now;return}const n=Math.floor((now-S.enAt)/CFG.EN_MS);if(n>0){S.en=Math.min(mx,S.en+n);S.enAt+=n*CFG.EN_MS;if(S.en>=mx)S.enAt=now;hud();save()}}
+function enTimer(){const e=$('enT');if(S.en>=enMax()){e.textContent='가득';return}const s=Math.max(0,Math.ceil((CFG.EN_MS-(Date.now()-S.enAt))/1000));e.textContent=(s/60|0)+':'+String(s%60).padStart(2,'0')}
 function hud(){$('lvN').textContent=S.lv;$('hLv').setAttribute('aria-label','레벨 '+S.lv);$('hLv').style.setProperty('--p',Math.min(100,S.xp/need(S.lv)*100)+'%');$('enN').textContent=S.en;$('coinN').textContent=S.coin;$('gemN').textContent=S.gem;enTimer();navDot()}
 function addXp(n){S.xp+=n;let up=0;while(S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;S.en+=CFG.LV_EN;S.gem+=CFG.LV_GEM;up++}if(up)setTimeout(levelCard,400)}
 function levelCard(){hud();const msg='기력 +'+CFG.LV_EN+' · 옥구슬 +'+CFG.LV_GEM;if(!$('modal').hidden||talkQ){toast('레벨 '+S.lv+' · '+msg);return}SFX.give();modal(b=>{b.style.textAlign='center';b.append(h('h2','','레벨이 올랐어요'),h('div','lvn',String(S.lv)),h('p','',msg),btn('좋아요','big',closeModal))})}
@@ -767,22 +773,24 @@ function levelCard(){hud();const msg='기력 +'+CFG.LV_EN+' · 옥구슬 +'+CFG.
 /* ───── 주문 ───── */
 function chainsNow(){const o=[];S.b.forEach(it=>{if(it&&it.g)GEN[it.g].out.forEach(k=>o.push(k))});return o}
 function pickNeed(){const cs=chainsNow(),k=cs[Math.random()*cs.length|0],mx=Math.min(CH[k].it.length-1,7,3+(S.lv>>1)),mn=Math.min(mx,2+((S.lv-1)>>2));return{k,t:mn+Math.floor(Math.pow(Math.random(),1.3)*(mx-mn+1))}}
-function newOrder(i){const fixed=[[{k:'fl',t:2}],[{k:'st',t:2}],[{k:'fl',t:3}],[{k:'wd',t:2}]];let nd,tool;
+function newOrder(i){const fixed=[[{k:'fl',t:2}],[{k:'st',t:2}],[{k:'fl',t:3}],[{k:'wd',t:2}]];let nd,tool,hard=0;
  if(S.on<fixed.length)nd=fixed[S.on];
  /* 큰 주문: 드물게, 한 번에 한 장만. 높은 단계 둘을 채우면 그 도구를 하나 더 받음 */
  else if(S.lv>=3&&!S.orders.some(o=>o&&o.tool)&&Math.random()<CFG.TOOL_ORD){const ow=ownTools();tool=ow[Math.random()*ow.length|0];const os=GEN[tool].out,top=k=>Math.min(CH[k].it.length-1,7,4+(S.lv>>1)),k1=os[0],k2=os[os.length-1];nd=[{k:k1,t:top(k1)},{k:k2,t:Math.max(2,top(k2)-1)}]}
+ /* 어려운 주문: 가끔(HARD_ORD), 한 번에 한 장만. 평소보다 한 단계 위까지 둘을 찾고, 엽전 1.5배에 옥구슬을 얹어 줌 */
+ else if(S.lv>=2&&!S.orders.some(o=>o&&o.hard)&&Math.random()<CFG.HARD_ORD){hard=1;const cs=chainsNow(),top=k=>Math.min(CH[k].it.length-1,8,4+(S.lv>>1)),k1=cs[Math.random()*cs.length|0],k2=cs[Math.random()*cs.length|0];nd=[{k:k1,t:top(k1)},{k:k2,t:Math.max(2,top(k2)-1)}]}
  else{nd=[pickNeed()];if(S.lv>=3&&Math.random()<.35){let n2=pickNeed(),g=0;while(n2.k===nd[0].k&&n2.t===nd[0].t&&g++<6)n2=pickNeed();nd.push(n2)}}
- S.on++;const k0=nd[0].k,pool=k0==='fi'?S.cats:NPC_OF[k0],who=pool[Math.random()*pool.length|0];let coin=0,xp=0;nd.forEach(n=>{coin+=VAL[n.t];xp+=XPV[n.t]});S.orders[i]={who,nd,coin,xp};if(tool)S.orders[i].tool=tool}
+ S.on++;const k0=nd[0].k,pool=k0==='fi'?S.cats:NPC_OF[k0],who=pool[Math.random()*pool.length|0];let coin=0,xp=0;nd.forEach(n=>{coin+=VAL[n.t];xp+=XPV[n.t]});if(hard){coin=Math.round(coin*1.5/5)*5;xp=Math.round(xp*1.5)}S.orders[i]={who,nd,coin,xp};if(tool)S.orders[i].tool=tool;if(hard){S.orders[i].hard=1;S.orders[i].gem=nd[0].t>=6?2:1}}
 function freeCount(){const m={};S.b.forEach(it=>{if(it&&!it.g&&!it.l){const k=it.k+it.t;m[k]=(m[k]||0)+1}});return m}
 function canFill(o,m){m=Object.assign({},m||freeCount());for(const n of o.nd){const k=n.k+n.t;if(!m[k])return false;m[k]--}return true}
 function needSet(){const s={};S.orders.forEach(o=>{if(o)o.nd.forEach(n=>{s[n.k+n.t]=1})});return s}
 function give(i){const o=S.orders[i];if(!o||!canFill(o))return;
  o.nd.forEach(n=>{const ok=(it,ix)=>it&&!it.g&&!it.l&&it.k===n.k&&it.t===n.t;let j=S.b.findIndex((it,ix)=>ok(it)&&ix!==sel);if(j<0)j=S.b.findIndex(it=>ok(it));burst(j,'#e8b23a');S.b[j]=null;if(sel===j)sel=-1});
- S.coin+=o.coin;if(o.tool&&GEN[o.tool])S.pend.push(o.tool+':'+giftLv(o.tool));S.play++;S.orders[i]=null;SFX.give();bump($('hCoin'));addXp(o.xp);if(S.tut===2)S.tut=3;
+ S.coin+=o.coin;dq('order',1);if(o.gem){S.gem+=o.gem;bump($('hGem'))}if(o.tool&&GEN[o.tool])S.pend.push(o.tool+':'+giftLv(o.tool));S.play++;S.orders[i]=null;SFX.give();bump($('hCoin'));addXp(o.xp);if(S.tut===2)S.tut=3;
  setTimeout(()=>{if(S&&!S.orders[i]){newOrder(i);ordIn=i;renderOrders();needDraw=true;save()}},220);placePend();refresh()}
 function renderOrders(){const w=$('orders');w.innerHTML='';const m=freeCount();
  S.orders.forEach((o,i)=>{if(!o){w.append(h('div','ord wait','새 주문 오는 중'));return}
-  const ok=canFill(o,m),d=h('div','ord'+(ok?' ok':'')+(o.tool?' rare':'')+(i===ordIn?' in':'')),who=h('div','who');if(o.tool&&GEN[o.tool]){const tb=h('span','tool');tb.setAttribute('role','img');tb.setAttribute('aria-label','보상: '+GEN[o.tool].n);tb.append(img('g_'+o.tool));d.append(tb)}who.append(img('p_'+o.who),h('span','',WHO[o.who].n));
+  const ok=canFill(o,m),d=h('div','ord'+(ok?' ok':'')+(o.tool||o.hard?' rare':'')+(i===ordIn?' in':'')),who=h('div','who');if(o.tool&&GEN[o.tool]){const tb=h('span','tool');tb.setAttribute('role','img');tb.setAttribute('aria-label','보상: '+GEN[o.tool].n);tb.append(img('g_'+o.tool));d.append(tb)}else if(o.hard){const tb=h('span','tool');tb.setAttribute('role','img');tb.setAttribute('aria-label','덤: 옥구슬 '+(o.gem|0));tb.append(img('gem'),h('b','','+'+(o.gem|0)));d.append(tb)}who.append(img('p_'+o.who),h('span','',WHO[o.who].n));
   const nd=h('div','need'),mm=Object.assign({},m);
   o.nd.forEach(n=>{const k=n.k+n.t,s=h('button','ni'+(mm[k]>0?' has':''));if(mm[k]>0)mm[k]--;s.type='button';s.setAttribute('aria-label',CH[n.k].it[n.t-1]);s.append(img(k));s.onclick=()=>openChain(n.k,n.t);nd.append(s)});
   const g=btn('','give',()=>give(i));g.append(img('coin'),document.createTextNode(o.coin+(ok?' 건네기':'냥')));g.disabled=!ok;if(ok&&S.tut===2)g.classList.add('hint');d.append(who,nd,g);w.append(d)});ordIn=-1}
@@ -832,6 +840,27 @@ function buyTool(g){const p=toolPrice();if(S.gem<p){SFX.no();toast('옥구슬이
 function wake(i){const it=S.b[i];if(!it||!it.g||!genRest(it))return;if((S.hg|0)<1){SFX.no();toast('모래시계가 없어요');return}
  S.hg--;delete it.r;it.c=0;SFX.give();pops[i]=performance.now();burst(i,'#f6cf63');toast('모래시계를 썼어요 · '+S.hg+'개 남음');refresh()}
 
+/* ───── 일일 과제: 날마다 셋. 하나씩 엽전을 받고, 셋을 다 받으면 상자(모래시계·옥구슬). 길잡이가 끝난 뒤부터 셈.
+   S.dq={day,q:[{k 종류,n 목표,p 한 만큼,got 받음,t 단계}],box 상자 받음} ───── */
+const DQ_TXT={merge:n=>'합치기 '+n+'번',tap:n=>'도구에서 '+n+'번 꺼내기',order:n=>'주문 '+n+'장 건네기',unlock:n=>'덩굴 '+n+'번 풀기',tier:(n,t)=>t+'단계 이상 물건 만들기'};
+function dqToday(){const today=dayKey();if(S.dq&&S.dq.day===today&&Array.isArray(S.dq.q))return S.dq;const lv=S.lv,q=[];
+ q.push(Math.random()<.5?{k:'merge',n:Math.min(60,20+lv*2)}:{k:'tap',n:Math.min(70,25+lv*3)});
+ q.push({k:'order',n:Math.min(8,3+(lv>>2))});
+ q.push(S.b.some(it=>it&&it.l&&!it.h)&&Math.random()<.5?{k:'unlock',n:2}:{k:'tier',n:1,t:Math.min(7,3+(lv>>1))});
+ q.forEach(x=>{x.p=0;x.got=0});S.dq={day:today,q,box:0};return S.dq}
+function dq(kind,v){if(!S||S.tut<5)return;dqToday().q.forEach(x=>{if(x.k!==kind||x.p>=x.n)return;if(kind==='tier'){if(v>=x.t)x.p=1}else x.p=Math.min(x.n,x.p+v);if(x.p>=x.n)toast('오늘 과제 끝: '+DQ_TXT[x.k](x.n,x.t))})}
+function dqCoin(){return 15+S.lv*5}
+function dqClaimable(){if(!S||S.tut<5)return false;const d=S.dq;if(!d||d.day!==dayKey()||!Array.isArray(d.q))return false;return d.q.some(x=>x.p>=x.n&&!x.got)||(!d.box&&d.q.every(x=>x.got))}
+function openQuests(){const d=dqToday();
+ modal(b=>{const hd=h('div','nh');hd.append(img('note'),h('h2','','오늘 과제'));b.append(hd,h('p','','날마다 새로 나와요. 셋을 다 받으면 상자가 열려요.'));
+  d.q.forEach((x,j)=>{const r=h('div','tk'),tx=h('div','tx'),pb=h('span','pbar dqb'),pf=h('i');pf.style.width=Math.round(x.p/x.n*100)+'%';pb.append(pf,h('b','',x.p+' / '+x.n));tx.append(h('b','',DQ_TXT[x.k](x.n,x.t)),pb);r.append(tx);
+   if(x.got)r.append(h('small','','받음'));else{const bt=btn('','sb'+(x.p>=x.n?' pri':' off'),()=>dqTake(j));bt.append(img('coin'),document.createTextNode(' '+dqCoin()));r.append(bt)}b.append(r)});
+  const all=d.q.every(x=>x.got),r=h('div','tk'),tx=h('div','tx');tx.append(h('b','','상자'),h('small','','모래시계 1 · 옥구슬 2'));r.append(img('hg'),tx);
+  if(d.box)r.append(h('small','','받음'));else r.append(btn('열기','sb'+(all?' pri':' off'),dqBox));b.append(r);
+  const e=h('div','row end');e.append(btn('닫기','sb pri',closeModal));b.append(e)})}
+function dqTake(j){const d=dqToday(),x=d.q[j];if(!x||x.got)return;if(x.p<x.n){SFX.no();toast('아직 다 하지 못했어요');return}x.got=1;S.coin+=dqCoin();SFX.give();bump($('hCoin'));refresh();openQuests()}
+function dqBox(){const d=dqToday();if(d.box)return;if(!d.q.every(x=>x.got)){SFX.no();toast('과제 셋을 먼저 받아요');return}d.box=1;S.hg=(S.hg|0)+1;S.gem+=2;SFX.give();bump($('hGem'));refresh();openQuests();toast('상자: 모래시계 1 · 옥구슬 2')}
+
 /* ───── 출석: 하루 한 번, 이레를 한 바퀴로. 빠진 날이 있어도 차례는 이어짐 ───── */
 const ATT=[['en',20],['coin',0],['hg',1],['en',30],['gem',3],['hg',2],['tool',1]];
 function attCoin(){return 40+S.lv*10}
@@ -868,7 +897,7 @@ function buyHg(){const sh=shopStock();if((sh.hg|0)>=CFG.SHOP_HG)return;if(S.gem<
 function readyTool(){let o=-1;for(let i=0;i<N;i++){const it=S.b[i];if(it&&it.g&&!genRest(it)){if(it.g==='seed')return i;if(o<0)o=i}}return o}
 function spawn(i){const cell=S.b[i],g=GEN[cell.g],rest=genRest(cell);if(rest){SFX.no();toast(g.n+' 쉬는 중 · '+mmss(rest)+' 뒤에 깨요');renderInfo();return}if(S.en<1){SFX.no();openEnergy();return}const j=nearEmpty(i);if(j<0){SFX.no();toast('판이 가득 찼어요');return}
  const L=GL(cell);S.en--;cell.c=(cell.c|0)+1;if(cell.c>=L.n){cell.r=Date.now()+L.ms;cell.c=0}const k=g.out[Math.random()*g.out.length|0],rr=Math.random(),t=rr<L.t4?4:rr<L.t4+L.t3?3:rr<L.t4+L.t3+L.t2?2:1;S.b[j]={k,t};seen(k,t);S.play++;
- const a=cellXY(i),b=cellXY(j);flies.push({to:j,fx:a[0],fy:a[1],tx:b[0],ty:b[1],t0:performance.now()});SFX.spawn();if(S.tut===0&&findPair())S.tut=1;refresh()}
+ const a=cellXY(i),b=cellXY(j);flies.push({to:j,fx:a[0],fy:a[1],tx:b[0],ty:b[1],t0:performance.now()});SFX.spawn();dq('tap',1);if(S.tut===0&&findPair())S.tut=1;refresh()}
 function tap(i){sellArm=-1;const it=S.b[i];if(!it){sel=-1;renderInfo();return}sel=i;if(it.g)spawn(i);else renderInfo()}
 function canMerge(a,b){return a&&b&&!a.g&&!b.g&&!a.l&&a.k===b.k&&a.t===b.t&&a.t<CH[a.k].it.length}
 function drop(from,to){sellArm=-1;if(to<0||to===from)return;const a=S.b[from],b=S.b[to];if(!a||a.l)return;
@@ -877,10 +906,10 @@ function drop(from,to){sellArm=-1;if(to<0||to===from)return;const a=S.b[from],b=
  /* 같은 도구·같은 단계 둘을 합치면 도구 단계가 오름(새 도구는 가득 찬 채로 시작) */
  if(a.g&&b.g&&a.g===b.g&&tlv(a)===tlv(b)){const nv=tlv(a)+1;if(nv>TOOL_MAX){SFX.no();toast('가장 높은 단계예요');return}
   S.b[from]=null;S.b[to]={g:a.g,v:nv};pops[to]=performance.now();burst(to,'#f6cf63');SFX.merge(4);S.play++;sel=to;toast(GEN[a.g].n+' Lv '+nv+' · 더 많이, 더 좋은 것이 나와요');placePend();refresh();return}
- if(canMerge(a,b)){const wl=b.l;S.b[from]=null;S.b[to]={k:a.k,t:a.t+1};pops[to]=performance.now();burst(to,'#ffffff');SFX.merge(a.t);seen(a.k,a.t+1);S.play++;if(S.tut===1)S.tut=2;else if(S.tut===3&&wl)S.tut=Object.keys(S.done).length?5:4;sel=to;placePend();refresh();return}
+ if(canMerge(a,b)){const wl=b.l;S.b[from]=null;S.b[to]={k:a.k,t:a.t+1};pops[to]=performance.now();burst(to,'#ffffff');SFX.merge(a.t);seen(a.k,a.t+1);S.play++;dq('merge',1);if(wl)dq('unlock',1);dq('tier',a.t+1);if(S.tut===1)S.tut=2;else if(S.tut===3&&wl)S.tut=Object.keys(S.done).length?5:4;sel=to;placePend();refresh();return}
  if(b.l){SFX.no();toast('덩굴에 감긴 것은 같은 것으로만 풀려요');return}
  S.b[to]=a;S.b[from]=b;sel=to;refresh()}
-function sell(i){const it=S.b[i];if(!it||it.g||it.l)return;const v=Math.floor(VAL[it.t]*CFG.SELL);S.coin+=v;burst(i,'#e8b23a');S.b[i]=null;sel=-1;if(v)bump($('hCoin'));placePend();refresh()}
+function sell(i){const it=S.b[i];if(!it||it.g||it.l)return;const v=Math.max(1,Math.floor(VAL[it.t]*CFG.SELL));S.coin+=v;burst(i,'#e8b23a');S.b[i]=null;sel=-1;if(v)bump($('hCoin'));placePend();refresh()}
 function toBag(i){const it=S.b[i];if(!it||it.g||it.l)return;if(S.bag.length>=S.bagN){toast('보따리가 가득 찼어요');return}S.bag.push(it);S.b[i]=null;sel=-1;placePend();refresh()}
 function fromBag(j){const e=nearEmpty(24);if(e<0){toast('판에 빈 칸이 없어요');return false}S.b[e]=S.bag.splice(j,1)[0];pops[e]=performance.now();refresh();return true}
 function refresh(){if(revealIn(S.b,i=>{const n=performance.now();rev[i]=n;pops[i]=n;burst(i,'#7fb568')}))SFX.rev();hud();renderOrders();renderInfo();needDraw=true;save()}
@@ -895,7 +924,7 @@ function renderInfo(){if(sellArm!==sel)sellArm=-1;const w=$('info');w.innerHTML=
  const ch=CH[it.k],mx=it.t>=ch.it.length;ic.append(img(it.k+it.t));ic.onclick=()=>openChain(it.k,it.t);
  tx.append(h('b','',ch.it[it.t-1]),h('small','',it.l?'덩굴에 감김 · 같은 것을 올려 풀어요':ch.n+' '+it.t+'단계'+(mx?' · 끝 단계':' · 다음 '+ch.it[it.t])));w.append(ic,tx);
  /* 팔기는 한 번 더 물음(실수로 누른 것을 취소할 수 있게). 판 것은 되살 수 없음 */
- if(!it.l){const sv=Math.floor(VAL[it.t]*CFG.SELL);
+ if(!it.l){const sv=Math.max(1,Math.floor(VAL[it.t]*CFG.SELL));
   if(sellArm===sel){tx.lastChild.textContent=(sv?'팔면 '+sv+'냥 · ':'')+'되살 수 없어요';w.append(btn('취소','sb',()=>{sellArm=-1;renderInfo()}),btn(sv?'팔기':'버리기','sb warn',()=>{sellArm=-1;sell(sel)}))}
   else w.append(btn('보따리','sb',()=>toBag(sel)),btn(sv?'팔기 +'+sv:'버리기','sb',()=>{sellArm=sel;renderInfo()}))}}
 function drawItem(c,it,cx,cy,sc,nd){const s=CS*sc,r=s*.2;c.save();c.translate(cx,cy);if(it.h){c.drawImage(spr('bush'),-s/2,-s/2,s,s);c.restore();return}
@@ -953,7 +982,7 @@ function matLack(t,hc){hc=hc||haveCount();const o=[];(t.m||[]).forEach(q=>{const
 function takeMats(t){(t.m||[]).forEach(q=>{for(let n=0;n<q[2];n++){let j=S.b.findIndex(it=>it&&!it.g&&!it.l&&it.k===q[0]&&it.t===q[1]);if(j>=0){S.b[j]=null;if(sel===j)sel=-1}else{j=S.bag.findIndex(it=>it.k===q[0]&&it.t===q[1]);if(j>=0)S.bag.splice(j,1)}}})}
 function taskNeed(){const s={},t=nextTask();if(t)(t.m||[]).forEach(q=>{s[q[0]+q[1]]=1});return s}
 function canDo(t){return !!t&&S.coin>=t.c&&!matLack(t).length}
-function navDot(){const t=nextTask(),b=$('nGarden');let d=b.querySelector('.dot');const on=canDo(t)&&view!=='garden';if(on&&!d)b.append(h('i','dot'));else if(!on&&d)d.remove();b.classList.toggle('hint',on&&S.tut===4)}
+function navDot(){const t=nextTask(),b=$('nGarden');let d=b.querySelector('.dot');const on=canDo(t)&&view!=='garden';if(on&&!d)b.append(h('i','dot'));else if(!on&&d)d.remove();b.classList.toggle('hint',on&&S.tut===4);const m=$('nMore'),md=m.querySelector('.dot'),mo=dqClaimable();if(mo&&!md)m.append(h('i','dot'));else if(!mo&&md)md.remove()}
 function pickStyle(t,cb){const pg=taskPage(t.id);if(pg!==gPage){gPage=pg;renderTasks()}pv={id:t.id,v:S.done[t.id]!==undefined?S.done[t.id]|0:0};
  modal(b=>{b.append(h('h2','',t.n),h('p','','골라 보면 위 그림에 바로 보여요.'));const r=h('div','row'),ps=[];r.style.flexWrap='nowrap';
   t.st.forEach((nm,v)=>{const p=h('button','pick'+(v===pv.v?' on':''));p.type='button';const sw=h('i');sw.style.background=t.sc[v];p.append(sw,document.createTextNode(nm));p.onclick=()=>{if(!pv)return;pv.v=v;ps.forEach((q,j)=>q.classList.toggle('on',j===v))};ps.push(p);r.append(p)});
@@ -1005,12 +1034,14 @@ function openBag(){modal(b=>{b.append(h('h2','','보따리'),h('p','',S.bag.leng
  e.append(btn('닫기','sb pri',closeModal));b.append(g,e)})}
 function openNotes(){modal(b=>{b.append(h('h2','','스승의 쪽지'),h('p','','구역을 다 고치면 먹물이가 한 장씩 물어 와요.'));S.notes.forEach(n=>{const d=h('div','notec',NOTES[n]);d.append(h('small','','— 스승'));b.append(d)});
  if(S.notes.length<NOTES.length)b.append(h('p','','아직 못 찾은 쪽지 '+(NOTES.length-S.notes.length)+'장'));const e=h('div','row end');e.append(btn('닫기','sb pri',closeModal));b.append(e)})}
-function openEnergy(){modal(b=>{b.append(h('h2','','기력'),h('p','','도구에서 재료를 꺼낼 때 1씩 써요.\n2분마다 1씩 차고 '+CFG.EN_MAX+'까지 모여요.\n지금 '+S.en+(S.en<CFG.EN_MAX?' · 다음까지 '+$('enT').textContent:' · 가득')));
+function openEnergy(){const mx=enMax();modal(b=>{const hd=h('div','nh');hd.append(img('en'),h('h2','','기력'));b.append(hd,h('p','','도구에서 재료를 꺼낼 때 1씩 써요.\n2분마다 1씩 차고 '+mx+'까지 모여요.\n지금 '+S.en+(S.en<mx?' · 다음까지 '+$('enT').textContent:' · 가득')));
+ if(mx<CFG.EN_CAP){const r=h('div','tk'),tx=h('div','tx'),p=enUpCost();tx.append(h('b','','기력 통 키우기'),h('small','',mx+' → '+(mx+CFG.EN_STEP)+' · 끝은 '+CFG.EN_CAP));
+  const u=btn('','sb'+(S.coin>=p?' pri':' off'),()=>{const c=enUpCost();if(S.coin<c){SFX.no();toast('엽전이 '+(c-S.coin)+'냥 모자라요');return}S.coin-=c;S.enMax=enMax()+CFG.EN_STEP;S.en+=CFG.EN_STEP;SFX.give();refresh();openEnergy()});u.append(img('coin'),document.createTextNode(' '+p));r.append(img('en'),tx,u);b.append(r)}
  const e=h('div','row end'),x=btn('기력 +'+CFG.EN_BUY+' ','sb',()=>{if(S.gem<CFG.EN_BUY_GEM){SFX.no();toast('옥구슬이 모자라요');return}S.gem-=CFG.EN_BUY_GEM;S.en+=CFG.EN_BUY;SFX.give();refresh();closeModal()});x.append(img('gem'),document.createTextNode(' '+CFG.EN_BUY_GEM));e.append(x,btn('닫기','sb pri',closeModal));b.append(e)})}
 function openMore(){modal(b=>{b.append(h('h2','','더 보기'),h('p','','· 노란 칸(도구)을 누르면 재료가 나와요\n· 같은 것 둘을 끌어다 합치면 한 단계 위로\n· 덩굴에 감긴 것은 같은 것을 올려 풀어요\n· 수풀은 옆 칸이 풀리면 걷혀요\n· 뜰을 고치려면 엽전과 재료가 함께 들어요\n· 초록 표시는 주문한 것, 파란 점은 뜰 재료\n· 주문을 채우면 엽전, 엽전으로 뜰을 고쳐요\n· 기력은 2분에 1씩 차요\n· 도구는 여러 번 꺼내면 잠깐 쉬어요\n· 같은 도구 둘을 합치면 도구 단계가 올라요'));
  const cats=h('div','row');S.cats.forEach(id=>{const s=h('span','pill');s.append(img('p_'+id),document.createTextNode(WHO[id].n));cats.append(s)});b.append(h('b','','강아지 식구 '+S.cats.length+'마리'),cats);
  const lb=h('label','fld','뜰 이름'),inp=h('input');inp.id='gName';inp.maxLength=10;inp.value=S.garden;inp.autocomplete='off';inp.onchange=()=>{const v=inp.value.trim().slice(0,10);if(v){S.garden=v;renderTasks();save()}};lb.append(inp);b.append(lb);
- const mn=h('div','row');mn.append(btn('출석','sb',openAtt),btn('쪽지','sb',openNotes),btn('소식','sb',()=>openNews(false)));b.append(mn);
+ const mn=h('div','row');mn.append(btn('과제','sb'+(dqClaimable()?' pri':''),openQuests),btn('출석','sb',openAtt),btn('쪽지','sb',openNotes),btn('소식','sb',()=>openNews(false)));b.append(mn);
  const e=h('div','row end');e.append(btn('소리 '+(S.snd?'끄기':'켜기'),'sb',()=>{S.snd=S.snd?0:1;save();openMore()}),btn('처음부터 다시','sb',resetAsk),btn('닫기','sb pri',closeModal));b.append(e)})}
 /* 소식 창. first=큰 패치 뒤 처음 들어왔을 때(못 본 것만, 닫으면 하루 선물로 이어짐) */
 function openNews(first){const from=first?S.news|0:-1,ls=NEWS.filter(x=>x.n>from).slice(0,3);if(first){S.news=NEWS_N;save()}
