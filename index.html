@@ -52,6 +52,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--chija);outline-
 #hMore:active{transform:translateY(2px)}
 #hEn::after{content:"+";position:absolute;right:-5px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;background:var(--go-g);color:#fff;font:17px/22px var(--f-d);text-align:center;box-shadow:0 0 0 1.5px var(--cream),0 2px 0 1.5px var(--song-d)}
 #hCoin{margin-left:auto}
+.evh{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}.evh span{display:flex;align-items:center;gap:5px;min-width:0;font-family:var(--f-d);font-size:14px;white-space:nowrap}.evh img{width:20px;height:20px;flex:none}.evh b{margin-left:auto;font-weight:400;color:#9a5414}
 .pill{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px 0 4px;border-radius:16px;background:var(--tray);box-shadow:inset 0 0 0 1.5px #e0cfa3;font-family:var(--f-d);font-size:14px;white-space:nowrap}
 .pill img{width:24px;height:24px}
 .bump{animation:bump .3s}
@@ -1510,8 +1511,10 @@ const WD_NEED=[6,14,24,36,50,66,84,104,126,150,176,204,234,266,300];
 const WD_RW=[{k:'cn',t:1},{k:'gs',t:2},{gem:2},{k:'hg',t:1},{k:'cn',t:2},{part:1},{gem:3},{k:'sm',t:1},{k:'hg',t:1},{k:'cn',t:2},{k:'jk',t:1},{gem:5},{k:'sc',t:1},{k:'gm',t:1},{k:'jk',t:2}];
 function wdKey(){const d=fakeDay?new Date(fakeDay):new Date(),w=d.getDay();if(w===6||w===0)return null;d.setDate(d.getDate()-(w-1));return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 const EVS={
- wk:{n:'주말 장날',s:'장날',ic:'tk1',u:'도장',need:WK_NEED,rw:WK_RW,key:wkKey,on:'주문 · 합치기 · 과제로 도장을 모아요.\n일요일 밤까지 열려요.',off:'토요일과 일요일에 열려요.',note:'장날 패는 놀이마당에서 써요'},
- wd:{n:'닷새 품앗이',s:'품앗이',ic:'ir3',u:'품',need:WD_NEED,rw:WD_RW,key:wdKey,on:'주문 · 합치기 · 과제로 품을 모아요.\n금요일 밤까지 열려요.',off:'월요일부터 금요일까지 열려요.',note:''}};
+ wk:{n:'주말 장날',s:'장날',ic:'tk1',u:'도장',need:WK_NEED,rw:WK_RW,key:wkKey,on:'일을 하면 도장이 쌓이고,\n도장이 차면 보상 칸이 차례로 열려요.',end:'일요일 밤까지',off:'토요일과 일요일에 열려요.',note:'장날 패는 놀이마당에서 써요'},
+ wd:{n:'닷새 품앗이',s:'품앗이',ic:'ir3',u:'품',need:WD_NEED,rw:WD_RW,key:wdKey,on:'일을 하면 품이 쌓이고,\n품이 차면 보상 칸이 차례로 열려요.',end:'금요일 밤까지',off:'월요일부터 금요일까지 열려요.',note:''}};
+/* 도장·품이 쌓이는 일(행사 창의 '모으는 법'에 그대로 보임). 숫자는 wkAdd를 부르는 곳과 같아야 함 */
+const EV_HOW=[['coin','주문 건네기',2],['gem','어려운 주문',4],['merge','5단계 합치기',1],['note','오늘 과제 받기',3],['yard','뜰 고치기',5]];
 function evNow(){return wkKey()?'wk':'wd'}
 function evState(e){const k=EVS[e].key();if(k&&(!S[e]||S[e].key!==k))S[e]={key:k,p:0,got:0};return S[e]}
 function evStage(e,w){const nd=EVS[e].need;let n=0;while(n<nd.length&&w.p>=nd[n])n++;return n}
@@ -1526,6 +1529,8 @@ function openEv(e){const E=EVS[e],on=!!E.key(),w=(on?evState(e):S[e])||{p:0,got:
  modal(b=>{const hd=h('div','nh');hd.append(img(E.ic),h('h2','',E.n));b.append(hd);
   b.append(h('p','',on?E.on:st>got?'지난 '+E.s+'의 보상이 남아 있어요.':E.off));
   {const nx=E.need[Math.min(st,E.need.length-1)],pb=h('span','pbar dqb'),pf=h('i');pf.style.width=Math.min(100,Math.round(w.p/nx*100))+'%';pb.append(pf,h('b','',E.u+' '+w.p+(st<E.need.length?' / '+nx:'')));b.append(pb)}
+  /* 처음 하는 사람도 알게: 무엇을 하면 얼마나 쌓이는지 */
+  if(on){const ah=h('div','ah');ah.append(h('span','',E.u+' 모으는 법'),h('small','',E.end));const hw=h('div','evh');EV_HOW.forEach(x=>{const s=h('span');s.append(img(x[0]),document.createTextNode(x[1]),h('b','','+'+x[2]));hw.append(s)});b.append(ah,hw)}
   const g=h('div','grid g5');E.rw.forEach((r,i)=>{const c=h('button','cell'+(i<got?' dim2':i<st?' cur':''));c.type='button';c.setAttribute('aria-label',(i+1)+'단계 '+wkRwName(r));c.append(h('i','no',String(i+1)),img(r.gem?'gem':r.part?'qt1':r.k+r.t),h('small','',i<got?'받음':i<st?'받기':E.u+' '+E.need[i]));
    c.onclick=()=>{if(i<got)return;if(i===got&&i<st)evTake(e);else{SFX.no();toast(i<st?'앞 단계부터 받아요':E.u+' '+E.need[i]+'에 열려요')}};g.append(c)});
   b.append(g);if(E.note)b.append(h('small','',E.note));
