@@ -223,7 +223,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--chija);outline-
 .cell.lock.plus{opacity:1;background:#fff3cf;box-shadow:inset 0 0 0 1.5px var(--chija)}
 .cell.gift{background:#fff3cf;box-shadow:inset 0 0 0 2px var(--chija),0 2px 0 var(--chija-d)}
 #nav #nGift{border-radius:50%;height:56px;margin-top:-5px;background:radial-gradient(circle at 50% 35%,#fffbe8,#f6e2a6);box-shadow:0 3px 0 #b99a63,inset 0 0 0 2px #e8cf8a}
-#nav #nGift img{width:30px;height:30px}
+#nav #nGift img{width:42px;height:42px;margin:0}
+/* 글자 없이 받을 선물 그림만 크게 */
+#nav #nGift span{display:none}
 /* 받을 선물이 없으면 가운데 자리를 비워 둠(자리는 그대로라 다른 단추가 움직이지 않음) */
 #nav #nGift.none{visibility:hidden}
 #nav #nGift.glow{animation:gglow 1.2s ease-in-out infinite;background:radial-gradient(circle at 50% 35%,#ffffff,#ffe27a)}
@@ -276,7 +278,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--chija);outline-
   .ni{width:36px;height:36px}.ni img{width:32px;height:32px}.give{height:25px}
   #cv,#gw,#sCv{box-shadow:0 0 0 2px #e9c992,0 0 0 5px var(--wood),0 0 0 7px var(--wood-d),0 5px 0 7px var(--wood-dd),0 9px 10px 3px rgba(60,35,15,.2)}
   #info{height:42px;margin-bottom:4px}#info::before,#info::after{top:-4px;bottom:-5px}#info .ic{width:34px;height:34px}#info .ic img{width:30px;height:30px}#info .sb{height:30px}
-  #nav{padding:6px 7px 7px}#nav button{height:41px;font-size:11.5px}#nav button img{width:22px;height:22px}#nav #nGift{height:47px;margin-top:-4px}#nav #nGift img{width:26px;height:26px}
+  #nav{padding:6px 7px 7px}#nav button{height:41px;font-size:11.5px}#nav button img{width:22px;height:22px}#nav #nGift{height:47px;margin-top:-4px}#nav #nGift img{width:36px;height:36px}
 }
 /* 주소 줄이 있는 휴대폰 브라우저: 주문의 이름 띠를 접고 얼굴만 귀퉁이에 둠 */
 @media (max-height:700px){
@@ -291,13 +293,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--chija);outline-
   .ord .need{margin-top:0;padding-left:16px}
   .ni{width:34px;height:34px}.ni img{width:30px;height:30px}.give{height:24px}
   #info{height:38px}#info .ic{width:30px;height:30px}#info .ic img{width:27px;height:27px}.tx b{font-size:14px}.tx small{font-size:11px}#info .sb{height:28px}
-  #nav{padding:5px 7px 6px}#nav button{height:38px;font-size:11px}#nav button img{width:20px;height:20px}#nav #nGift{height:43px;margin-top:-3px}#nav #nGift img{width:23px;height:23px}
+  #nav{padding:5px 7px 6px}#nav button{height:38px;font-size:11px}#nav button img{width:20px;height:20px}#nav #nGift{height:43px;margin-top:-3px}#nav #nGift img{width:33px;height:33px}
 }
 /* 아주 낮은 화면: 아래 단추의 글자를 접음 */
 @media (max-height:600px){
   .cap{height:26px;font-size:14px}.cap img{width:30px;height:30px}
   .ni{width:32px;height:32px}.ni img{width:28px;height:28px}.give{height:21px;font-size:12px}
-  #nav button{height:32px;font-size:0}#nav button img{width:24px;height:24px;margin:0}#nav #nGift{height:36px;margin-top:-2px}#nav #nGift img{width:25px;height:25px}
+  #nav button{height:32px;font-size:0}#nav button img{width:24px;height:24px;margin:0}#nav #nGift{height:36px;margin-top:-2px}#nav #nGift img{width:29px;height:29px}
 }
 /* 좁은 화면: 재화 통을 줄임 */
 @media (max-width:350px){
@@ -1114,8 +1116,8 @@ function lvGift(){const r=Math.random()*100,hi=S.lv>=8;
  if(r<94)return{k:'jk',t:1};
  const ow=ownTools();return ow.length?{k:PART_OF[ow[Math.random()*ow.length|0]],t:1}:{k:'cn',t:1}}
 const lvGot=[];
-function addXp(n){S.xp+=n;let up=0;while(S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;S.en+=CFG.LV_EN+3*petLv('nun');S.gem+=CFG.LV_GEM;{const x=lvGift();gift(x,1);lvGot.push(x)}up++}if(up)setTimeout(levelCard,400)}
-function levelCard(){hud();const got=lvGot.splice(0),msg='기력 +'+(CFG.LV_EN+3*petLv('nun'))+' · 옥구슬 +'+CFG.LV_GEM;if(!$('modal').hidden||talkQ){toast('레벨 '+S.lv+' · 선물: '+got.map(giftName).join(', '));return}SFX.give();
+function addXp(n){S.xp+=n;let up=0;while(S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;/* 레벨이 오르면 기력이 가득 차고, 그 위에 덤이 얹힘 */S.en=Math.max(S.en,enMax())+CFG.LV_EN+3*petLv('nun');S.gem+=CFG.LV_GEM;{const x=lvGift();gift(x,1);lvGot.push(x)}up++}if(up)setTimeout(levelCard,400)}
+function levelCard(){hud();const got=lvGot.splice(0),msg='기력 가득 +'+(CFG.LV_EN+3*petLv('nun'))+' · 옥구슬 +'+CFG.LV_GEM;if(!$('modal').hidden||talkQ){toast('레벨 '+S.lv+' · 선물: '+got.map(giftName).join(', '));return}SFX.give();
  modal(b=>{b.style.textAlign='center';b.append(h('h2','','레벨이 올랐어요'),h('div','lvn',String(S.lv)),h('p','',msg));
   if(got.length){const r=h('div','row');r.style.justifyContent='center';got.forEach(x=>{const p=h('span','pill');p.append(img(x.k+x.t),document.createTextNode(giftName(x)));r.append(p)});b.append(r,h('small','','덤 선물 · 아래 가운데 단추로 받아요'))}
   b.append(btn('좋아요','big',closeModal))})}
