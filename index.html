@@ -45,6 +45,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--chija);outline-
 .cap b{font-weight:400}
 .cap img{position:absolute;left:-7px;top:50%;width:35px;height:35px;transform:translateY(-50%);filter:drop-shadow(0 2px 0 rgba(40,25,12,.35))}
 .cap small{font-family:var(--f-b);font-size:11px;color:#e2cfa8}
+/* 장날 판에서는 기력 통이 흥을 보여 줌: 붉은 통 */
+.cap.fun{background:linear-gradient(180deg,#8f4038,#6b2b28)}
 #hEn{padding-right:26px}
 /* 더 보기: 위 오른쪽 끝의 둥근 단추(줄 셋) */
 #hMore{flex:none;margin-left:auto;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--btn-g);border:1.5px solid #cdb886;box-shadow:0 3px 0 #bfa670}
@@ -123,7 +125,36 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--chija);outline-
 #gZoom button:active{transform:translateY(2px)}
 #gTitle{position:absolute;left:50%;top:-13px;transform:translateX(-50%);background:var(--wood-g);color:var(--cream);border-radius:9px;padding:4px 16px 5px;font-family:var(--f-d);font-size:14px;white-space:nowrap;text-shadow:0 1px 0 rgba(60,30,10,.5);box-shadow:inset 0 1.5px 0 rgba(255,235,200,.45),0 0 0 2px var(--wood-dd),0 3px 0 2px rgba(50,30,12,.55)}
 #gTitle{max-width:calc(100% - 150px);overflow:hidden;text-overflow:ellipsis}
-#gFlip{position:absolute;left:8px;top:9px;height:30px;padding:0 11px;border-radius:10px;background:var(--btn-g);border:1.5px solid #cdb886;box-shadow:0 3px 0 #bfa670;font-family:var(--f-d);font-size:13px;color:#5a4630}
+#gFlip[hidden],#bTabs[hidden]{display:none}
+#gFlip img{width:23px;height:23px;flex:none}
+/* 지도 창: 작은 뜰 그림 위에 번호 못, 아래에 같은 번호의 목록(판으로 가는 길은 그림과 함께) */
+.mapw{position:relative;align-self:center;flex:none;max-width:calc(100% - 10px);margin:3px 5px 6px;border-radius:10px;box-shadow:0 0 0 2px #e9c992,0 0 0 4px var(--wood),0 3px 0 4px var(--wood-d)}
+.mapw canvas{display:block;width:100%;height:100%;border-radius:10px}
+.mpin{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;display:grid;place-items:center;background:var(--song);color:#fff;font:400 14px/1 var(--f-d);box-shadow:0 0 0 2px #fff,0 2px 0 2px rgba(40,25,12,.45)}
+.mpin.now,.mls .now i{background:var(--jindal)}.mpin.sp,.mls .sp i{background:var(--chija-d)}
+.mls{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mls button{display:flex;align-items:center;gap:6px;height:35px;padding:0 9px 0 6px;border-radius:10px;background:var(--tray);box-shadow:inset 0 0 0 1.5px #e0cfa3,0 2px 0 #d3c08f;font-family:var(--f-d);font-size:14px;color:var(--ink);min-width:0;text-align:left}
+.mls button:active{transform:translateY(2px)}
+.mls i{flex:none;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;background:var(--song);color:#fff;font:400 12.5px/1 var(--f-d)}
+.mls img{flex:none;width:25px;height:25px;margin:0 -2px}
+.mls span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mls b{flex:none;font-weight:400;font-size:12.5px;color:#9a5414}
+.mls .off{filter:saturate(.5);opacity:.8}
+/* 구경하기: 단추와 할 일 줄을 감추고 뜰만 넓게 */
+#app.look #hud,#app.look #nav,#app.look #tasks,#app.look #gTitle,#app.look #gFlip,#app.look #gEvt,#app.look #gZoom{display:none}
+#app.look #gw{margin:9px 7px 12px}
+#gBack{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);height:32px;padding:0 15px;border-radius:16px;background:var(--btn-g);border:1.5px solid #cdb886;box-shadow:0 3px 0 #bfa670;font-family:var(--f-d);font-size:13px;color:#5a4630}
+/* 판 고르기 패: 판의 위 틀에 걸린 나무 패(합치기 판·좌판·장날 판). 지금 판은 밝은 종이 패, 장날 판은 평일에 흐림 */
+#bw{position:relative}
+#bw.tabs{padding-top:14px}
+#bTabs{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:2;white-space:nowrap}
+#bTabs button{position:relative;display:flex;align-items:center;gap:3px;height:25px;padding:0 9px 0 4px;border-radius:8px;background:var(--wood-g);color:var(--cream);font-family:var(--f-d);font-size:12.5px;text-shadow:0 1px 0 rgba(60,30,10,.5);box-shadow:inset 0 1.5px 0 rgba(255,235,200,.45),0 0 0 1.5px var(--wood-dd),0 2px 0 1.5px rgba(50,30,12,.55)}
+#bTabs img{width:21px;height:21px;flex:none}
+#bTabs .on{background:var(--btn-g);color:#4a3826;text-shadow:none;box-shadow:inset 0 0 0 1.5px #fff,0 0 0 1.5px var(--wood-dd),0 2px 0 1.5px rgba(50,30,12,.55)}
+#bTabs .off{filter:saturate(.5) brightness(.93)}
+#bTabs small{font-family:var(--f-b);font-size:10px;color:#f1dcae;margin-left:1px}
+#bTabs .new::after{content:'';position:absolute;right:-4px;top:-4px;width:9px;height:9px;border-radius:50%;background:var(--jindal);box-shadow:0 0 0 1.5px #fff}
+#gFlip{display:flex;align-items:center;gap:3px;position:absolute;left:8px;top:9px;height:30px;padding:0 10px 0 4px;border-radius:10px;background:var(--btn-g);border:1.5px solid #cdb886;box-shadow:0 3px 0 #bfa670;font-family:var(--f-d);font-size:13px;color:#5a4630}
 #gFlip:active{transform:translateY(2px)}
 #tasks{flex:none;max-height:46%;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px 2px 6px;scrollbar-width:none}
 #mBox .ah{padding:2px 2px 0}
@@ -360,11 +391,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--chija);outline-
   </header>
   <main class="scr" id="scrBoard">
     <div id="orders"></div>
-    <div id="bw"><canvas id="cv"></canvas></div>
+    <div id="bw"><div id="bTabs" hidden></div><canvas id="cv"></canvas></div>
     <div id="info"></div>
   </main>
   <main class="scr" id="scrGarden" hidden>
-    <div id="gw"><canvas id="gcv"></canvas><div id="gTitle"></div><button type="button" id="gFlip" hidden></button><button type="button" id="gEvt" aria-label="주말 장날" hidden><img alt=""><span>장날</span></button><div id="gZoom"><button type="button" id="gZi" aria-label="크게 보기">＋</button><button type="button" id="gZo" aria-label="작게 보기">－</button></div></div>
+    <div id="gw"><canvas id="gcv"></canvas><div id="gTitle"></div><button type="button" id="gFlip" aria-label="지도" hidden><img alt=""><span>지도</span></button><button type="button" id="gBack" hidden>돌아가기</button><button type="button" id="gEvt" aria-label="주말 장날" hidden><img alt=""><span>장날</span></button><div id="gZoom"><button type="button" id="gZi" aria-label="크게 보기">＋</button><button type="button" id="gZo" aria-label="작게 보기">－</button></div></div>
     <div id="tasks"></div>
   </main>
   <nav id="nav">
@@ -397,6 +428,7 @@ const SAVE='sodam-garden-save-v1';
 /* 소식: 큰 패치를 올릴 때 맨 앞에 한 묶음을 넣고 n을 1 올림(작은 고침은 넣지 않음).
    하던 사람은 다음에 들어올 때 한 번 보고, 더 보기 → 소식에서 다시 봄. build.ps1이 맨 앞 n을 version.txt에 적음 */
 const NEWS=[
+ {n:18,d:'12월 2일',t:'지도와 장날의 흥',l:['뜰 왼쪽 위의 지도 · 가는 곳이 한눈에','판 위의 패로 좌판·장날 판을 오가요','장날 판은 기력 대신 흥 · 식혜로 채워요']},
  {n:17,d:'12월 2일',t:'주말에는 장날 판',l:['토·일에만 열리는 판 · 장날마다 새로','덩굴을 풀고 주문을 건네면 도장이 쑥쑥','가장 먼 칸에는 선물이 달려 있어요']},
  {n:16,d:'12월 2일',t:'좌판이 열렸어요',l:['레벨 3부터 · 합치기 판 아래의 좌판 단추','짚풀을 합쳐 팔면 값이 세 배','길잡이를 마치면 첫걸음 선물']},
  {n:15,d:'12월 2일',t:'넓어지는 판과 새 할 일',l:['판을 엽전으로 9칸까지 넓히기','평일 품앗이 · 긴 과제 · 이웃 호감','덩굴을 풀면 산삼이나 엽전']},
@@ -421,7 +453,7 @@ function setCols(n){COLS=n>=7&&n<=9?n|0:7;ROWS=MROWS;N=COLS*ROWS}
 /* 좌판(둘째 판)의 크기와 열리는 레벨. 좌판에 들어가 있는 동안에는 COLS·ROWS·N이 이 크기가 됨 */
 const ALT={cols:6,rows:7,lv:3};
 /* 장날 판(셋째 판): 토·일에만 열리고 장날마다 새로 깔림. prize = 가장 먼 칸들의 덩굴을 풀면 나오는 선물(먼 것부터) */
-const WKB={cols:7,rows:8,prize:[['gm',1],['cn',2],['sm',1],['hg',1]]};
+const WKB={cols:7,rows:8,prize:[['gm',1],['cn',2],['sm',1],['hg',1]],/* 흥: 장날 판에서만 쓰는 기력. en 통, ms 하나 차는 시간, buy 옥구슬로 사는 양 */en:30,ms:180000,buy:15};
 /* 딴 판들: S.alt의 값(1 좌판, 2 장날 판)으로 고름. key = 그 판을 넣어 두는 저장 칸 */
 const SUBS=[null,{key:'sb',cols:ALT.cols,rows:ALT.rows},{key:'wb',cols:WKB.cols,rows:WKB.rows}];
 function setAlt(m){const d=SUBS[m]||SUBS[1];COLS=d.cols;ROWS=d.rows;N=COLS*ROWS}
@@ -445,6 +477,8 @@ const CH={
  ms:{n:'짚풀',bg:'#f1e6b8',pay:3,it:['짚 한 줌','짚단','새끼줄','짚신','똬리','멍석','망태기','도롱이','초가집']},
  /* 장날 판(셋째 판, 주말)에서만 나오는 갈래: 봇짐의 놀잇감 */
  tg:{n:'놀잇감',bg:'#f9e7df',it:['공깃돌','제기','팽이','바람개비','윷','방패연','탈','장구','상모']},
+ /* 식혜: 장날 판의 덩굴을 풀 때 가끔 곁에 떨어짐. 장날 판에서 마시면 흥이 참(fun). 팔 수 없음 */
+ sh:{n:'식혜',it:['식혜 한 사발','식혜 동이'],fun:[3,8]},
  /* 엽전 닢: 높은 단계를 합칠 때 곁에 떨어짐. 누르면 엽전, 닢끼리 합치면 커지고 끝 단계 둘은 엽전 꾸러미(up)가 됨 */
  nb:{n:'엽전 닢',it:['엽전 한 닢','엽전 세 닢','엽전 여덟 닢','엽전 스무 닢'],coin:[1,3,8,20],up:'cn'},
  /* 보물 칸에서 나오는 것: 가위(물건에 올리면 아랫단계 둘로 나뉨), 옥구슬 주머니(열면 옥구슬) */
@@ -855,6 +889,17 @@ const ICONS={
 };
 for(const id of['muk','chi','bori','hodu','nun','kong','som','bam','dal'])ICONS['p_'+id]=c=>{E(c,32,34,30,30,'#e7f2ec');DOG(c,32,60,1.75,WHO[id].cat,0,9)};
 ART.hg=[ICONS.hg];
+/* 흥(장날 판의 기력): 태극 무늬 소고 */
+ICONS.fun=c=>{L(c,[32,46,32,59],5.5,'#9a6b3d');E(c,32,26,22,22,'#b23a30');E(c,32,26,17,17,'#fff6dd');c.save();c.translate(32,26);
+ c.beginPath();c.arc(0,0,10,Math.PI,0);c.arc(5,0,5,0,Math.PI);c.arc(-5,0,5,0,Math.PI,true);c.closePath();c.fillStyle='#d9483a';c.fill();
+ c.beginPath();c.arc(0,0,10,0,Math.PI);c.arc(-5,0,5,Math.PI,0);c.arc(5,0,5,Math.PI,0,true);c.closePath();c.fillStyle='#3f77a8';c.fill();c.restore();
+ for(let i=0;i<8;i++){const a=i*.7854+.39;E(c,32+Math.cos(a)*19.5,26+Math.sin(a)*19.5,1.6,1.6,'#f4c84f')}};
+/* 지도: 접힌 종이에 길과 붉은 못 */
+ICONS.map=c=>{G(c,[7,17,24,10,24,52,7,58],'#f3e2b2');G(c,[24,10,40,16,40,58,24,52],'#e2c98a');G(c,[40,16,57,10,57,52,40,58],'#f3e2b2');E(c,15,27,4.5,3.2,'#7fb35e');E(c,31,47,4,2.8,'#8fb4c9');
+ L(c,[13,47,18,42],2.2,'#9a7a3a');L(c,[23,38,29,36],2.2,'#9a7a3a');L(c,[34,35,40,37],2.2,'#9a7a3a');E(c,47,23,7.5,7.5,'#d9483a');G(c,[41,27,53,27,47,39],'#d9483a');E(c,47,23,3,3,'#fff6dd')};
+/* 식혜: 한 사발, 동이(국자가 꽂힌 옹기) */
+ART.sh=[c=>{E(c,32,51,12,3.6,'#c9d3da');G(c,[10,31,54,31,45,51,19,51],'#f4f7f9');E(c,32,31,22,7.5,'#f4f7f9');E(c,32,31.5,18.5,5.6,'#f1e2b4');for(const[x,y]of[[24,31],[31,29.5],[38,32],[29,33.5],[36,29.5]])E(c,x,y,1.9,1,'#fffdf6',.4);E(c,42,31,1.5,1,'#c98a3a');L(c,[15,37,18,46],1.6,'#ffffff')},
+ c=>{E(c,32,56,13,3.5,'#7a5232');E(c,32,40,22,18,'#9a6b3d');E(c,22,40,3.5,9,'#b9854f',.25);R(c,12,19,40,9,4,'#7a5232');E(c,32,21.5,17,5,'#f1e2b4');for(const[x,y]of[[23,21.5],[30,20],[27,23.5]])E(c,x,y,1.9,1,'#fffdf6',.4);L(c,[40,21,54,6],3.4,'#c9a45a');E(c,39,22,5,3,'#c9a45a')}];
 ART.gs=[c=>{c.save();c.translate(11,14);c.scale(.66,.66);ICONS.en(c);c.restore()},c=>ICONS.en(c),c=>{ICONS.en(c);FL(c,13,14,5.5,4,'#fff6c8','#ffffff');FL(c,52,48,4.5,4,'#fff6c8','#ffffff');FL(c,50,12,3.5,4,'#fff6c8','#ffffff')}];
 /* 선물로만 오는 것들: 엽전 꾸러미·자루·궤, 천년 산삼, 심마니 망태, 도깨비 방망이(나무·도깨비·은·금) */
 ART.cn=[c=>{Q(c,9,53,30,32,55,12,2.4,'#b23a30');for(let i=0;i<5;i++){const x=16+i*8,y=47-i*7;E(c,x,y,9,9,'#c99a3a');E(c,x,y,6.8,6.8,'#eabf55');R(c,x-2.2,y-2.2,4.4,4.4,1,'#9a6f22')}E(c,56,11,3.2,3.2,'#d9483a');L(c,[8,54,5,60],2,'#b23a30');L(c,[10,54,13,60],2,'#b23a30')},
@@ -1229,7 +1274,7 @@ function need(lv){return 20+20*(lv-1)+5*(lv-1)*(lv-1)}
 function dayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function initCells(){const b=[];INIT.forEach(r=>r.split(' ').forEach(tk=>{if(tk==='..')b.push(null);else if(tk==='S.')b.push({g:'seed'});else if(tk==='T.')b.push({g:'tool'});else b.push({k:KM[tk[0]],t:+tk[1],l:1,h:1})}));return addTre(b)}
 function newState(){const b=initCells();revealIn(b,null,7);
- return{v:5,cols:7,name:'',garden:'소담뜰',lv:1,xp:0,coin:0,gem:0,en:CFG.EN_MAX,enMax:CFG.EN_MAX,enAt:Date.now(),b,bag:[],bagN:CFG.BAG0,orders:[null,null,null],on:0,done:{},area:0,cats:['muk'],notes:[0],pend:[],seen:{},tut:0,snd:1,giftDay:'',play:0,intro:0,end:0,news:NEWS_N,toolBuy:0,hg:0,att:{n:0,day:''},shop:null,dq:null,gifts:[],pet:{},col:{},tseen:{},wk:null,wd:null,st:{},lq:{},aff:{},sg:0,sb:null,wb:null,alt:0,ts:0}}
+ return{v:5,cols:7,name:'',garden:'소담뜰',lv:1,xp:0,coin:0,gem:0,en:CFG.EN_MAX,enMax:CFG.EN_MAX,enAt:Date.now(),b,bag:[],bagN:CFG.BAG0,orders:[null,null,null],on:0,done:{},area:0,cats:['muk'],notes:[0],pend:[],seen:{},tut:0,snd:1,giftDay:'',play:0,intro:0,end:0,news:NEWS_N,toolBuy:0,hg:0,att:{n:0,day:''},shop:null,dq:null,gifts:[],pet:{},col:{},tseen:{},wk:null,wd:null,st:{},lq:{},aff:{},sg:0,sb:null,wb:null,alt:0,sbSaw:0,wkSaw:'',ts:0}}
 function fixState(s){const d=newState();if(s.news===undefined)s.news=0;for(const k in d)if(s[k]===undefined)s[k]=d[k];
  /* 좌판에 든 채로 저장됐으면(alt) 바꿔 끼운 판을 되돌려, 늘 합치기 판으로 들어옴 */
  {const d=SUBS[s.alt|0],x=d&&s[d.key];if(x&&Array.isArray(x.b)&&Array.isArray(x.orders))altSwap(s,s.alt);s.alt=0}
@@ -1305,8 +1350,20 @@ function enMax(){return enMax0()+2*petLv('kong')}
 function enMs(){return Math.round(CFG.EN_MS*(1-.03*petLv('muk')))}
 function enUpCost(){const k=Math.round((enMax0()-CFG.EN_MAX)/CFG.EN_STEP);return 100+100*k+25*k*k}
 function tickEn(){const now=Date.now(),mx=enMax();if(S.enAt>now)S.enAt=now;if(S.en>=mx){S.enAt=now;return}const ms=enMs(),n=Math.floor((now-S.enAt)/ms);if(n>0){S.en=Math.min(mx,S.en+n);S.enAt+=n*ms;if(S.en>=mx)S.enAt=now;hud();save()}}
-function enTimer(){const e=$('enT');if(S.en>=enMax()){e.textContent='가득';return}const s=Math.max(0,Math.ceil((enMs()-(Date.now()-S.enAt))/1000));e.textContent=(s/60|0)+':'+String(s%60).padStart(2,'0')}
-function hud(){$('lvN').textContent=S.lv;$('hLv').setAttribute('aria-label','레벨 '+S.lv);$('hLv').style.setProperty('--p',Math.min(100,S.xp/need(S.lv)*100)+'%');$('enN').textContent=S.en;$('coinN').textContent=S.coin;$('gemN').textContent=S.gem;enTimer();navDot();hudFit()}
+function enTimer(){const e=$('enT');if(funOn()){const w=S.wb;if(w.en>=WKB.en){e.textContent='가득';return}const s=Math.max(0,Math.ceil((WKB.ms-(Date.now()-w.at))/1000));e.textContent=(s/60|0)+':'+String(s%60).padStart(2,'0');return}if(S.en>=enMax()){e.textContent='가득';return}const s=Math.max(0,Math.ceil((enMs()-(Date.now()-S.enAt))/1000));e.textContent=(s/60|0)+':'+String(s%60).padStart(2,'0')}
+function hud(){$('lvN').textContent=S.lv;$('hLv').setAttribute('aria-label','레벨 '+S.lv);$('hLv').style.setProperty('--p',Math.min(100,S.xp/need(S.lv)*100)+'%');hudEn();$('enN').textContent=funOn()?S.wb.en|0:S.en;$('coinN').textContent=S.coin;$('gemN').textContent=S.gem;enTimer();navDot();hudFit()}
+/* ───── 흥: 장날 판에서만 쓰는 기력. 기력(산삼)과 따로 차고 따로 쓰여, 주말에 두 판을 함께 할 수 있음.
+   S.wb.en(지금)·S.wb.at(마지막으로 찬 때) — 장날마다 판과 함께 가득 찬 채로 새로 시작. 식혜(갈래 sh)를 마시면 참.
+   장날 판에 있는 동안에는 위 줄의 기력 통이 흥을 보여 줌(hudEn) ───── */
+function funOn(){return S.alt===2&&!!S.wb}
+function hudEn(){const f=funOn(),e=$('hEn'),v=f?'1':'0';if(e.dataset.f===v)return;e.dataset.f=v;$('iEn').src=iconURL(f?'fun':'en');e.setAttribute('aria-label',f?'흥':'기력');e.classList.toggle('fun',f)}
+function funTick(){const w=S&&S.wb;if(!w)return;const now=Date.now();if(!(w.en>=0))w.en=WKB.en;if(!(w.at<=now))w.at=now;if(w.en>=WKB.en){w.at=now;return}const n=Math.floor((now-w.at)/WKB.ms);if(n>0){w.en=Math.min(WKB.en,w.en+n);w.at+=n*WKB.ms;if(w.en>=WKB.en)w.at=now;if(S.alt===2)hud();save()}}
+function drinkSh(i){const it=S.b[i];if(!it||it.k!=='sh'||it.l||!funOn())return;funTick();S.wb.en+=CH.sh.fun[it.t-1];S.b[i]=null;sel=-1;SFX.give();bump($('hEn'));refresh()}
+function openFun(){if(!funOn())return;funTick();hud();modal(b=>{const w=S.wb,hd=h('div','nh');hd.append(img('fun'),h('h2','','흥'));
+ b.append(hd,h('p','','장날 판에서만 쓰는 기력이에요.\n기력과 따로 차서 두 판을 함께 해요.'));
+ const hw=h('div','evh');[['g_pack','봇짐에서 꺼낼 때','−1'],['hg',(WKB.ms/60000)+'분마다','+1'],['sh1','식혜를 마시면','+'+CH.sh.fun[0]],['bush','식혜는','덩굴에서']].forEach(x=>{const s=h('span');s.append(img(x[0]),document.createTextNode(x[1]),h('b','',x[2]));hw.append(s)});
+ b.append(hw,h('small','','지금 '+(w.en|0)+' / '+WKB.en+(w.en<WKB.en?' · 다음까지 '+$('enT').textContent:' · 가득')));
+ const e=h('div','row end'),x=btn('흥 +'+WKB.buy+' ','sb',()=>{if(!funOn()){closeModal();return}if(S.gem<CFG.EN_BUY_GEM){SFX.no();toast('옥구슬이 모자라요');return}S.gem-=CFG.EN_BUY_GEM;S.wb.en+=WKB.buy;SFX.give();bump($('hEn'));refresh();closeModal()});x.append(img('gem'),document.createTextNode(' '+CFG.EN_BUY_GEM));e.append(x,btn('닫기','sb pri',closeModal));b.append(e)})}
 /* 위 줄이 화면보다 길어지면 먼저 사이를 좁히고, 그래도 넘치면 기력 시계를 접음 */
 function hudFit(){const e=$('hud'),c=e.classList;c.remove('t1','t2');if(e.scrollWidth>e.clientWidth){c.add('t1');if(e.scrollWidth>e.clientWidth)c.add('t2')}}
 /* 레벨이 오를 때마다 덤 선물 하나를 제비로 뽑아 선물함에 넣음: 엽전 꾸러미·심마니 망태·모래시계·천년 산삼·산삼·방망이·도구 조각.
@@ -1389,18 +1446,18 @@ function giftBtn(){const b=$('nGift'),n=S.gifts?S.gifts.length:0,x=n?S.gifts[0]:
  const d=b.querySelector('.dot');if(n){if(d)d.textContent=n;else b.append(h('i','dot num',String(n)))}else if(d)d.remove()}
 function takeNext(){if(!S.gifts.length){toast('받은 선물이 없어요');return}if(S.alt){toast('선물은 합치기 판에서 받아요');return}if(view!=='board')show('board');const x=S.gifts[0];if(takeGift(0))toast(giftName(x)+' 받음')}
 /* 산삼(갈래 gs): 먹으면 기력이 참. 둘을 합치면 더 큰 산삼 */
-function eatGs(i){const it=S.b[i];if(!it||it.k!=='gs'||it.l)return;S.en+=CH.gs.use[it.t-1];S.b[i]=null;sel=-1;SFX.give();bump($('hEn'));refresh()}
+function eatGs(i){const it=S.b[i];if(!it||it.k!=='gs'||it.l)return;const n=CH.gs.use[it.t-1];S.en+=n;S.b[i]=null;sel=-1;SFX.give();/* 장날 판에서는 위 줄이 흥을 보여 주므로 글로 알림 */if(funOn())toast('기력 +'+n+' · 합치기 판에서 써요');else bump($('hEn'));refresh()}
 /* 엽전 꾸러미(갈래 cn): 열면 엽전. 둘을 합치면 더 큰 꾸러미 */
 function openCn(i){const it=S.b[i];if(!it||!CH[it.k].coin||it.l)return;const v=CH[it.k].coin[it.t-1];S.coin+=v;burst(i,'#e8b23a');S.b[i]=null;sel=-1;SFX.give();bump($('hCoin'));toast('엽전 +'+v);refresh()}
 /* 천년 산삼(갈래 gf): 먹으면 기력이 가득 참 */
-function eatGf(i){const it=S.b[i];if(!it||it.k!=='gf'||it.l)return;const mx=enMax();if(S.en>=mx){SFX.no();toast('기력이 이미 가득해요');return}S.en=mx;S.enAt=Date.now();S.b[i]=null;sel=-1;SFX.give();bump($('hEn'));toast('기력이 가득 찼어요');refresh()}
+function eatGf(i){const it=S.b[i];if(!it||it.k!=='gf'||it.l)return;const mx=enMax();if(S.en>=mx){SFX.no();toast('기력이 이미 가득해요');return}S.en=mx;S.enAt=Date.now();S.b[i]=null;sel=-1;SFX.give();if(funOn())toast('기력 가득 · 합치기 판에서 써요');else{bump($('hEn'));toast('기력이 가득 찼어요')}refresh()}
 /* 심마니 망태(갈래 sm): 누를 때마다 산삼이 하나씩 나오고(기력을 쓰지 않음), once번 꺼내면 사라짐. 칸의 u = 남은 횟수(없으면 가득) */
 function smLeft(it){return it.u==null?CH.sm.once:it.u}
 function pullSm(i){const it=S.b[i];if(!it||it.k!=='sm'||it.l)return;const j=nearEmpty(i);if(j<0){SFX.no();toast('판이 가득 찼어요');renderInfo();return}const n=smLeft(it)-1,t=Math.random()<.25?2:1;S.b[j]={k:'gs',t};seen('gs',t);
  const a=cellXY(i),b=cellXY(j);flies.push({to:j,fx:a[0],fy:a[1],tx:b[0],ty:b[1],t0:performance.now()});SFX.spawn();
  if(n<=0){burst(i,'#c9a45a');S.b[i]=null;sel=-1;toast('망태를 다 비웠어요')}else it.u=n;refresh()}
 /* 팔 수 없는 것: 모래시계·도구 조각·먹거나 여는 것·방망이 */
-function keepOnly(k){const c=CH[k];return k==='hg'||!!(c.gen||c.use||c.coin||c.full||c.once||c.cap||c.keep||c.cut||c.gem)}
+function keepOnly(k){const c=CH[k];return k==='hg'||!!(c.gen||c.use||c.coin||c.full||c.once||c.cap||c.keep||c.cut||c.gem||c.fun)}
 function openGm(i){const it=S.b[i];if(!it||it.k!=='gm'||it.l)return;const v=CH.gm.gem[it.t-1];S.gem+=v;burst(i,'#7fc9a8');S.b[i]=null;sel=-1;SFX.give();bump($('hGem'));toast('옥구슬 +'+v);refresh()}
 /* 보물 칸 열기: 엽전을 내면 물건이 풀리고 그 칸도 내 칸이 됨 */
 function buyTre(i){const it=S.b[i];if(!it||!it.$)return;if(S.coin<it.$){SFX.no();toast('엽전이 '+(it.$-S.coin).toLocaleString()+'냥 모자라요');return}S.coin-=it.$;delete it.$;delete it.l;pops[i]=performance.now();burst(i,'#f6cf63');SFX.give();bump($('hCoin'));if((S.seen[it.k]|0)<it.t)S.seen[it.k]=it.t;toast('칸이 열렸어요 · '+CH[it.k].it[it.t-1]);sel=i;refresh()}
@@ -1561,7 +1618,8 @@ function openTcol(g){const G=GEN[g],top=Math.min(TOOL_MAX,S.tseen[g]|0);
 /* ───── 주말 장날: 토·일에만 열림. 주문·합치기·과제·뜰 고치기로 도장을 모아 열 단계의 보상을 차례로 받음.
    끝 단계는 장날 패(갈래 tk): 둘을 합치면 은 패, 은 패 둘이면 금 패. 놀이마당을 짓는 데 쓸 것이라 팔 수 없음.
    S.wk={key 그 주말의 토요일, p 도장, got 받은 단계 수}. 주말이 지나도 다음 장날 전까지는 남은 보상을 받을 수 있음 ───── */
-const WK_NEED=[5,12,20,30,42,56,72,90,110,135];
+/* 장날 판이 흥(따로 차는 기력)을 쓰게 되면서 도장이 두 판에서 함께 쌓이므로, 뒤 단계를 높임(앞 단계는 거의 그대로) */
+const WK_NEED=[6,15,26,40,56,75,96,120,155,200];
 const WK_RW=[{k:'cn',t:1},{k:'gs',t:2},{k:'hg',t:1},{gem:3},{k:'cn',t:2},{k:'sm',t:1},{part:1},{gem:5},{k:'jk',t:1},{k:'tk',t:1}];
 let fakeDay=null;
 function wkKey(){const d=fakeDay?new Date(fakeDay):new Date(),w=d.getDay();if(w!==6&&w!==0)return null;if(w===0)d.setDate(d.getDate()-1);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
@@ -1670,15 +1728,15 @@ function buyGood(j){const sh=shopStock(),x=sh.items[j];if(!x||x.sold)return;cons
 function buyHg(){const sh=shopStock();if((sh.hg|0)>=CFG.SHOP_HG)return;if(S.gem<CFG.HG_GEM){SFX.no();toast('옥구슬이 '+(CFG.HG_GEM-S.gem)+'개 모자라요');return}
  S.gem-=CFG.HG_GEM;sh.hg=(sh.hg|0)+1;gift({k:'hg',t:1},1);SFX.give();refresh();openShop()}
 function readyTool(){let o=-1;for(let i=0;i<N;i++){const it=S.b[i];if(it&&it.g&&!genRest(it)){if(it.g==='seed')return i;if(o<0)o=i}}return o}
-function spawn(i){const cell=S.b[i],g=GEN[cell.g],rest=genRest(cell);if(rest){SFX.no();toast(g.n+' 쉬는 중 · '+mmss(rest)+' 뒤에 깨요');renderInfo();return}if(S.en<1){SFX.no();openEnergy();return}const j=nearEmpty(i);if(j<0){SFX.no();toast(S.alt===1?'좌판이 가득 찼어요':S.alt?'판이 가득 찼어요':S.cols<9&&S.tut>=5?'판이 가득 · 장터에서 넓혀요':'판이 가득 찼어요');return}
- const L=GL(cell);S.en--;cell.c=(cell.c|0)+1;if(cell.c>=L.n){cell.r=Date.now()+L.ms;cell.c=0}/* 가끔 곁갈래가 섞여 나옴(길잡이 뒤부터) */const os=g.side&&S.tut>=5&&Math.random()<CFG.SIDE_P?g.side:g.out,k=os[Math.random()*os.length|0],rr=Math.random(),t=rr<L.t4?4:rr<L.t4+L.t3?3:rr<L.t4+L.t3+L.t2?2:1;S.b[j]={k,t};seen(k,t);S.play++;
+function spawn(i){const cell=S.b[i],g=GEN[cell.g],rest=genRest(cell);if(rest){SFX.no();toast(g.n+' 쉬는 중 · '+mmss(rest)+' 뒤에 깨요');renderInfo();return}const fun=funOn();/* 장날 판은 기력이 아니라 흥을 씀 */if(fun){funTick();if(S.wb.en<1){SFX.no();openFun();return}}else if(S.en<1){SFX.no();openEnergy();return}const j=nearEmpty(i);if(j<0){SFX.no();toast(S.alt===1?'좌판이 가득 찼어요':S.alt?'판이 가득 찼어요':S.cols<9&&S.tut>=5?'판이 가득 · 장터에서 넓혀요':'판이 가득 찼어요');return}
+ const L=GL(cell);if(fun)S.wb.en--;else S.en--;cell.c=(cell.c|0)+1;if(cell.c>=L.n){cell.r=Date.now()+L.ms;cell.c=0}/* 가끔 곁갈래가 섞여 나옴(길잡이 뒤부터) */const os=g.side&&S.tut>=5&&Math.random()<CFG.SIDE_P?g.side:g.out,k=os[Math.random()*os.length|0],rr=Math.random(),t=rr<L.t4?4:rr<L.t4+L.t3?3:rr<L.t4+L.t3+L.t2?2:1;S.b[j]={k,t};seen(k,t);S.play++;
  const a=cellXY(i),b=cellXY(j);flies.push({to:j,fx:a[0],fy:a[1],tx:b[0],ty:b[1],t0:performance.now()});SFX.spawn();taps[i]=performance.now();buzz(9);dq('tap',1);if(S.tut===0&&findPair())S.tut=1;refresh()}
 function tap(i){sellArm=-1;const it=S.b[i];if(!it){sel=-1;renderInfo();return}sel=i;if(it.g)spawn(i);else if(it.k==='sm'&&!it.l)pullSm(i);else renderInfo()}
 /* 덩굴을 풀면 덤이 하나 곁에 떨어짐: 산삼(기력) 아니면 엽전(닢·꾸러미). 길잡이 뒤부터 */
 function unlockDrop(i,pz){if(S.tut<5)return;
  /* 선물이 달린 칸(장날 판): 그 선물이 곁에 떨어지고, 빈 칸이 없으면 선물함으로 감 */
  if(pz){const it={k:pz[0],t:pz[1]},e=nearEmpty(i);if(e<0)gift(it,1);else{S.b[e]=it;pops[e]=performance.now();burst(e,'#f6cf63')}if((S.seen[it.k]|0)<it.t)S.seen[it.k]=it.t;toast('선물: '+CH[it.k].it[it.t-1]+(e<0?' · 선물함으로':''));return}
- const e=nearEmpty(i);if(e<0)return;const r=Math.random(),it=r<.45?{k:'gs',t:Math.random()<.25?2:1}:r<.9?{k:'nb',t:Math.random()<.3?3:2}:{k:'cn',t:1};S.b[e]=it;pops[e]=performance.now();burst(e,'#e8b23a');if((S.seen[it.k]|0)<it.t)S.seen[it.k]=it.t}
+ const e=nearEmpty(i);if(e<0)return;const r=Math.random(),it=r<.45?{k:S.alt===2?'sh':'gs',t:Math.random()<.25?2:1}:r<.9?{k:'nb',t:Math.random()<.3?3:2}:{k:'cn',t:1};S.b[e]=it;pops[e]=performance.now();burst(e,'#e8b23a');if((S.seen[it.k]|0)<it.t)S.seen[it.k]=it.t}
 function canMerge(a,b){return a&&b&&!a.g&&!b.g&&!a.l&&a.k===b.k&&a.t===b.t&&(a.t<CH[a.k].it.length||!!CH[a.k].up)}
 /* 합친 결과: 한 단계 위. 끝 단계 둘은 이어지는 갈래(up)의 첫 단계가 됨(엽전 스무 닢 둘 → 엽전 꾸러미) */
 function mergeOut(a){return a.t<CH[a.k].it.length?{k:a.k,t:a.t+1}:{k:CH[a.k].up,t:1}}
@@ -1709,12 +1767,12 @@ function sell(i){const it=S.b[i];if(!it||it.g||it.l)return;if(keepOnly(it.k)){SF
 function toBag(i){const it=S.b[i];if(!it||it.g||it.l)return;if(S.bag.length>=S.bagN){toast('보따리가 가득 찼어요');return}S.bag.push(it);S.b[i]=null;sel=-1;placePend();refresh()}
 function fromBag(j){const e=nearEmpty(24);if(e<0){toast('판에 빈 칸이 없어요');return false}S.b[e]=S.bag.splice(j,1)[0];pops[e]=performance.now();refresh();return true}
 function refresh(){/* 장날 판에 있는 채로 주말이 지나면 합치기 판으로 돌려보냄 */if(S.alt===2&&!wkKey()){altGo(0);toast('장날이 끝났어요');if(view==='board')return}
- if(revealIn(S.b,i=>{const n=performance.now();rev[i]=n;pops[i]=n;burst(i,'#7fb568')}))SFX.rev();S.b.forEach(it=>{if(it&&it.g&&(S.tseen[it.g]|0)<tlv(it))S.tseen[it.g]=tlv(it)});starter();hud();renderOrders();renderInfo();needDraw=true;save()}
+ if(revealIn(S.b,i=>{const n=performance.now();rev[i]=n;pops[i]=n;burst(i,'#7fb568')}))SFX.rev();S.b.forEach(it=>{if(it&&it.g&&(S.tseen[it.g]|0)<tlv(it))S.tseen[it.g]=tlv(it)});starter();renderTabs();hud();renderOrders();renderInfo();needDraw=true;save()}
 function renderInfo(){if(sellArm!==sel)sellArm=-1;const w=$('info');w.innerHTML='';const it=sel>=0?S.b[sel]:null;
  if(!it){const tx=h('div','tx');
   /* 좌판에서는 돌아가는 단추만. 합치기 판에서는 좌판이 열린 뒤로 과제 단추 자리에 좌판 단추(과제는 아래 줄의 할 일에 있음) */
-  if(S.alt){tx.append(h('b','',S.alt===2?'장날 판':'좌판'),h('small','',S.alt===2?'덩굴 +2 · 주문 +3 도장':'짚풀을 팔아요 · 값은 세 배'));w.append(tx,btn('합치기 판','sb pri',()=>altGo(0)));return}
-  tx.append(h('b','',S.tut<5?TIPS[S.tut]:'물건을 눌러 봐요'),h('small','',S.tut<5?'길잡이 '+(S.tut+1)+' / 5 · 손가락을 따라 해 보세요':'초록 = 주문 · 파란 점 = 뜰 재료'));w.append(tx);if(S.tut>=5){if(S.cols<9){const eb=btn('넓히기','sb',openExp);eb.setAttribute('aria-label','판 넓히기');w.append(eb)}if(altOpen()){const ab=btn('좌판','sb'+(S.sb?'':' pri'),()=>altGo(1));ab.setAttribute('aria-label','좌판으로 가기');w.append(ab);/* 주말에는 장날 판 단추도 */if(wkbOpen()){const wb=btn('장날','sb'+(S.wb&&S.wb.key===wkKey()?'':' pri'),wkbEnter);wb.setAttribute('aria-label','장날 판으로 가기');w.append(wb)}}else w.append(dqBtn())}return}
+  if(S.alt){tx.append(h('b','',S.alt===2?'장날 판':'좌판'),h('small','',S.alt===2?'흥으로 꺼내요 · 덩굴 +2 · 주문 +3':'짚풀을 팔아요 · 값은 세 배'));w.append(tx,btn('합치기 판','sb pri',()=>altGo(0)));return}
+  tx.append(h('b','',S.tut<5?TIPS[S.tut]:'물건을 눌러 봐요'),h('small','',S.tut<5?'길잡이 '+(S.tut+1)+' / 5 · 손가락을 따라 해 보세요':'초록 = 주문 · 파란 점 = 뜰 재료'));w.append(tx);if(S.tut>=5){if(S.cols<9){const eb=btn('넓히기','sb',openExp);eb.setAttribute('aria-label','판 넓히기');w.append(eb)}/* 딴 판으로 가는 길은 판 위의 패(renderTabs)에 있음 */w.append(dqBtn())}return}
  if(it.h){const ic0=h('div','ic'),tx0=h('div','tx');ic0.append(img('bush'));tx0.append(h('b','','수풀'),h('small','','옆 칸을 풀면 무엇인지 드러나요'));w.append(ic0,tx0);return}
  const ic=h('button','ic'),tx=h('div','tx');ic.type='button';ic.setAttribute('aria-label','차례 보기');
  if(it.g){const g=GEN[it.g];ic.style.background='#ffe9ad';ic.append(img('g_'+it.g+tlv(it)));ic.onclick=()=>openChain(g.out[0],0);const rest=genRest(it),sm=h('small','',rest?'쉬는 중 · '+mmss(rest):(GL(it).n-(it.c|0))+'번 남음 · '+g.d);sm.id='gRest';tx.append(h('b','',g.sub?g.n:toolName(it)+' Lv '+tlv(it)),sm);w.append(ic,tx);
@@ -1722,6 +1780,7 @@ function renderInfo(){if(sellArm!==sel)sellArm=-1;const w=$('info');w.innerHTML=
   if(!g.sub)w.append(btn('키우기','sb'+(twin(sel)>=0?' pri':''),()=>openTool(sel)));return}
  if(it.k==='gs'){const en=CH.gs.use[it.t-1];ic.append(img('gs'+it.t));ic.onclick=()=>openChain('gs',it.t);tx.append(h('b','',CH.gs.it[it.t-1]),h('small','',it.l?'덩굴에 감김 · 같은 것을 올리면 풀려요':'먹으면 기력 +'+en));w.append(ic,tx);if(!it.l)w.append(btn('보따리','sb',()=>toBag(sel)),btn('먹기 +'+en,'sb pri',()=>eatGs(sel)));return}
  if(it.$){const ok=S.coin>=it.$;ic.append(img(it.k+it.t));ic.onclick=()=>openChain(it.k,it.t);tx.append(h('b','',CH[it.k].it[it.t-1]),h('small','','엽전을 내면 칸과 함께 열려요'));const bt=btn('','sb'+(ok?' pri':' off'),()=>buyTre(sel));bt.append(img('coin'),document.createTextNode(' '+it.$.toLocaleString()));w.append(ic,tx,bt);return}
+ if(it.k==='sh'){const n=CH.sh.fun[it.t-1],on=funOn();ic.append(img('sh'+it.t));ic.onclick=()=>openChain('sh',it.t);tx.append(h('b','',CH.sh.it[it.t-1]),h('small','',it.l?'덩굴에 감김 · 같은 것을 올리면 풀려요':on?'마시면 흥 +'+n:'장날 판에서 마셔요 · 흥 +'+n));w.append(ic,tx);if(!it.l){w.append(btn('보따리','sb',()=>toBag(sel)));if(on)w.append(btn('마시기 +'+n,'sb pri',()=>drinkSh(sel)))}return}
  if(it.k==='sc'){ic.append(img('sc1'));ic.onclick=()=>openChain('sc',1);tx.append(h('b','','가위'),h('small','','물건에 올리면 아랫단계 둘로 나눠요'));w.append(ic,tx,btn('보따리','sb',()=>toBag(sel)));return}
  if(it.k==='gm'){const v=CH.gm.gem[it.t-1];ic.append(img('gm'+it.t));ic.onclick=()=>openChain('gm',it.t);tx.append(h('b','',CH.gm.it[it.t-1]),h('small','',it.t<2?'둘을 합치면 더 커요':'가장 큰 함'));w.append(ic,tx,btn('보따리','sb',()=>toBag(sel)),btn('열기 +'+v,'sb pri',()=>openGm(sel)));return}
  if(it.k==='nb'){const ch=CH.nb,v=ch.coin[it.t-1];ic.append(img('nb'+it.t));ic.onclick=()=>openChain('nb',it.t);tx.append(h('b','',ch.it[it.t-1]),h('small','',it.t<ch.it.length?'둘을 합치면 더 커요':'둘을 합치면 엽전 꾸러미'));w.append(ic,tx,btn('보따리','sb',()=>toBag(sel)),btn('줍기 +'+v,'sb pri',()=>openCn(sel)));return}
@@ -1775,7 +1834,8 @@ function drawBoard(now){needDraw=false;const c=$('cv').getContext('2d');c.setTra
  if(S.tut<5&&!talkQ&&!dragging){const tx=TIPS[S.tut],bh=CS*.62;c.font=Math.round(CS*.31)+'px Jua,"Malgun Gothic",sans-serif';const bw=c.measureText(tx).width+CS*.7,bx0=(COLS*CS-bw)/2,by0=CS*.14;c.globalAlpha=.94;R(c,bx0,by0,bw,bh,bh/2,'#2f5d7c');c.globalAlpha=1;c.fillStyle='#ffffff';c.textAlign='center';c.textBaseline='middle';c.fillText(tx,COLS*CS/2,by0+bh/2+1)}}
 function cellAt(x,y){if(x<0||y<0||x>=COLS*CS||y>=ROWS*CS)return-1;return(y/CS|0)*COLS+(x/CS|0)}
 /* 판 둘레에 나무 틀(그림자)이 있어 그만큼 비워 둠: 양옆은 화면 여백으로 조금 나가도 됨 */
-function sizeBoard(){const w=$('bw'),ap=$('app'),pad=innerHeight<=820?23:30,m=()=>[(w.clientWidth-6)/COLS,(w.clientHeight-pad)/ROWS];
+function sizeBoard(){sizeBoard0();/* 판 고르기 패는 판의 위 틀에 걸침(틀 위로 조금 올라옴) */const t=$('bTabs');if(!t.hidden)t.style.top=($('cv').offsetTop-26)+'px'}
+function sizeBoard0(){const w=$('bw'),ap=$('app'),pad=(innerHeight<=820?23:30)+($('bTabs').hidden?0:14),m=()=>[(w.clientWidth-6)/COLS,(w.clientHeight-pad)/ROWS];
  /* 판이 높이에 걸려 작아지면 주문의 이름 띠를 접고 정보 줄을 낮춰(tight) 판에 자리를 줌 */
  ap.classList.remove('tight');let a=m();if(a[1]<a[0]-.5){ap.classList.add('tight');a=m()}
  const cs=Math.floor(Math.min(a[0],a[1]));if(cs<12)return;if(cs===CS&&$('cv').style.width===COLS*cs+'px'&&$('cv').style.height===ROWS*cs+'px')return;CS=cs;dpr=Math.min(3,window.devicePixelRatio||1);const cv=$('cv');cv.style.width=COLS*CS+'px';cv.style.height=ROWS*CS+'px';cv.width=Math.round(COLS*CS*dpr);cv.height=Math.round(ROWS*CS*dpr);needDraw=true}
@@ -1796,20 +1856,36 @@ const cam={x:0,y:0,k:1,min:.4,max:2,vx:0,vy:0,tx:0,ty:0,go:false,drag:false,init
 function camB(){return S&&S.area>=PAGE2?WORLD.all:WORLD.front}
 function camDef(){const cv=$('gcv');return Math.max(cv.clientWidth/370,cv.clientHeight/(S&&S.area>=PAGE2?640:454))}
 function camClamp(){const cv=$('gcv'),b=camB(),vw=cv.clientWidth/cam.k,vh=cv.clientHeight/cam.k;cam.x=Math.min(b[2]-vw,Math.max(b[0],cam.x));cam.y=Math.min(b[3]-vh,Math.max(b[1],cam.y))}
-function camFit(){const cv=$('gcv'),W=cv.clientWidth,H=cv.clientHeight,b=camB();if(W<20||H<20)return;cam.min=Math.max(W/(b[2]-b[0]),H/(b[3]-b[1]));cam.max=Math.max(cam.min*2,W/170);if(!cam.init){cam.k=camDef();cam.init=true}cam.k=Math.min(cam.max,Math.max(cam.min,cam.k));camClamp()}
+function camFit(){const cv=$('gcv'),W=cv.clientWidth,H=cv.clientHeight,b=camB();if(W<20||H<20)return;cam.min=Math.max(W/(b[2]-b[0]),H/(b[3]-b[1]));cam.max=Math.max(cam.min*2,W/170);if(!cam.init){cam.k=camDef();cam.init=true}cam.k=Math.min(cam.max,Math.max(cam.min,cam.k));camClamp();/* 가던 길의 끝도 새 크기에 맞춰 다시 잡음(안 그러면 그림 밖이 보임) */if(cam.go){const a=camAim(cam.tx+W/cam.k/2,cam.ty+H/cam.k/2);cam.tx=a[0];cam.ty=a[1]}}
 function camZoom(f,sx,sy){const k0=cam.k,k1=Math.min(cam.max,Math.max(cam.min,k0*f));if(k1===k0)return;const wx=cam.x+sx/k0,wy=cam.y+sy/k0;cam.k=k1;cam.x=wx-sx/k1;cam.y=wy-sy/k1;cam.go=false;camClamp()}
 function camAim(wx,wy){const cv=$('gcv'),b=camB(),vw=cv.clientWidth/cam.k,vh=cv.clientHeight/cam.k;return[Math.min(b[2]-vw,Math.max(b[0],wx-vw/2)),Math.min(b[3]-vh,Math.max(b[1],wy-vh/2))]}
 function camTo(wx,wy,snap){const a=camAim(wx,wy);cam.tx=a[0];cam.ty=a[1];cam.vx=cam.vy=0;if(snap){cam.x=cam.tx;cam.y=cam.ty;cam.go=false}else cam.go=true}
 function taskSpot(t){const p=TPOS[t.id]||[10,10];return IP(p[0],p[1],p[2]||0)}
 function camFocus(snap){const t=nextTask(),p=t?taskSpot(t):IP(10,10,0);camTo(p[0],p[1],snap)}
-/* 둘러보기 단추(뜰 그림 왼쪽 위): 누르면 다음 곳으로 감. 글은 갈 곳의 이름 */
-let flipAt=-1;
-function places(){const o=[['앞뜰',IP(10,10,0)]];if(S.area>=PAGE2)o.push(['안뜰',IP(-14,10,0)]);if(S.tut>=5)o.push([NOLI.n,spSpot()]);return o}
-function placeNext(){const ps=places(),x=cam.go?cam.tx:cam.x,y=cam.go?cam.ty:cam.y;let i=0,bd=1e9;
- /* 지금 있는 곳 = 그곳으로 갔을 때의 화면 자리(가장자리에서 멈춘 자리)가 가장 가까운 곳 */
- ps.forEach((p,j)=>{const a=camAim(p[1][0],p[1][1]),d=Math.hypot(a[0]-x,a[1]-y);if(d<bd){bd=d;i=j}});return ps[(i+1)%ps.length]}
-function flipLabel(){const fb=$('gFlip');if(!S||fb.hidden)return;const tx=placeNext()[0]+' ›';if(fb.textContent!==tx)fb.textContent=tx}
-function flipGo(){const p=placeNext()[1];camTo(p[0],p[1]);flipLabel()}
+/* ───── 지도(뜰 그림 왼쪽 위의 단추): 가는 곳 모음. 온 뜰을 작게 그린 그림 위에 곳마다 번호 못을 꽂고, 아래에 같은 번호의 목록.
+   못이나 목록을 누르면 그곳으로 감. 아직 못 간 구역은 싣지 않음(그림에서도 안개에 가려 있음). 판(합치기 판·좌판·장날 판)으로 가는 길도 여기에.
+   구경하기 = 단추와 할 일 줄을 감추고 뜰만 넓게 봄(#app.look, 돌아가기 단추나 Esc로 나옴) ───── */
+function mapPlaces(){const o=[];AREAS.forEach((a,i)=>{if(i>S.area)return;let x=0,y=0;a.tasks.forEach(t=>{const q=TPOS[t.id]||[10,10],p=IP(q[0],q[1],0);x+=p[0];y+=p[1]});const n=a.tasks.length,dn=a.tasks.filter(t=>S.done[t.id]!==undefined).length;o.push({n:a.n,p:[x/n,y/n],st:dn>=n?'✓':dn+'/'+n,now:i===S.area})});
+ if(S.tut>=5){const dn=spN(),n=NOLI.tasks.length;o.push({n:NOLI.n,p:spSpot(),st:dn>=n?'✓':dn?dn+'/'+n:'',sp:1})}return o}
+function mapGo(p){closeModal();if(view!=='garden')show('garden');const k=camDef();if(cam.k<k*.8||cam.k>k*1.4){cam.k=Math.min(cam.max,Math.max(cam.min,k));camClamp()}camTo(p[0],p[1])}
+function openMap(){const two=S.area>=PAGE2,B=two?[10,30,1080,610]:[394,60,1080,610],W=B[2]-B[0],H=B[3]-B[1],ps=mapPlaces();
+ modal(b=>{const hd=h('div','nh');hd.append(img('map'),h('h2','','지도'));b.append(hd);
+  const mw=h('div','mapw'),cv=document.createElement('canvas');cv.width=660;cv.height=Math.round(660*H/W);mw.style.aspectRatio=W+' / '+H;mw.style.width='min(100%,'+Math.round(186*W/H)+'px)';
+  {const c=cv.getContext('2d'),k=cv.width/W;c.setTransform(k,0,0,k,-B[0]*k,-B[1]*k);worldIso(c,performance.now()/1000,S,null,null,B);
+   /* 지금 보고 있는 자리 */
+   if(view==='garden'){const g=$('gcv'),vw=g.clientWidth/cam.k,vh=g.clientHeight/cam.k;c.lineWidth=5;c.strokeStyle='#ffffff';c.beginPath();c.roundRect(Math.max(B[0]+4,cam.x),Math.max(B[1]+4,cam.y),Math.min(vw,B[2]-4-Math.max(B[0]+4,cam.x)),Math.min(vh,B[3]-4-Math.max(B[1]+4,cam.y)),14);c.stroke()}}
+  mw.append(cv);const ls=h('div','mls');
+  ps.forEach((p,i)=>{const cl=p.sp?'sp':p.now?'now':'',go=()=>mapGo(p.p),pin=h('button','mpin '+cl,String(i+1));pin.type='button';pin.style.left=((p.p[0]-B[0])/W*100)+'%';pin.style.top=((p.p[1]-B[1])/H*100)+'%';pin.setAttribute('aria-label',p.n);pin.onclick=go;mw.append(pin);
+   const r=h('button',cl);r.type='button';r.append(h('i','',String(i+1)),h('span','',p.n),h('b','',p.st));r.onclick=go;ls.append(r)});
+  b.append(mw,ls);
+  /* 판으로 가는 길: 그림과 이름, 열리는 때 */
+  if(S.tut>=5){const wk=wkbOpen(),bl=h('div','mls');[['merge','합치기 판','',()=>{closeModal();show('board');altGo(0)},1],['g_straw','좌판',altOpen()?'':'Lv '+ALT.lv,()=>{if(!altOpen()){toast('레벨 '+ALT.lv+'부터 열려요');return}closeModal();show('board');altGo(1)},altOpen()],['g_pack','장날 판',wk?'열림':'토·일',()=>{if(!altOpen()){toast('레벨 '+ALT.lv+'부터 열려요');return}if(!wk){toast('토요일과 일요일에 열려요');return}closeModal();wkbEnter()},wk]].forEach(x=>{const r=h('button',x[4]?'':'off');r.type='button';r.append(img(x[0]),h('span','',x[1]),h('b','',x[2]));r.onclick=x[3];bl.append(r)});
+   const ah=h('div','ah');ah.append(h('span','','합치는 판'));b.append(ah,bl)}
+  const e=h('div','row end');e.append(btn('구경하기','sb',()=>lookSet(true)),btn('닫기','sb pri',closeModal));b.append(e)})}
+let looking=false;
+function lookSet(on){on=!!on;if(looking===on)return;if(on){closeModal();if(view!=='garden')show('garden')}looking=on;$('app').classList.toggle('look',on);$('gBack').hidden=!on;if(on)toast('끌어서 둘러봐요');
+ requestAnimationFrame(()=>{if(S&&view==='garden'){sizeGarden();camFit();if(!on)renderTasks()}})}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&looking)lookSet(false)});
 /* 강아지: 제자리(칸 좌표) 둘레를 어슬렁거림(시간으로만 정해져 저장할 것이 없음). 누르면 폴짝 뛰고 하트가 뜸.
    먹물이는 지금 가꾸는 뜰로 따라오고, 호두는 평상이 놓이면 그 위에 앉음 */
 const DOGHOME={muk:[4,6.5],chi:[8,9.4],bori:[12.5,18.5],hodu:[16,8.7],nun:[3.6,19],kong:[-6.5,13.5],som:[-19,19],bam:[-9,9.2],dal:[-15.4,10.7]};
@@ -1822,7 +1898,6 @@ function drawDogs(c,st,t){const ls=[];st.cats.forEach((id,i)=>{const h=dogHome(i
 function drawGarden(now){const cv=$('gcv');if(cv.width<20||cv.clientWidth<20)return;const c=cv.getContext('2d'),d=cv.width/cv.clientWidth,t=now/1000;
  if(cam.go){cam.x+=(cam.tx-cam.x)*.16;cam.y+=(cam.ty-cam.y)*.16;if(Math.abs(cam.tx-cam.x)+Math.abs(cam.ty-cam.y)<.4)cam.go=false}
  else if(!cam.drag&&Math.abs(cam.vx)+Math.abs(cam.vy)>.03){cam.x+=cam.vx;cam.y+=cam.vy;cam.vx*=.9;cam.vy*=.9;camClamp()}
- {const q=now/400|0;if(q!==flipAt){flipAt=q;flipLabel()}}
  const k=cam.k*d,vw=cv.clientWidth/cam.k,vh=cv.clientHeight/cam.k;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.setTransform(k,0,0,k,-cam.x*k,-cam.y*k);
  worldIso(c,t,S,pv,GFX,[cam.x,cam.y,cam.x+vw,cam.y+vh])}
 /* 뜰 그림을 눌렀을 때: 강아지를 누르면 반응, 빈 곳을 두 번 누르면 키웠다 줄였다 */
@@ -1831,7 +1906,7 @@ function sceneTap(sx,sy){const wx=cam.x+sx/cam.k,wy=cam.y+sy/cam.k,t=performance
  S.cats.forEach((id,i)=>{const h=dogHome(id,S);if(!h)return;const p=dogAt(i,h,t),dd=Math.hypot(p[0]-wx,p[1]-10-wy);if(dd<bd){bd=dd;best=id}});
  if(best){petHop={id:best,t0:t};SFX.rev();return}
  /* 놀이마당 땅(또는 그 위에 선 것)을 누르면 놀이마당 창 */
- if(S.tut>=5&&[0,22].some(dy=>{const a=(wx-ISO.ox)/ISO.hw,b=(wy+dy-ISO.oy)/ISO.hh,x=(a+b)/2-SPB[0],y=(b-a)/2-SPB[1];return x>-.3&&y>-.3&&x<SPN+.3&&y<SPN+.3})){gTapAt=0;openSp();return}
+ if(!looking&&S.tut>=5&&[0,22].some(dy=>{const a=(wx-ISO.ox)/ISO.hw,b=(wy+dy-ISO.oy)/ISO.hh,x=(a+b)/2-SPB[0],y=(b-a)/2-SPB[1];return x>-.3&&y>-.3&&x<SPN+.3&&y<SPN+.3})){gTapAt=0;openSp();return}
  const n=performance.now();if(n-gTapAt<320){const k0=camDef();camZoom(cam.k>k0*1.3?k0/cam.k:1.7,sx,sy);gTapAt=0}else gTapAt=n}
 (function(){const cv=$('gcv'),pts=new Map();let moved=0,pinch=0;const P=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
  cv.addEventListener('pointerdown',e=>{if(!S)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}pts.set(e.pointerId,P(e));if(pts.size===1)moved=0;cam.go=false;cam.vx=cam.vy=0;cam.drag=true;pinch=0;e.preventDefault()});
@@ -1913,18 +1988,18 @@ function openStyles(){modal(b=>{b.append(h('h2','','꾸민 모양 바꾸기'),h(
 function nowCard(t,hc,go,lbl){const r=h('div','tk now'),tx=h('div','tx'),lack=t.c-S.coin;tx.append(h('b','',t.n),costEl(t.c));if(lack>0)tx.append(h('small','lack','엽전 '+lack+'냥 더 모아요'));r.append(tx,btn(lbl||'고치기','sb pri'+(canDo(t)?'':' off'),go));if(t.m)r.append(matRow(t,hc,false));return r}
 function areaBar(a){const dn=a.tasks.filter(t=>S.done[t.id]!==undefined).length,pc=Math.round(dn/a.tasks.length*100),pb=h('span','pbar'),pf=h('i');pf.style.width=pc+'%';pb.append(pf,h('b','',pc+'%'));return pb}
 /* 뜰 화면 아래: 구역 줄과 지금 할 일 한 장만. 나머지(남은 일·다음 구역·꾸민 모양·오늘 과제)는 할 일 창에 */
-function renderTasks(){const w=$('tasks');w.innerHTML='';const a=AREAS[S.area],t=nextTask(),fb=$('gFlip');fb.hidden=S.tut<5&&S.area<PAGE2;flipLabel();
+function renderTasks(){const w=$('tasks');w.innerHTML='';const a=AREAS[S.area],t=nextTask(),fb=$('gFlip');fb.hidden=S.tut<5&&S.area<PAGE2;
  $('gTitle').textContent=S.garden+' · '+(a?a.n:'다 가꿈');
  {const ge=$('gEvt'),cl=wkClaimable(),E=EVS[evNow()];ge.hidden=S.tut<5;ge.classList.toggle('glow',cl);ge.querySelector('img').src=iconURL(E.ic);ge.querySelector('span').textContent=E.s;ge.setAttribute('aria-label',E.n)}
  const hd=h('div','ah');hd.append(h('span','',a?a.n:'뜰'));if(a)hd.append(areaBar(a));hd.append(famBtn());w.append(hd);
  if(t)w.append(nowCard(t,haveCount(),()=>doTask(t)));
  else if(!a){const r=h('div','tk done'),tx=h('div','tx');tx.append(h('b','','뜰을 다 가꿨어요'),h('small','','다음 이야기는 준비 중'));r.append(tx);w.append(r)}}
 /* ───── 창 ───── */
-const SRC={hg:'출석 · 과제 상자 · 장터',gs:'출석 · 레벨 선물 · 심마니 망태',cn:'레벨 선물 · 도감 · 장날',gf:'레벨 선물',sm:'레벨 선물 · 장날',jk:'레벨 선물 · 도감 · 장날',tk:'주말 장날 끝 단계',nb:'높은 단계를 합칠 때',sc:'판 맨 밑줄 보물 칸',gm:'판 맨 밑줄 보물 칸'};
+const SRC={hg:'출석 · 과제 상자 · 장터',gs:'출석 · 레벨 선물 · 심마니 망태',cn:'레벨 선물 · 도감 · 장날',gf:'레벨 선물',sm:'레벨 선물 · 장날',jk:'레벨 선물 · 도감 · 장날',tk:'주말 장날 끝 단계',nb:'높은 단계를 합칠 때',sc:'판 맨 밑줄 보물 칸',gm:'판 맨 밑줄 보물 칸',sh:'장날 판의 덩굴'};
 function openChain(k,t){modal(b=>{const ch=CH[k],sn=Math.max(S.seen[k]||0,t||0,1);b.append(h('h2','',ch.n+' 차례'));if(ch.it.length>1)b.append(h('p','','같은 것 둘을 합치면 다음 단계가 돼요.'));const g=h('div','grid');
  ch.it.forEach((nm,i)=>{const kn=i<sn,c=h('div','cell'+(kn?'':' dim')+(i+1===t?' cur':''));c.append(h('i','no',String(i+1)),img(k+(i+1)),h('small','',kn?nm:'?'));g.append(c)});
  const sr=h('div','row'),own=ownTools();sr.append(h('b','','얻는 곳'));Object.keys(GEN).filter(x=>GEN[x].out.indexOf(k)>=0||(GEN[x].side||[]).indexOf(k)>=0).forEach(x=>{const has=!!GEN[x].sub||own.indexOf(x)>=0,p=h('span','pill');p.append(img(has?'g_'+x+Math.max(1,topLv(x)):'more'),document.createTextNode(has?GEN[x].n:'아직 없는 도구'));sr.append(p)});
- if(CH[k].gen||SRC[k]){const p=h('span','pill');p.append(img(CH[k].gen?'g_'+CH[k].gen:k==='gs'||k==='gf'||k==='sm'?'en':k==='hg'?'hg':'gift'),document.createTextNode(SRC[k]||'큰 주문 · 출석 · 과제 상자'));sr.append(p)}
+ if(CH[k].gen||SRC[k]){const p=h('span','pill');p.append(img(CH[k].gen?'g_'+CH[k].gen:k==='gs'||k==='gf'||k==='sm'?'en':k==='hg'?'hg':k==='sh'?'fun':'gift'),document.createTextNode(SRC[k]||'큰 주문 · 출석 · 과제 상자'));sr.append(p)}
  const e=h('div','row end');e.append(btn('닫기','sb pri',closeModal));b.append(g,sr,e)})}
 /* 보따리 칸 값(엽전): 한 줄은 여덟 칸. 칸마다 오르고, 새 줄의 첫 칸은 두 배 */
 function bagCost(){const n=S.bagN,r=n/8|0,p=n%8;return Math.round((150*(r+1)*(r+1)+80*p*(r+1))*(p===0?2:1)/10)*10}
@@ -1973,7 +2048,7 @@ function altGo(m){m=m|0;if(!S||(S.alt|0)===m||!(m>=0&&m<SUBS.length))return;if(m
  if(S.alt){altSwap(S,S.alt);S.alt=0}let first=false;
  if(m===1&&!S.sb){S.sb=altNew();first=true}
  if(m===2&&(!S.wb||S.wb.key!==wkKey())){S.wb=wkbNew(wkKey());first=true}
- if(m){altSwap(S,m);S.alt=m;setAlt(m)}else setCols(S.cols);
+ if(m){altSwap(S,m);S.alt=m;setAlt(m)}else setCols(S.cols);if(m===2)funTick();
  sel=-1;sellArm=-1;drag=null;for(const k in pops)delete pops[k];for(const k in rev)delete rev[k];for(const k in taps)delete taps[k];flies.length=0;parts.length=0;
  S.orders.forEach((o,i)=>{if(!o)newOrder(i)});$('app').classList.toggle('alt',!!m);
  if(view==='board'){SFX.give();sizeBoard();refresh();if(first)toast(m===2?'봇짐을 눌러 봐요':'볏짚 더미를 눌러 봐요')}else save()}
@@ -1983,26 +2058,41 @@ function altGo(m){m=m|0;if(!S||(S.alt|0)===m||!(m>=0&&m<SUBS.length))return;if(m
    가장 먼 칸 넷에는 선물이 달려 있어(칸의 p) 그 덩굴을 풀면 선물이 곁에 떨어짐.
    도장: 덩굴 하나 풀 때 +2, 주문 한 장 +3(어려운 주문 +6) — 합치기 판(주문 +2)보다 잘 쌓임. 엽전·경험은 합치기 판과 같음 ───── */
 function wkbOpen(){return S.tut>=5&&S.lv>=ALT.lv&&!!wkKey()}
+/* ───── 가는 곳 알리기 ─────
+   판 고르기 패(#bTabs): 판의 위 틀에 걸린 나무 패 셋 — 그림과 이름으로 합치기 판·좌판·장날 판을 늘 보여 주고, 누르면 그 판으로 감.
+   좌판이 열린 뒤(altOpen)부터 보임. 지금 판은 밝게, 장날 판은 평일에 흐리게(토·일). 아직 안 가 본 판에는 붉은 점.
+   새 판 알림(placeCard): 좌판은 처음 열렸을 때 한 번(S.sbSaw), 장날 판은 주말마다 한 번(S.wkSaw=그 주말 열쇠) 어떤 판인지 창으로 알림 */
+let tabSig='';
+function renderTabs(){const w=$('bTabs'),bw=$('bw');if(!S||!altOpen()){if(!w.hidden){w.hidden=true;bw.classList.remove('tabs');tabSig='';sizeBoard()}return}
+ const wk=wkbOpen(),nw=wk&&(!S.wb||S.wb.key!==wkKey()),sig=[S.alt|0,wk?1:0,nw?1:0,S.sb?1:0].join();if(sig===tabSig&&!w.hidden)return;tabSig=sig;const was=w.hidden;w.hidden=false;bw.classList.add('tabs');w.innerHTML='';
+ [['merge','합치기 판',0],['g_straw','좌판',1],['g_pack','장날 판',2]].forEach(([ic,nm,m])=>{const off=m===2&&!wk,b=h('button',(S.alt|0)===m?'on':off?'off':'');b.type='button';b.append(img(ic),h('span','',nm));if(off)b.append(h('small','','토·일'));if((m===2&&nw)||(m===1&&!S.sb))b.classList.add('new');b.setAttribute('aria-label',nm+(off?' · 토요일과 일요일에 열려요':''));b.onclick=()=>{if((S.alt|0)===m)return;if(m===2)wkbEnter();else altGo(m)};w.append(b)});
+ if(was)sizeBoard()}
+function openSbIntro(){modal(b=>{const hd=h('div','nh');hd.append(img('g_straw'),h('h2','','좌판이 열렸어요'));b.append(hd,h('p','','합치기 판 곁에 늘 열려 있는 판이에요.\n볏짚 더미에서 짚풀을 꺼내 합쳐 팔아요.'));
+ const hw=h('div','evh');[['coin','주문 값은','세 배'],['en','꺼낼 때는','기력 1'],['bag','판 사이는','보따리'],['merge','가는 길은','판 위의 패']].forEach(x=>{const s=h('span');s.append(img(x[0]),document.createTextNode(x[1]),h('b','',x[2]));hw.append(s)});
+ b.append(hw);const e=h('div','row end');e.append(btn('나중에','sb',closeModal),btn('가 보기','sb pri',()=>{closeModal();if(view!=='board')show('board');altGo(1)}));b.append(e)})}
+function placeCard(){if(!S||view!=='board'||S.alt||busy||talkQ||drag||sgCard||!$('modal').hidden)return;
+ if(altOpen()&&!S.sbSaw){S.sbSaw=1;save();if(!S.sb){SFX.give();openSbIntro()}return}
+ const k=wkKey();if(k&&wkbOpen()&&S.wkSaw!==k){S.wkSaw=k;save();if(!S.wb||S.wb.key!==k){SFX.give();openWkb()}}}
 /* 판 깔기: 그 주말의 열쇠로 씨를 삼아, 같은 주말에는 늘 같은 판 */
 function wkbNew(key){let s=7;for(const ch of String(key))s=(s*31+ch.charCodeAt(0))>>>0;const rnd=()=>(s=(s*1664525+1013904223)>>>0)/4294967296;
  const W=WKB.cols,H=WKB.rows,gx=W>>1,gy=H-2,b=[],far=[];
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const d=Math.abs(x-gx)+Math.abs(y-gy);
   if(!d)b.push({g:'pack'});else if(d<=2)b.push(null);else{b.push({k:'tg',t:Math.max(1,Math.min(7,Math.round(d*.75-1.1+rnd()*1.3))),l:1,h:1});far.push([d+rnd()*.5,y*W+x])}}
  far.sort((a,c)=>c[0]-a[0]);WKB.prize.forEach((p,i)=>{if(far[i])b[far[i][1]].p=p});
- return{key,b,orders:[null,null,null]}}
+ return{key,b,orders:[null,null,null],en:WKB.en,at:Date.now()}}
 /* 들어가기: 그 주말에 처음이면 어떻게 하는 판인지 먼저 보여 줌 */
 function wkbEnter(){if(!wkbOpen()){toast('토요일과 일요일에 열려요');return}if(S.alt===2)return;if(S.wb&&S.wb.key===wkKey()){closeModal();if(view!=='board')show('board');altGo(2);return}openWkb()}
-function openWkb(){modal(b=>{const hd=h('div','nh');hd.append(img('g_pack'),h('h2','','장날 판'));b.append(hd,h('p','','토·일에만 열리는 판이에요.\n봇짐에서 놀잇감을 꺼내 합쳐요.'));
- const ah=h('div','ah');ah.append(h('span','','도장이 잘 쌓여요'),h('small','','일요일 밤까지'));const hw=h('div','evh');[['bush','덩굴 풀기','+2'],['coin','주문 건네기','+3'],['gift','먼 칸의 덩굴','선물'],['bag','남길 것은','보따리']].forEach(x=>{const s=h('span');s.append(img(x[0]),document.createTextNode(x[1]),h('b','',x[2]));hw.append(s)});
- b.append(ah,hw,h('small','','판은 장날마다 새로 깔려요'));const e=h('div','row end');e.append(btn('나중에','sb',closeModal),btn('들어가기','sb pri',()=>{closeModal();if(view!=='board')show('board');altGo(2)}));b.append(e)})}
+function openWkb(){modal(b=>{const hd=h('div','nh');hd.append(img('g_pack'),h('h2','','장날 판'));b.append(hd,h('p','','토·일에만 열리는 판이에요.\n봇짐에서 놀잇감을 꺼내 합쳐요.\n기력 대신 흥을 써요.'));
+ const ah=h('div','ah');ah.append(h('span','','도장이 잘 쌓여요'),h('small','','일요일 밤까지'));const hw=h('div','evh');[['bush','덩굴 풀기','+2'],['coin','주문 건네기','+3'],['fun','꺼낼 때는','흥 1'],['sh1','흥이 모자라면','식혜'],['gift','먼 칸의 덩굴','선물'],['bag','남길 것은','보따리']].forEach(x=>{const s=h('span');s.append(img(x[0]),document.createTextNode(x[1]),h('b','',x[2]));hw.append(s)});
+ b.append(ah,hw,h('small','','판과 흥은 장날마다 새로 시작해요'));const e=h('div','row end');e.append(btn('나중에','sb',closeModal),btn('들어가기','sb pri',()=>{closeModal();if(view!=='board')show('board');altGo(2)}));b.append(e)})}
 
 /* ───── 화면 ───── */
-function show(v){if(S&&S.alt&&v!=='board')altGo(0);view=v;$('scrBoard').hidden=v!=='board';$('scrGarden').hidden=v!=='garden';{const nv=$('nView');nv.querySelector('img').src=iconURL(v==='board'?'yard':'merge');nv.setAttribute('aria-label',v==='board'?'뜰':'합치기 판');$('nGift').hidden=v!=='board';$('nBook').hidden=v!=='garden'}
- if(v==='garden'){renderTasks();sizeGarden();camFit();camFocus(true)}else sizeBoard();needDraw=true;navDot();starterCard()}
+function show(v){if(S&&S.alt&&v!=='board')altGo(0);if(looking&&v!=='garden')lookSet(false);view=v;$('scrBoard').hidden=v!=='board';$('scrGarden').hidden=v!=='garden';{const nv=$('nView');nv.querySelector('img').src=iconURL(v==='board'?'yard':'merge');nv.setAttribute('aria-label',v==='board'?'뜰':'합치기 판');$('nGift').hidden=v!=='board';$('nBook').hidden=v!=='garden'}
+ if(v==='garden'){renderTasks();sizeGarden();camFit();camFocus(true)}else{renderTabs();sizeBoard()}needDraw=true;navDot();starterCard();placeCard()}
 /* 뜰 그림은 화면에서 남는 자리를 다 씀(아래의 지금 할 일 한 장을 뺀 나머지) */
 function sizeGarden(){const cv=$('gcv'),w=cv.clientWidth,hh=cv.clientHeight;if(w<20||hh<20)return;const d=Math.min(3,window.devicePixelRatio||1),pw=Math.round(w*d),ph=Math.round(hh*d);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}}
 function showStart(){$('start').hidden=false;sizeScene($('sCv'))}
-function enter(){$('start').hidden=true;setCols(S.cols);$('app').classList.remove('alt');sel=-1;S.orders.forEach((o,i)=>{if(!o)newOrder(i)});tickEn();show('garden');refresh();if(!S.intro)say([['me','여기가 스승님의 별서…\n온통 잡초뿐이네.'],['muk','멍!\n(검은 강아지가 쪽지를 물고 왔다)'],['note',NOTES[0]],['me','좋아, 하나씩 되살려 보자.\n아래 오른쪽 끝을 눌러 합치기 판으로 가자.']],()=>{S.intro=1;saveNow()});else if(S.area<AREAS.length&&!nextTask()){const Ls=[];areaDone(Ls);refresh();say(Ls,areaOpen)}else if((S.news|0)<NEWS_N)openNews(true);else checkGift()}
+function enter(){$('start').hidden=true;if(looking)lookSet(false);tabSig='';setCols(S.cols);$('app').classList.remove('alt');sel=-1;S.orders.forEach((o,i)=>{if(!o)newOrder(i)});tickEn();show('garden');refresh();if(!S.intro)say([['me','여기가 스승님의 별서…\n온통 잡초뿐이네.'],['muk','멍!\n(검은 강아지가 쪽지를 물고 왔다)'],['note',NOTES[0]],['me','좋아, 하나씩 되살려 보자.\n아래 오른쪽 끝을 눌러 합치기 판으로 가자.']],()=>{S.intro=1;saveNow()});else if(S.area<AREAS.length&&!nextTask()){const Ls=[];areaDone(Ls);refresh();say(Ls,areaOpen)}else if((S.news|0)<NEWS_N)openNews(true);else checkGift()}
 /* 하루에 한 번 출석 창을 띄움(길잡이가 끝난 뒤부터). 받는 것은 창의 '받기' 단추로 */
 function checkGift(){if(!S||S.tut<5||!S.att||S.att.day===dayKey()||!$('modal').hidden||talkQ)return;openAtt()}
 function loop(now){requestAnimationFrame(loop);if(!S){if(!$('start').hidden)drawScene($('sCv'),now,DEMO);return}
@@ -2013,19 +2103,19 @@ function loop(now){requestAnimationFrame(loop);if(!S){if(!$('start').hidden)draw
 function start(){
  $('iEn').src=iconURL('en');$('iCoin').src=iconURL('coin');$('iGem').src=iconURL('gem');
  [['nView','merge'],['nGift','gift'],['nBook','book'],['nBag','bag'],['nShop','shop'],['nQuest','note']].forEach(([id,k])=>{$(id).querySelector('img').src=iconURL(k)});
- $('nView').onclick=()=>show(view==='board'?'garden':'board');$('nGift').onclick=takeNext;$('nBook').onclick=openBook;$('nBag').onclick=openBag;$('nShop').onclick=openShop;$('hMore').onclick=openMore;$('nQuest').onclick=openQuests;$('gEvt').onclick=openWk;$('gEvt').querySelector('img').src=iconURL('tk1');$('hEn').onclick=openEnergy;$('hGem').onclick=openGem;
- $('modal').onclick=e=>{if(e.target===$('modal'))closeModal()};$('mX').onclick=closeModal;$('gFlip').onclick=flipGo;
+ $('nView').onclick=()=>show(view==='board'?'garden':'board');$('nGift').onclick=takeNext;$('nBook').onclick=openBook;$('nBag').onclick=openBag;$('nShop').onclick=openShop;$('hMore').onclick=openMore;$('nQuest').onclick=openQuests;$('gEvt').onclick=openWk;$('gEvt').querySelector('img').src=iconURL('tk1');$('hEn').onclick=()=>funOn()?openFun():openEnergy();$('hGem').onclick=openGem;
+ $('modal').onclick=e=>{if(e.target===$('modal'))closeModal()};$('mX').onclick=closeModal;$('gFlip').onclick=openMap;$('gFlip').querySelector('img').src=iconURL('map');$('gBack').onclick=()=>lookSet(false);
  $('gZi').onclick=()=>camZoom(1.3,$('gcv').clientWidth/2,$('gcv').clientHeight/2);$('gZo').onclick=()=>camZoom(1/1.3,$('gcv').clientWidth/2,$('gcv').clientHeight/2);$('talk').onclick=talkNext;
  $('sGo').onclick=()=>{S=newState();S.name=($('sName').value||'').trim().slice(0,8)||'동산바치';S.garden=($('sGarden').value||'').trim().slice(0,10)||'소담뜰';S.giftDay=dayKey();enter()};
  /* 판 자리의 크기가 바뀔 때마다 다시 잼(주문 카드가 그려진 뒤, 글꼴이 늦게 온 뒤, 주소 줄이 접힐 때) — 안 그러면 판이 주문·정보 줄과 겹침 */
  if(window.ResizeObserver){new ResizeObserver(()=>{if(S&&view==='board')sizeBoard()}).observe($('bw'));new ResizeObserver(()=>{if(S&&view==='garden'){sizeGarden();camFit()}}).observe($('gw'))}
  window.addEventListener('resize',()=>{if(!S){if(!$('start').hidden)sizeScene($('sCv'));return}hudFit();if(view==='board')sizeBoard();else{sizeGarden();camFit()}});
- document.addEventListener('visibilitychange',()=>{if(S&&document.hidden)saveNow();else if(S){tickEn();hud();if(S.intro&&!talkQ)checkGift()}});
+ document.addEventListener('visibilitychange',()=>{if(S&&document.hidden)saveNow();else if(S){tickEn();if(S.alt===2)funTick();hud();if(S.intro&&!talkQ)checkGift()}});
  window.addEventListener('pagehide',()=>{if(S)saveNow()});
- setInterval(()=>{if(S){tickEn();enTimer()}},1000);
+ setInterval(()=>{if(S){tickEn();if(S.alt===2)funTick();enTimer();placeCard()}},1000);
  S=load();if(S)enter();else showStart();
  initCloud();requestAnimationFrame(loop);
- window.__sd={state:()=>S,drop,tap,give,spawn,show,icon:iconURL,CH,AREAS,fix:fixState,poll:newsPoll,NEWS,cam,world:worldIso,day:d=>{fakeDay=d;refresh();if(view==='garden')renderTasks()},book:openBook,wk:openWk,sp:openSp,NOLI,ev:openEv,lq:openLq,nb:openNb,tk:openTk,tcol:openTcol,alt:altGo,mb:MB,wkb:wkbEnter};
+ window.__sd={state:()=>S,drop,tap,give,spawn,show,icon:iconURL,CH,AREAS,fix:fixState,poll:newsPoll,NEWS,cam,world:worldIso,day:d=>{fakeDay=d;refresh();if(view==='garden')renderTasks()},book:openBook,wk:openWk,sp:openSp,NOLI,ev:openEv,lq:openLq,nb:openNb,tk:openTk,tcol:openTcol,alt:altGo,mb:MB,wkb:wkbEnter,map:openMap,look:lookSet,fun:openFun};
 }
 try{if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>{saveNow();return{}})}catch(e){}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(start);else start();
