@@ -1,0 +1,11 @@
+{
+  "name": "소담뜰",
+  "short_name": "소담뜰",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#c3ddd1",
+  "theme_color": "#c3ddd1",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
