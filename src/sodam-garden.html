@@ -68,9 +68,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--chija);outline-
 
 /* 판: 나무 틀에 담긴 쟁반 */
 #bw{flex:1;min-height:0;display:grid;place-items:center}
-#cv{touch-action:none;display:block;border-radius:11px;box-shadow:var(--frame)}
+#cv{touch-action:none;display:block;border-radius:11px;box-shadow:var(--frame);margin-bottom:6px}
 /* 고른 물건 줄: 양옆에 나무 막대가 달린 족자 */
-#info{position:relative;height:52px;flex:none;margin:0 7px 3px;background:var(--hanji) var(--paper);border-block:2px solid var(--edge);box-shadow:0 3px 0 var(--edge-d);display:flex;align-items:center;gap:6px;padding:0 10px;min-width:0}
+#info{position:relative;height:52px;flex:none;margin:0 7px 6px;background:var(--hanji) var(--paper);border-block:2px solid var(--edge);box-shadow:0 3px 0 var(--edge-d);display:flex;align-items:center;gap:6px;padding:0 10px;min-width:0}
 #info::before,#info::after{content:"";position:absolute;top:-6px;bottom:-8px;width:13px;border-radius:7px;background:linear-gradient(90deg,var(--wood-d),var(--wood-l) 42%,var(--wood-d));box-shadow:0 2px 0 var(--wood-dd)}
 #info::before{left:-9px}
 #info::after{right:-9px}
@@ -194,10 +194,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--chija);outline-
 #sCv{width:calc(100% - 18px);margin:8px auto 12px;border-radius:11px;display:block;box-shadow:var(--frame)}
 .big{height:50px;border-radius:14px;background:var(--go-g);color:#fff;font-family:var(--f-d);font-size:19px;box-shadow:0 4px 0 var(--song-d);text-shadow:0 1px 0 rgba(0,0,0,.25);margin-bottom:4px}
 
-/* 낮은 화면: 꾸밈을 줄여 판을 넓게 */
-@media (max-height:700px){
+/* 낮은 화면일수록 꾸밈을 줄여 판을 넓게: 판이 화면 너비를 채우는 것이 먼저. 판은 자리 크기에 맞춰 재므로(sizeBoard) 겹치지 않음 */
+@media (max-height:820px){
   #app{gap:5px;padding-block:5px 8px}
-  #hud{padding:0 2px 3px}
+  #hud{padding:0 2px 5px}
   #hLv{width:36px;height:36px}#hLv b{font-size:16px}#hLv::before{inset:4px}
   .cap{height:28px}
   #orders{padding-top:6px;gap:7px}
@@ -205,13 +205,37 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--chija);outline-
   .ord .who{height:22px;font-size:12px;padding-left:37px}.ord .who img{width:31px;height:31px;top:-7px}
   .ni{width:36px;height:36px}.ni img{width:32px;height:32px}.give{height:25px}
   #cv,#gw,#sCv{box-shadow:0 0 0 2px #e9c992,0 0 0 5px var(--wood),0 0 0 7px var(--wood-d),0 5px 0 7px var(--wood-dd),0 9px 10px 3px rgba(60,35,15,.2)}
-  #info{height:42px}#info .ic{width:34px;height:34px}#info .ic img{width:30px;height:30px}#info .sb{height:30px}
+  #info{height:42px;margin-bottom:4px}#info::before,#info::after{top:-4px;bottom:-5px}#info .ic{width:34px;height:34px}#info .ic img{width:30px;height:30px}#info .sb{height:30px}
   #nav{padding:6px 7px 7px}#nav button{height:41px;font-size:11.5px}#nav button img{width:22px;height:22px}
+}
+/* 주소 줄이 있는 휴대폰 브라우저: 주문의 이름 띠를 접고 얼굴만 귀퉁이에 둠 */
+@media (max-height:700px){
+  #app{gap:4px;padding-block:4px 7px}
+  #hud{padding:0 2px 2px}
+  #hLv{width:34px;height:34px}#hLv::after{display:none}
+  #orders{padding-top:8px}
+  .ord{padding:5px 6px}
+  .ord .who{position:absolute;left:-5px;top:-9px;z-index:1;margin:0;padding:0;height:auto;background:none;box-shadow:none}
+  .ord .who img{position:static;display:block;width:26px;height:26px}
+  .ord .who span{display:none}
+  .ord .need{margin-top:0;padding-left:16px}
+  .ni{width:34px;height:34px}.ni img{width:30px;height:30px}.give{height:24px}
+  #info{height:38px}#info .ic{width:30px;height:30px}#info .ic img{width:27px;height:27px}.tx b{font-size:14px}.tx small{font-size:11px}#info .sb{height:28px}
+  #nav{padding:5px 7px 6px}#nav button{height:38px;font-size:11px}#nav button img{width:20px;height:20px}
+}
+/* 아주 낮은 화면: 아래 단추의 글자를 접음 */
+@media (max-height:600px){
+  .cap{height:26px;font-size:14px}.cap img{width:30px;height:30px}
+  .ni{width:32px;height:32px}.ni img{width:28px;height:28px}.give{height:21px;font-size:12px}
+  #nav button{height:32px;font-size:0}#nav button img{width:24px;height:24px;margin:0}
 }
 /* 좁은 화면: 재화 통을 줄임 */
 @media (max-width:350px){
   #hud{gap:10px}.cap{padding:0 8px 0 25px;font-size:13.5px}.cap img{width:29px;height:29px;left:-6px}#hEn{padding-right:22px}#hEn small{display:none}
   .ord .who{font-size:11.5px;padding-left:35px}.ord .who img{width:30px;height:30px}
+}
+@media (max-width:350px) and (max-height:700px){
+  .ord .who{padding-left:0}.ord .who img{width:22px;height:22px}.ord .need{padding-left:10px;gap:3px}.ni{width:30px;height:30px}.ni img{width:27px;height:27px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -556,7 +580,7 @@ function scene(c,t,st,pv,fx){
 
 /* ───── 상태 ───── */
 let S=null,sel=-1,CS=48,dpr=1,drag=null,needDraw=true,view='board',talkQ=null;
-const pops={},rev={},flies=[],parts=[],GFX={g:null,a:null};let pv=null,busy=false,ordIn=-1,idleAt=0,curTN=null,afterM=null,newsAsked=false,restOn=false,restAt=0,woke=false;
+const pops={},rev={},flies=[],parts=[],GFX={g:null,a:null};let pv=null,busy=false,ordIn=-1,idleAt=0,curTN=null,afterM=null,newsAsked=false,restOn=false,restAt=0,woke=false,sellArm=-1;
 function need(lv){return 20+20*(lv-1)+5*(lv-1)*(lv-1)}
 function dayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function initCells(){const b=[];INIT.forEach(r=>r.split(' ').forEach(tk=>{if(tk==='..')b.push(null);else if(tk==='S.')b.push({g:'seed'});else if(tk==='T.')b.push({g:'tool'});else b.push({k:KM[tk[0]],t:+tk[1],l:1,h:1})}));return b}
@@ -674,9 +698,9 @@ function readyTool(){let o=-1;for(let i=0;i<N;i++){const it=S.b[i];if(it&&it.g&&
 function spawn(i){const cell=S.b[i],g=GEN[cell.g],rest=genRest(cell);if(rest){SFX.no();toast(g.n+' 쉬는 중 · '+mmss(rest)+' 뒤에 깨요');renderInfo();return}if(S.en<1){SFX.no();openEnergy();return}const j=nearEmpty(i);if(j<0){SFX.no();toast('판이 가득 찼어요');return}
  const L=GL(cell);S.en--;cell.c=(cell.c|0)+1;if(cell.c>=L.n){cell.r=Date.now()+L.ms;cell.c=0}const k=g.out[Math.random()*g.out.length|0],rr=Math.random(),t=rr<L.t3?3:rr<L.t3+L.t2?2:1;S.b[j]={k,t};seen(k,t);S.play++;
  const a=cellXY(i),b=cellXY(j);flies.push({to:j,fx:a[0],fy:a[1],tx:b[0],ty:b[1],t0:performance.now()});SFX.spawn();if(S.tut===0&&findPair())S.tut=1;refresh()}
-function tap(i){const it=S.b[i];if(!it){sel=-1;renderInfo();return}sel=i;if(it.g)spawn(i);else renderInfo()}
+function tap(i){sellArm=-1;const it=S.b[i];if(!it){sel=-1;renderInfo();return}sel=i;if(it.g)spawn(i);else renderInfo()}
 function canMerge(a,b){return a&&b&&!a.g&&!b.g&&!a.l&&a.k===b.k&&a.t===b.t&&a.t<CH[a.k].it.length}
-function drop(from,to){if(to<0||to===from)return;const a=S.b[from],b=S.b[to];if(!a||a.l)return;
+function drop(from,to){sellArm=-1;if(to<0||to===from)return;const a=S.b[from],b=S.b[to];if(!a||a.l)return;
  if(!b){S.b[to]=a;S.b[from]=null;sel=to;refresh();return}
  if(b.h){SFX.no();toast('수풀에 가려져 있어요');return}
  /* 같은 도구·같은 단계 둘을 합치면 도구 단계가 오름(새 도구는 가득 찬 채로 시작) */
@@ -689,7 +713,7 @@ function sell(i){const it=S.b[i];if(!it||it.g||it.l)return;const v=Math.floor(VA
 function toBag(i){const it=S.b[i];if(!it||it.g||it.l)return;if(S.bag.length>=S.bagN){toast('보따리가 가득 찼어요');return}S.bag.push(it);S.b[i]=null;sel=-1;placePend();refresh()}
 function fromBag(j){const e=nearEmpty(24);if(e<0){toast('판에 빈 칸이 없어요');return false}S.b[e]=S.bag.splice(j,1)[0];pops[e]=performance.now();refresh();return true}
 function refresh(){if(revealIn(S.b,i=>{const n=performance.now();rev[i]=n;pops[i]=n;burst(i,'#7fb568')}))SFX.rev();hud();renderOrders();renderInfo();needDraw=true;save()}
-function renderInfo(){const w=$('info');w.innerHTML='';const it=sel>=0?S.b[sel]:null;
+function renderInfo(){if(sellArm!==sel)sellArm=-1;const w=$('info');w.innerHTML='';const it=sel>=0?S.b[sel]:null;
  if(!it){const tx=h('div','tx');
   tx.append(h('b','',S.tut<5?TIPS[S.tut]:'물건을 누르면 설명이 나와요'),h('small','',S.tut<5?'길잡이 '+(S.tut+1)+' / 5 · 손가락을 따라 해 보세요':'초록 표시는 주문한 것, 파란 점은 뜰 재료'));w.append(tx);return}
  if(it.h){const ic0=h('div','ic'),tx0=h('div','tx');ic0.append(img('bush'));tx0.append(h('b','','수풀'),h('small','','옆 칸을 풀면 무엇인지 드러나요'));w.append(ic0,tx0);return}
@@ -698,7 +722,10 @@ function renderInfo(){const w=$('info');w.innerHTML='';const it=sel>=0?S.b[sel]:
   w.append(btn('키우기','sb'+(twin(sel)>=0?' pri':''),()=>openTool(sel)));return}
  const ch=CH[it.k],mx=it.t>=ch.it.length;ic.append(img(it.k+it.t));ic.onclick=()=>openChain(it.k,it.t);
  tx.append(h('b','',ch.it[it.t-1]),h('small','',it.l?'덩굴에 감김 · 같은 것을 올려 풀어요':ch.n+' '+it.t+'단계'+(mx?' · 끝 단계':' · 다음 '+ch.it[it.t])));w.append(ic,tx);
- if(!it.l){const sv=Math.floor(VAL[it.t]*CFG.SELL);w.append(btn('보따리','sb',()=>toBag(sel)),btn(sv?'팔기 +'+sv:'버리기','sb',()=>sell(sel)))}}
+ /* 팔기는 한 번 더 물음(실수로 누른 것을 취소할 수 있게). 판 것은 되살 수 없음 */
+ if(!it.l){const sv=Math.floor(VAL[it.t]*CFG.SELL);
+  if(sellArm===sel){tx.lastChild.textContent=(sv?'팔면 '+sv+'냥 · ':'')+'되살 수 없어요';w.append(btn('취소','sb',()=>{sellArm=-1;renderInfo()}),btn(sv?'팔기':'버리기','sb warn',()=>{sellArm=-1;sell(sel)}))}
+  else w.append(btn('보따리','sb',()=>toBag(sel)),btn(sv?'팔기 +'+sv:'버리기','sb',()=>{sellArm=sel;renderInfo()}))}}
 function drawItem(c,it,cx,cy,sc,nd){const s=CS*sc,r=s*.2;c.save();c.translate(cx,cy);if(it.h){c.drawImage(spr('bush'),-s/2,-s/2,s,s);c.restore();return}
  if(it.g){R(c,-s/2+2.5,-s/2+2.5,s-5,s-5,r,'#ffe9ad');c.beginPath();c.roundRect(-s/2+2.5,-s/2+2.5,s-5,s-5,r);c.lineWidth=2;c.strokeStyle='#e8b23a';c.stroke();c.drawImage(spr('g_'+it.g),-s*.44,-s*.44,s*.88,s*.88);
  const rest=genRest(it);c.textAlign='center';c.textBaseline='middle';
@@ -727,7 +754,7 @@ function drawBoard(now){needDraw=false;const c=$('cv').getContext('2d');c.setTra
  if(S.tut<5&&!talkQ&&!dragging){const tx=TIPS[S.tut],bh=CS*.62;c.font=Math.round(CS*.31)+'px Jua,"Malgun Gothic",sans-serif';const bw=c.measureText(tx).width+CS*.7,bx0=(COLS*CS-bw)/2,by0=CS*.14;c.globalAlpha=.94;R(c,bx0,by0,bw,bh,bh/2,'#2f5d7c');c.globalAlpha=1;c.fillStyle='#ffffff';c.textAlign='center';c.textBaseline='middle';c.fillText(tx,COLS*CS/2,by0+bh/2+1)}}
 function cellAt(x,y){if(x<0||y<0||x>=COLS*CS||y>=ROWS*CS)return-1;return(y/CS|0)*COLS+(x/CS|0)}
 /* 판 둘레에 나무 틀(그림자)이 있어 그만큼 비워 둠: 양옆은 화면 여백으로 조금 나가도 됨 */
-function sizeBoard(){const w=$('bw'),cs=Math.floor(Math.min((w.clientWidth-6)/COLS,(w.clientHeight-(innerHeight<=700?21:28))/ROWS));if(cs<12)return;CS=cs;dpr=Math.min(3,window.devicePixelRatio||1);const cv=$('cv');cv.style.width=COLS*CS+'px';cv.style.height=ROWS*CS+'px';cv.width=Math.round(COLS*CS*dpr);cv.height=Math.round(ROWS*CS*dpr);needDraw=true}
+function sizeBoard(){const w=$('bw'),cs=Math.floor(Math.min((w.clientWidth-6)/COLS,(w.clientHeight-(innerHeight<=820?23:30))/ROWS));if(cs<12)return;if(cs===CS&&$('cv').style.width===COLS*cs+'px')return;CS=cs;dpr=Math.min(3,window.devicePixelRatio||1);const cv=$('cv');cv.style.width=COLS*CS+'px';cv.style.height=ROWS*CS+'px';cv.width=Math.round(COLS*CS*dpr);cv.height=Math.round(ROWS*CS*dpr);needDraw=true}
 function sizeScene(cv,maxH){const w=cv.parentElement.clientWidth;if(w<20)return;const hh=Math.round(Math.min(w*.725,maxH||9999));const d=Math.min(3,window.devicePixelRatio||1);cv.style.height=hh+'px';cv.width=Math.round(w*d);cv.height=Math.round(hh*d)}
 function drawScene(cv,now,st){if(cv.width<20)return;const c=cv.getContext('2d'),W=cv.width,H=cv.height,s=Math.max(W/400,H/290);c.setTransform(s,0,0,s,(W-400*s)/2,H-290*s);scene(c,now/1000,st,st===S?pv:null,st===S?GFX:null)}
 (function(){const cv=$('cv');const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
@@ -819,7 +846,7 @@ function resetAsk(){modal(b=>{b.append(h('h2','','처음부터 다시 할까요?
 function show(v){view=v;$('scrBoard').hidden=v!=='board';$('scrGarden').hidden=v!=='garden';$('nBoard').classList.toggle('on',v==='board');$('nGarden').classList.toggle('on',v==='garden');
  if(v==='garden'){sizeScene($('gcv'),$('scrGarden').clientHeight*.52);renderTasks()}else sizeBoard();needDraw=true;navDot()}
 function showStart(){$('start').hidden=false;sizeScene($('sCv'))}
-function enter(){$('start').hidden=true;S.orders.forEach((o,i)=>{if(!o)newOrder(i)});tickEn();show('board');refresh();if(!S.intro)say([['me','여기가 스승님의 별서…\n온통 잡초뿐이네.'],['muk','멍!\n(검은 강아지가 쪽지를 물고 왔다)'],['note',NOTES[0]],['me','좋아, 하나씩 되살려 보자.']],()=>{S.intro=1;saveNow()});else if(S.area<AREAS.length&&!nextTask()){const Ls=[];areaDone(Ls);refresh();say(Ls,areaOpen)}else if((S.news|0)<NEWS_N)openNews(true);else checkGift()}
+function enter(){$('start').hidden=true;S.orders.forEach((o,i)=>{if(!o)newOrder(i)});tickEn();show('board');refresh();sizeBoard();if(!S.intro)say([['me','여기가 스승님의 별서…\n온통 잡초뿐이네.'],['muk','멍!\n(검은 강아지가 쪽지를 물고 왔다)'],['note',NOTES[0]],['me','좋아, 하나씩 되살려 보자.']],()=>{S.intro=1;saveNow()});else if(S.area<AREAS.length&&!nextTask()){const Ls=[];areaDone(Ls);refresh();say(Ls,areaOpen)}else if((S.news|0)<NEWS_N)openNews(true);else checkGift()}
 function checkGift(){const k=dayKey();if(S.giftDay===k)return;S.giftDay=k;S.en+=CFG.GIFT_EN;S.gem+=CFG.GIFT_GEM;refresh();say([['muk','멍!\n(먹물이가 무언가 물어 왔다)\n기력 +'+CFG.GIFT_EN+' · 옥구슬 +'+CFG.GIFT_GEM]])}
 function loop(now){requestAnimationFrame(loop);if(!S){if(!$('start').hidden)drawScene($('sCv'),now,DEMO);return}
  if(woke){woke=false;needDraw=true;if(view==='board')renderInfo()}
@@ -832,6 +859,8 @@ function start(){
  $('nBoard').onclick=()=>show('board');$('nGarden').onclick=()=>show('garden');$('nBag').onclick=openBag;$('nNote').onclick=openNotes;$('nMore').onclick=openMore;$('hEn').onclick=openEnergy;
  $('modal').onclick=e=>{if(e.target===$('modal'))closeModal()};$('mX').onclick=closeModal;$('talk').onclick=talkNext;
  $('sGo').onclick=()=>{S=newState();S.name=($('sName').value||'').trim().slice(0,8)||'동산바치';S.garden=($('sGarden').value||'').trim().slice(0,10)||'소담뜰';S.giftDay=dayKey();enter()};
+ /* 판 자리의 크기가 바뀔 때마다 다시 잼(주문 카드가 그려진 뒤, 글꼴이 늦게 온 뒤, 주소 줄이 접힐 때) — 안 그러면 판이 주문·정보 줄과 겹침 */
+ if(window.ResizeObserver)new ResizeObserver(()=>{if(S&&view==='board')sizeBoard()}).observe($('bw'));
  window.addEventListener('resize',()=>{if(!S){if(!$('start').hidden)sizeScene($('sCv'));return}if(view==='board')sizeBoard();else sizeScene($('gcv'),$('scrGarden').clientHeight*.52)});
  document.addEventListener('visibilitychange',()=>{if(S&&document.hidden)saveNow();else if(S){tickEn();hud();if(S.intro&&!talkQ)checkGift()}});
  window.addEventListener('pagehide',()=>{if(S)saveNow()});
