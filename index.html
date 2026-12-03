@@ -112,6 +112,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--chija);outline-
 #nav{flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:1px -7px 0;padding:6px 7px 7px;border-radius:16px;background:var(--wood-g);box-shadow:inset 0 2px 0 rgba(255,235,200,.4),0 0 0 2px var(--wood-d),0 3px 0 2px var(--wood-dd)}
 #nav button{height:50px;background:none;display:flex;align-items:center;justify-content:center;font-size:0;position:relative}
 #nav button[hidden]{display:none}
+/* 끌어서 보따리에 넣기: 판 밖에서 손가락을 따라다니는 물건 그림, 보따리 단추 위에 오면 단추가 커짐 */
+#dragG{position:fixed;left:0;top:0;z-index:25;pointer-events:none;filter:drop-shadow(0 4px 3px rgba(60,35,15,.3))}
+#dragG[hidden]{display:none}
+#nav button.dz{transform:translateY(-6px) scale(1.16)}
+#nav button.dz img{filter:drop-shadow(0 0 7px #ffe27a) drop-shadow(0 0 2px #fff6dd)}
 /* 한 벌로 보이게: 그림마다 같은 미색 테두리(딱지 느낌)와 같은 그림자. 그림 안에는 같은 분홍 꽃 무늬를 하나씩 둠 */
 #nav button img{width:46px;height:46px;filter:drop-shadow(1.5px 0 0 #fff6dd) drop-shadow(-1.5px 0 0 #fff6dd) drop-shadow(0 1.5px 0 #fff6dd) drop-shadow(0 -1.5px 0 #fff6dd) drop-shadow(0 2.5px 0 rgba(60,35,12,.45))}
 #nav button.on{background:linear-gradient(180deg,#4f88ad,var(--jjok));color:#fff;box-shadow:0 3px 0 var(--jjok-d),inset 0 0 0 1.5px rgba(255,255,255,.28);transform:translateY(-4px);text-shadow:0 1px 0 rgba(0,0,0,.3)}
@@ -422,6 +427,7 @@ const SAVE='sodam-garden-save-v1';
 /* 소식: 큰 패치를 올릴 때 맨 앞에 한 묶음을 넣고 n을 1 올림(작은 고침은 넣지 않음).
    하던 사람은 다음에 들어올 때 한 번 보고, 더 보기 → 소식에서 다시 봄. build.ps1이 맨 앞 n을 version.txt에 적음 */
 const NEWS=[
+ {n:26,d:'12월 3일',t:'끌어서 보따리에',l:['물건을 보따리 단추로 끌어다 놓으면 들어가요']},
  {n:25,d:'12월 3일',t:'더 커진 판',l:['판 위의 패를 없애 판이 커졌어요','딴 판은 판 아래 단추로 가요','판 넓히기는 장터에 · 가득 차면 알려 줘요']},
  {n:24,d:'12월 3일',t:'마을을 눌러 보세요',l:['오리 · 물레방아 · 당산나무 · 주막','지나가는 마을 사람도 대답해요']},
  {n:23,d:'12월 3일',t:'잠긴 곳은 묵은 숲',l:['잡목 · 대숲 · 덩굴이 우거졌어요','무너진 돌담과 기운 석등이 숨어 있어요']},
@@ -2222,8 +2228,17 @@ function sizeScene(cv,maxH,ratio){const w=cv.parentElement.clientWidth;if(w<20)r
 function drawScene(cv,now,st){if(cv.width<20)return;const c=cv.getContext('2d'),W=cv.width,H=cv.height,s=Math.min(W/664,H/440);c.setTransform(s,0,0,s,W/2-724*s,H/2-404*s);worldIso(c,now/1000,st,st===S?pv:null,null,null)}
 (function(){const cv=$('cv');const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
  cv.addEventListener('pointerdown',e=>{idleAt=performance.now();if(!S||drag)return;const[x,y]=pos(e),i=cellAt(x,y);if(i<0)return;const it=S.b[i];drag={i,id:e.pointerId,sx:x,sy:y,x,y,moved:false,can:!!(it&&!it.l)};try{cv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
- cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const[x,y]=pos(e);drag.x=x;drag.y=y;if(!drag.moved&&drag.can&&Math.hypot(x-drag.sx,y-drag.sy)>CS*.22){drag.moved=true;sel=drag.i}});
- const up=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;needDraw=true;if(e.type==='pointercancel')return;if(d.moved)drop(d.i,cellAt(d.x,d.y));else tap(d.i)};
+ /* 끌어서 보따리에 넣기: 판에서 끌던 물건을 아래 줄의 보따리 단추 위에 놓으면 들어감(도구·덩굴에 감긴 것은 안 됨).
+    판 밖에서는 손가락을 따라다니는 그림(#dragG)을 보여 주고, 보따리 위에 오면 단추가 커짐(.dz) */
+ const dg=document.createElement('canvas'),nb=$('nBag');dg.id='dragG';dg.hidden=true;document.body.append(dg);
+ const overBag=e=>{if(!nb.offsetParent)return false;const r=nb.getBoundingClientRect();return e.clientX>r.left-8&&e.clientX<r.right+8&&e.clientY>r.top-14&&e.clientY<r.bottom+10};
+ const ghost=e=>{const it=drag&&drag.moved?S.b[drag.i]:null,r=cv.getBoundingClientRect();if(!it||(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)){dg.hidden=true;nb.classList.remove('dz');return}
+  if(!drag.gh){drag.gh=1;const s=Math.round(CS*1.3),d=Math.min(3,window.devicePixelRatio||1),g=dg.getContext('2d');dg.width=dg.height=Math.round(s*d);dg.style.width=dg.style.height=s+'px';g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,s,s);drawItem(g,it,s/2,s/2,1.1,null)}
+  const s=parseFloat(dg.style.width)||CS;dg.hidden=false;dg.style.transform='translate('+(e.clientX-s/2)+'px,'+(e.clientY-s*.7)+'px)';nb.classList.toggle('dz',overBag(e))};
+ cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const[x,y]=pos(e);drag.x=x;drag.y=y;if(!drag.moved&&drag.can&&Math.hypot(x-drag.sx,y-drag.sy)>CS*.22){drag.moved=true;sel=drag.i}ghost(e)});
+ const up=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;needDraw=true;dg.hidden=true;nb.classList.remove('dz');if(e.type==='pointercancel')return;
+  if(d.moved&&overBag(e)){const it=S.b[d.i],n=S.bag.length;if(it&&it.g){SFX.no();toast('도구는 보따리에 못 넣어요');renderInfo();return}toBag(d.i);if(S.bag.length>n){SFX.spawn();bump(nb)}else renderInfo();return}
+  if(d.moved)drop(d.i,cellAt(d.x,d.y));else tap(d.i)};
  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
  /* 휴대폰: 판을 빠르게 연달아 누를 때 화면이 확대되는 것(두 번 누르기 확대)을 막음 */
  ['touchstart','touchmove','touchend'].forEach(t=>cv.addEventListener(t,e=>{if(e.cancelable)e.preventDefault()},{passive:false}))})();
@@ -2390,7 +2405,7 @@ function openChain(k,t){modal(b=>{const ks=chainLine(k),at=ks.indexOf(k),many=ks
 /* 보따리 칸 값(엽전): 한 줄은 여덟 칸. 칸마다 오르고, 새 줄의 첫 칸은 두 배 */
 function bagCost(){const n=S.bagN,r=n/8|0,p=n%8;return Math.round((150*(r+1)*(r+1)+80*p*(r+1))*(p===0?2:1)/10)*10}
 function openBag(){modal(b=>{b.append(h('h2','','보따리'));
- b.append(h('p','','넣어 둔 것 '+S.bag.length+' / '+S.bagN+'칸 · 누르면 판으로 꺼내요'));const g=h('div','grid g8');
+ b.append(h('p','','넣어 둔 것 '+S.bag.length+' / '+S.bagN+'칸 · 누르면 판으로 꺼내요\n넣을 때는 물건을 보따리 단추로 끌어다 놓아요'));const g=h('div','grid g8');
  for(let i=0;i<S.bagN;i++){const it=S.bag[i],c=h('button','cell');c.type='button';if(it){c.append(img(it.k+it.t),h('small','',CH[it.k].it[it.t-1]));c.onclick=()=>{fromBag(i);openBag()}}else c.disabled=true;g.append(c)}
  for(let i=S.bagN,end=Math.min(CFG.BAG_MAX,Math.ceil((S.bagN+1)/8)*8);i<end;i++){const c=h('div','cell lock'+(i===S.bagN?' plus':''));if(i===S.bagN)c.textContent='+';g.append(c)}
  const e=h('div','row end');if(S.bagN<CFG.BAG_MAX){const p=bagCost(),x=btn('칸 늘리기 ','sb'+(S.coin>=p?'':' off'),()=>{const c=bagCost();if(S.coin<c){SFX.no();toast('엽전이 '+(c-S.coin)+'냥 모자라요');return}S.coin-=c;S.bagN++;SFX.give();refresh();openBag()});x.append(img('coin'),document.createTextNode(' '+p));e.append(x)}
