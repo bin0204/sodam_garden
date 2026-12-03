@@ -2900,7 +2900,7 @@ function openJin(){const J=jinState(),t=jinTask();modal(b=>{const hd=h('div','nh
  const e=h('div','row end');e.append(btn('닫기','sb pri',closeModal));b.append(e)})}
 /* ───── 주막 돌림판 ─────
    주막 평상에 멍석을 깔면(jm_mat) 열림. 엽전을 걸고 돌림: 꽝 · 엽전 · 물건 · 도구 조각 · 옥구슬 · 대박. 횟수 제한 없음.
-   건 돈보다 덜 돌아오는 놀이(엽전을 쓰는 곳). 대박이 터지면 판이 달아올라 열 판 동안 판돈과 엽전 상이 두 배(S.rl.hot).
+   건 돈보다 덜 돌아오는 놀이(엽전을 쓰는 곳). 대박이 터지면 스물다섯 판 동안 판이 식음(S.rl.cold, 사용자 261203: 보이지 않게). S.rl.hot(판돈 두 배)은 이제 켜지 않음.
    나올 것은 누르는 자리에서 정해 바로 저장에 반영하고, 도는 그림은 보여 주기만 함. 칸 크기는 나오는 정도를 어림해 그린 것 */
 const RL_ST=[[300,'작은 판',4],[1500,'큰 판',6],[6000,'한 판 승부',8]],
  RL_SEG=[['x',.13,'꽝','#ece5d2'],['h',.2,'엽전','#f3dc9a'],['x',.11,'꽝','#ece5d2'],['it',.2,'물건','#c4e3c8'],['d',.12,'두 배','#f2b84a'],['x',.1,'꽝','#ece5d2'],['pc',.08,'조각','#bcd3ea'],['gm',.04,'옥','#a4dccb'],['jp',.02,'대박','#e06a5a']];
@@ -2916,14 +2916,17 @@ function rlDraw(cv,a){const c=cv.getContext('2d'),W=cv.width,r=W/2-10;c.setTrans
  c.setTransform(1,0,0,1,0,0);c.beginPath();c.moveTo(W/2-11,2);c.lineTo(W/2+11,2);c.lineTo(W/2,26);c.closePath();c.fillStyle='#d9483a';c.fill();c.lineWidth=2;c.strokeStyle='#7a2f22';c.stroke()}
 /* 한 판: 무엇이 나올지 정하고 바로 반영. 돌려주는 값 = [칸 번호, 알림 글] */
 function rlRoll(si){const R0=S.rl,hot=R0.hot>0,st=RL_ST[si],cost=st[0]*(hot?2:1);S.coin-=cost;R0.n=(R0.n|0)+1;if(hot)R0.hot--;
- let u=Math.random(),k=0;for(;k<RL_SEG.length-1;k++){u-=RL_SEG[k][1];if(u<0)break}const ty=RL_SEG[k][0],
+ let u=Math.random(),k=0;for(;k<RL_SEG.length-1;k++){u-=RL_SEG[k][1];if(u<0)break}
+ /* 대박 뒤의 식은 판(S.rl.cold): 한동안 대박은 안 나오고 두 배 · 물건도 덜 나옴(꽝으로 바뀜). 창에는 보이지 않음 */
+ if(R0.cold>0){R0.cold--;const y=RL_SEG[k][0];if(y==='jp'||(y==='d'&&Math.random()<.5)||(y==='it'&&Math.random()<.3))k=0}
+ const ty=RL_SEG[k][0],
   item=up=>{const kk=JIN_K[Math.random()*JIN_K.length|0],x={k:kk,t:Math.max(1,Math.min(CH[kk].it.length-2,st[2]+up+(Math.random()<.35?1:0)))};gift(x,1);return giftName(x)};let tx='꽝! 다음 판을 노려요';
  if(ty==='h'){const v=Math.round(cost*.5);S.coin+=v;tx='엽전 '+v+'냥'}
  else if(ty==='d'){const v=cost*2;S.coin+=v;tx='두 배! 엽전 '+v+'냥'}
  else if(ty==='it')tx='물건: '+item(0);
  else if(ty==='pc'){const ow=ownTools();if(ow.length){const x={k:PART_OF[ow[Math.random()*ow.length|0]],t:si>=2?2:1};gift(x,1);tx='도구 조각: '+giftName(x)}else tx='물건: '+item(0)}
  else if(ty==='gm'){const v=[1,3,8][si];S.gem+=v;tx='옥구슬 +'+v}
- else if(ty==='jp'){const v=cost*15;S.coin+=v;tx='대박! 엽전 '+v+'냥 · '+item(2);R0.hot=10}
+ else if(ty==='jp'){const v=cost*15;S.coin+=v;tx='대박! 엽전 '+v+'냥 · '+item(2);R0.cold=25}
  save();return[k,tx,ty]}
 function rlSpin(si,cv,res,rf){if(rlBusy)return;if(!S.rl)S.rl={hot:0,n:0};const cost=RL_ST[si][0]*(S.rl.hot>0?2:1);if(S.coin<cost){SFX.no();toast('엽전이 '+(cost-S.coin)+'냥 모자라요');return}
  const o=rlRoll(si),tot=RL_SEG.reduce((s,x)=>s+Math.max(.035,x[1]),0);let q=0;for(let i=0;i<o[0];i++)q+=Math.max(.035,RL_SEG[i][1])/tot*6.2832;const d=Math.max(.035,RL_SEG[o[0]][1])/tot*6.2832,
