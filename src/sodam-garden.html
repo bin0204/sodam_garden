@@ -43,7 +43,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--chija);outline-
 #hMore:active{transform:translateY(2px)}
 #hEn::after{content:"+";position:absolute;right:-5px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;background:var(--go-g);color:#fff;font:17px/22px var(--f-d);text-align:center;box-shadow:0 0 0 1.5px var(--cream),0 2px 0 1.5px var(--song-d)}
 #hCoin{margin-left:auto}
-.evh{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}.evh span{display:flex;align-items:center;gap:5px;min-width:0;font-family:var(--f-d);font-size:14px;white-space:nowrap}.evh img{width:20px;height:20px;flex:none}.evh b{margin-left:auto;font-weight:400;color:#9a5414}
+.evh{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}.evh span{display:flex;align-items:center;gap:5px;min-width:0;font-family:var(--f-d);font-size:14px;white-space:nowrap}.evh img{width:20px;height:20px;flex:none}.evh b{margin-left:auto;font-weight:400;color:#9a5414}.evh.one{grid-template-columns:1fr;gap:5px}.evh.one b{margin-left:2px}
 .pill{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px 0 4px;border-radius:16px;background:var(--tray);box-shadow:inset 0 0 0 1.5px #e0cfa3;font-family:var(--f-d);font-size:14px;white-space:nowrap}
 .pill img{width:24px;height:24px}
 .bump{animation:bump .3s}
@@ -414,6 +414,7 @@ const SAVE='sodam-garden-save-v1';
 /* 소식: 큰 패치를 올릴 때 맨 앞에 한 묶음을 넣고 n을 1 올림(작은 고침은 넣지 않음).
    하던 사람은 다음에 들어올 때 한 번 보고, 더 보기 → 소식에서 다시 봄. build.ps1이 맨 앞 n을 version.txt에 적음 */
 const NEWS=[
+ {n:30,d:'12월 3일',t:'대문 밖 주막거리',l:['차밭 언덕까지 가꾸면 열려요','낡은 주막과 대장간 골목을 고쳐요','짚풀 · 남새 · 쇠붙이가 재료로 들어요']},
  {n:29,d:'12월 3일',t:'도감에 새 갈래',l:['좌판과 장날 판의 물건도 도감에 실려요','묶음을 다 모으면 보상']},
  {n:28,d:'12월 3일',t:'저녁과 밤의 뜰',l:['해 질 녘엔 노을, 밤엔 달과 별이 떠요','창호 · 석등 · 초롱에 불이 켜져요','더 보기에서 끌 수 있어요']},
  {n:27,d:'12월 3일',t:'높은 도구의 새 모습',l:['Lv 12부터 도구마다 생김새가 달라져요','꽃수레 · 연장 장 · 황포돛배 · 기와 가마 · 수라간']},
@@ -537,7 +538,9 @@ const NOTES=[
  '안뜰까지 왔구나.\n이 우물은 내 스승이 판 것이다.\n물맛이 변치 않았더냐.',
  '뜰은 보는 것만이 아니다.\n먹이고 나누는 것도 뜰의 일이다.\n남새는 이웃과 나누어라.',
  '사랑채 다락에 내 연장을 두었다.\n이제 네 손에 맞을 게다.',
- '차 한 잔 우려 놓고 기다리거라.\n꽃이 지고 다시 필 무렵,\n한 번 들르마.'
+ '차 한 잔 우려 놓고 기다리거라.\n꽃이 지고 다시 필 무렵,\n한 번 들르마.',
+ '주막에 불이 켜졌다 들었다.\n길손에게 국밥 한 그릇,\n그것도 뜰의 일이다.',
+ '대장간 망치 소리가\n담 너머까지 들린다지.\n정자나무 아래서 보자.'
 ];
 /* 과제의 m = 드는 재료 [갈래, 단계, 개수]. 엽전(c)과 함께 있어야 고칠 수 있음. 뒤로 갈수록 여러 갈래가 함께 듦.
    안뜰 구역은 쉬운 일로 시작해 어려운 일과 쉬운 일이 번갈아 나오고, 마지막 일이 가장 어려움.
@@ -581,11 +584,23 @@ const AREAS=[
   {id:'roof',n:'지붕 올리기',c:8200,m:[['po',7,2],['wd',7,1],['st',7,1]],st:['기와','초가','너와'],sc:['#3d4f5c','#d9b45e','#8a6a4a']},
   {id:'maru',n:'마루 깔고 문 달기',c:6000,m:[['wd',5,2],['po',4,2],['fd',5,1]]},
   {id:'lantern',n:'초롱 달기',c:9800,m:[['po',8,1],['fl',8,1],['fi',6,1]]}]},
- {n:'차밭 언덕',cat:'dal',catLine:'흰 강아지가 차밭 언덕에서 달을 본다.\n달이라고 부르자.',note:8,tools:2,hg:2,tasks:[
+ {n:'차밭 언덕',cat:'dal',catLine:'흰 강아지가 차밭 언덕에서 달을 본다.\n달이라고 부르자.',note:8,tools:2,hg:2,next:'안뜰까지 다 가꿨다. 둘째 이야기 끝.\n이제 대문 밖 주막거리를 살려 보자.',tasks:[
   {id:'steps',n:'돌계단 놓기',c:7500,m:[['st',6,2],['wd',5,1]]},
   {id:'tea',n:'차나무 심기',c:11500,m:[['fl',9,1],['fl',8,2],['fd',7,1]]},
   {id:'dajeong',n:'다정 짓기',c:9500,m:[['wd',6,2],['st',6,1],['po',6,1]],st:['기와','초가','너와'],sc:['#3d4f5c','#d9b45e','#8a6a4a']},
-  {id:'sotdae',n:'솟대 세우기',c:14000,m:[['wd',9,1],['fl',10,1],['fi',7,1]]}]}
+  {id:'sotdae',n:'솟대 세우기',c:14000,m:[['wd',9,1],['fl',10,1],['fi',7,1]]}]},
+ /* ── 셋째 뜰: 주막거리(대문 밖). 짚풀(좌판) · 남새 · 쇠붙이(곁갈래)가 재료로 듦. tip = 그 재료가 어디서 나는지 한 줄 ── */
+ {n:'주막',note:9,tools:2,hg:2,next:'주막에 다시 길손이 든다.\n이제 대장간 골목을 살려 보자.',tasks:[
+  {id:'jm_weed',n:'묵은 덤불 걷기',c:9000,m:[['wd',6,2],['st',5,2]]},
+  {id:'jm_roof',n:'지붕 새로 잇기',c:13000,m:[['ms',3,2],['ms',2,2],['wd',8,1]],tip:'짚풀은 좌판에서 만들어요',st:['초가','너와','기와'],sc:['#d9b45e','#8a6a4a','#3d4f5c']},
+  {id:'jm_pot',n:'가마솥 걸기',c:11000,m:[['ir',6,1],['vg',5,1],['fd',8,1]],tip:'쇠붙이·남새는 도구에서 가끔 나와요'},
+  {id:'jm_mat',n:'평상에 멍석 깔기',c:15000,m:[['ms',6,1],['wd',6,1],['po',7,1]],tip:'짚풀은 좌판에서 만들어요'},
+  {id:'jm_lamp',n:'주막 등 달기',c:18000,m:[['po',9,1],['fl',9,1],['fi',8,1]]}]},
+ {n:'대장간 골목',note:10,tools:2,hg:3,tasks:[
+  {id:'ut_forge',n:'대장간 세우기',c:15000,m:[['st',8,1],['st',6,2],['ir',5,1]],tip:'쇠붙이는 연장 궤에서 가끔 나와요'},
+  {id:'ut_stall',n:'난전 차리기',c:19000,m:[['ms',7,1],['wd',8,1],['vg',6,1]],tip:'짚풀은 좌판에서 만들어요',st:['쪽빛','치자빛','꼭두서니'],sc:['#3f77a8','#e8b23a','#d9483a']},
+  {id:'ut_cart',n:'달구지 고치기',c:16000,m:[['wd',9,1],['ms',5,1],['ir',4,1]],tip:'짚풀은 좌판에서 만들어요'},
+  {id:'ut_tree',n:'정자나무 심기',c:24000,m:[['fl',11,1],['st',8,1],['fd',9,1]],st:['느티나무','은행나무','단풍나무'],sc:['#78ad5c','#f0c63f','#e0703a']}]}
 ];
 /* 놀이마당: 대문 밖에 따로 뜬 작은 땅. 주말 장날의 패(tk)로 열고, 패와 재료로 하나씩 지음.
    뜰 구역 차례와는 따로 가고, 끝낸 일은 S.done에 함께 적음. rw = 지을 때마다 받는 것 */
@@ -630,6 +645,15 @@ const TALK={
  tea:[['yeon','차나무가 줄지어 섰네요.\n첫물 차는 제가 덖어 드릴게요.']],
  dajeong:[['garam','차밭에 정자라.\n찻잔은 내가 구워 옴세.']],
  sotdae:[['me','솟대 끝의 새가\n먼 곳을 바라본다.']],
+ jm_weed:[['duk','주막거리도 손보려나?\n예전엔 길손이 줄을 섰지.']],
+ jm_roof:[['garam','지붕을 새로 이으니\n주막이 살아났구먼.']],
+ jm_pot:[['yeon','가마솥에 국밥이 끓네요.\n냄새가 담을 넘어와요.']],
+ jm_mat:[['duk','평상에 멍석까지!\n막걸리 한 사발 해야겠구먼.']],
+ jm_lamp:[['me','주막 등에 불이 들어왔다.\n밤길 가는 이도 쉬어 가겠다.']],
+ ut_forge:[['garam','풀무 바람에 불이 살았구먼.\n호미든 낫이든 벼려 주지.']],
+ ut_stall:[['bom','난전이 섰어요!\n구경만 해도 재밌어요.']],
+ ut_cart:[['yeon','달구지가 다시 굴러가요.\n장에 낼 짐이 한가득이에요.']],
+ ut_tree:[['me','정자나무 그늘이 거리를 덮는다.\n주막거리에 다시 사람이 모인다.']],
  sp_open:[['duk','장날 패를 냈구먼.\n대문 밖 놀이마당이 열렸네.']],
  sp_lamp:[['yeon','청사초롱에 불이 들어왔어요.\n밤 마당도 환하겠어요.']],
  sp_swing:[['bom','그네다!\n제가 먼저 타 봐도 돼요?']],
@@ -1477,7 +1501,7 @@ function vRoof(c,x0,y0,x1,y1,z,rh,ax,r){const xm=(x0+x1)/2,ym=(y0+y1)/2,ins=(ax?
  for(let i=0;i<11;i++){const u=.05+r()*.9,k0=r()*.3,k1=k0+.25+r()*.35;IL(c,S(u,k0),S(u,k1),.8,i%3?(ax?'#e0bd66':'#f6e3a2'):(ax?'#a87f36':'#c39a44'))}
  IL(c,[A[0],A[1],A[2]+.05],[B[0],B[1],B[2]+.05],4.4,'#f0d78c');for(let i=0;i<5;i++){const u=(i+.5)/5,p=IP(A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u,z+rh+.05);L(c,[p[0]-1.2,p[1]-2.4,p[0]+1.2,p[1]+2.4],1,'#b98a3e')}
  return S}
-/* 초가 한 채: 기단 · 흙벽 · 기둥 · 창호 · 툇마루 · 지붕 · 굴뚝. o.kit = 부엌 널문이 달린 칸, o.tile 기와, o.gourd 지붕의 박 */
+/* 초가 한 채: 기단 · 흙벽 · 기둥 · 창호 · 툇마루 · 지붕 · 굴뚝. o.kit = 부엌 널문이 달린 칸, o.tile 기와(o.tc 지붕 빛 셋), o.gourd 지붕의 박 */
 function vHut(c,x,y,w,d,ax,r,o){o=o||{};const b=.16,H=1.3,zt=b+H,n=[Math.max(2,Math.round(w/1.05)),Math.max(2,Math.round(d/1.05))],
   P=(f,u,z)=>f?[x+w,y+d*u,z]:[x+w*u,y+d,z],FQ=(f,u0,u1,z0,z1,cl)=>IQ(c,[P(f,u0,z0),P(f,u1,z0),P(f,u1,z1),P(f,u0,z1)],cl);
  {const p=IP(x+w/2+.7,y+d/2+.7,0);E(c,p[0],p[1],(w+d)*10,(w+d)*4.6,'rgba(70,86,46,.17)')}
@@ -1488,7 +1512,7 @@ function vHut(c,x,y,w,d,ax,r,o){o=o||{};const b=.16,H=1.3,zt=b+H,n=[Math.max(2,M
   for(let i=0;i<=m;i++)IL(c,P(f,i/m,b),P(f,i/m,zt),1.6,wood);IL(c,P(f,0,zt-.13),P(f,1,zt-.13),1.4,wood);IL(c,P(f,0,b+.06),P(f,1,b+.06),1.2,wood)}
  if(!o.nomaru){if(ax)IBOX(c,x+w,y+.14,0,.42,d-.28,b+.15,'#dcb07a','#b98552','#9a6b3d');else IBOX(c,x+.14,y+d,0,w-.28,.42,b+.15,'#dcb07a','#b98552','#9a6b3d');
   const p=ax?IP(x+w+.8,y+d*.5,0):IP(x+w*.5,y+d+.8,0);E(c,p[0],p[1]+1.2,6.5,2.6,'#a9a393');E(c,p[0],p[1],6.5,2.6,'#d6d1c2')}
- let S=null;if(o.tile)IROOF(c,x-.6,y-.6,x+w+.6,y+d+.6,zt,1,(w+1.2)*.3,'#5d7184','#44566a','#4f6274');else S=vRoof(c,x-.55,y-.55,x+w+.55,y+d+.55,zt,.95,ax,r);
+ let S=null;if(o.tile){const tc=o.tc||['#5d7184','#44566a','#4f6274'];IROOF(c,x-.6,y-.6,x+w+.6,y+d+.6,zt,1,(w+1.2)*.3,tc[0],tc[1],tc[2])}else S=vRoof(c,x-.55,y-.55,x+w+.55,y+d+.55,zt,.95,ax,r);
  if(o.chim!==0)IBOX(c,x+w+.72,y+.25,0,.34,.34,1.5,'#cdb898','#d9c5a5','#b39d7b');
  if(S&&o.gourd){const g=[[.28,.5],[.5,.32],[.7,.56]].map(q=>{const a=S(q[0],q[1]);return IP(a[0],a[1],a[2])});L(c,[g[0][0],g[0][1],g[1][0],g[1][1],g[2][0],g[2][1]],1,'#5f8f4e');
   g.forEach((p,i)=>{LF(c,p[0],p[1],6,-.6+i,'#6fa555');LF(c,p[0],p[1],5,2.2+i,'#86b86a');if(i!==1){E(c,p[0]+3,p[1]+1.5,3.4,3,'#f6f1dc');E(c,p[0]+2.2,p[1]+.6,1.2,1,'#fffdf5')}})}}
@@ -1520,7 +1544,7 @@ function vilBuild(two){const b=two?WORLD.all:WORLD.front,s=(window.devicePixelRa
   B=(x,y,f,db)=>{O.push([IP(x,y,0)[1]+(db||0),f])},
   hut=(x,y,w,d,ax,o)=>{B(x+w,y+d,()=>vHut(c,x,y,w,d,ax,sd(x,y),o));if(o&&o.smoke)VIL.smoke.push(IP(x+w+.89,y+.42,1.62));
    /* 밤에 불 켤 창호: 앞면(ax)의 칸마다 네 귀와 가운데를 적어 둠(부엌 널문 칸은 뺌) */
-   {const len=ax?d:w,m=Math.max(2,Math.round(len/1.05)),iu=.17/len,P=(u,z)=>IP(ax?x+w:x+w*u,ax?y+d*u:y+d,z);for(let i=0;i<m;i++){if(o&&o.kit===i)continue;const a=i/m+iu,e=(i+1)/m-iu,q=[P(a,.36),P(e,.36),P(e,1.16),P(a,1.16)],ct=P((a+e)/2,.76);VIL.win.push([q[0][0],q[0][1],q[1][0],q[1][1],q[2][0],q[2][1],q[3][0],q[3][1],ct[0],ct[1]])}}};
+   hutPanes(x,y,w,d,ax,o?o.kit:-1).forEach(q=>VIL.win.push(q))};
  /* 하늘과 해 */
  let g=c.createLinearGradient(0,b[1],0,70);g.addColorStop(0,'#c6dde6');g.addColorStop(.6,'#e4eee6');g.addColorStop(1,'#f4efdc');c.fillStyle=g;c.fillRect(x0,b[1],W,170);
  E(c,566,b[1]+27,30,30,'rgba(255,250,226,.45)');E(c,566,b[1]+27,16,16,'#fff9e4');
@@ -1588,10 +1612,10 @@ function vilBuild(two){const b=two?WORLD.all:WORLD.front,s=(window.devicePixelRa
  /* 놀이마당 오른쪽: 솔과 솟대 */
  pine(10,-9.2,.9);pine(11.4,-11.3,.8);rock(8.6,-7.6,.9);rock(7.2,-9.6,.6);bush(7.6,-8.4,.7,0);bush(10.4,-7.6,.8,'#fffdf5');bush(8.4,-11.4,.7,'#e86f96');
  /* 대문 밖 주막거리 */
- hut(8.4,-4.3,3.6,2.1,0,{kit:0,smoke:1,gourd:1});T(7.5,-2.5,(X,Y)=>vLamp(c,X,Y));B(14.2,-2.6,()=>vPyeong(c,12.7,-3.6,1.5,1));jar(12.9,-1.6,1);jar(13.5,-1.35,.85);jar(13.2,-1,.7);
- T(15.4,-4.1,(X,Y)=>vWell(c,X,Y));oak(16.9,-2.5,1.05,1);hut(18.2,-4.4,2.6,2,0,{kit:1});
- T(3.3,-3.8,(X,Y)=>vSot(c,X,Y,40));T(2.6,-4.3,(X,Y)=>vSot(c,X,Y,31));T(6.5,-3.2,(X,Y)=>vCairn(c,X,Y,.8));oak(1.3,-1.1,.9,4);rock(.6,-5.2,1);
- bush(-1,-.9,.8,0);bush(2.9,-.8,.8,'#f4c84f');bush(7.2,-.9,.8,0);bush(14.8,-1.2,.8,'#e86f96');bush(17.6,-.8,.8,'#f4c84f');bush(19.8,-1.2,.85,0);bush(-1.2,-5.6,.8,'#fffdf5');bush(1.9,-6.2,.7,0);
+ /* 주막 · 평상 · 대장간은 고치는 뜰(yard3)이 그림. 여기는 그 둘레만 */
+ hut(18.5,-4.3,2.6,2,0,{kit:1});
+ T(3.3,-3.8,(X,Y)=>vSot(c,X,Y,40));T(2.6,-4.3,(X,Y)=>vSot(c,X,Y,31));T(6.1,-1.25,(X,Y)=>vCairn(c,X,Y,.8));oak(1.3,-1.1,.9,4);rock(.6,-5.2,1);
+ bush(-1,-.9,.8,0);bush(2.9,-.8,.8,'#f4c84f');bush(17.6,-.8,.8,'#f4c84f');bush(19.8,-1.2,.85,0);bush(-1.2,-5.6,.8,'#fffdf5');bush(1.9,-6.2,.7,0);
  /* 동쪽 들: 원두막 · 볏가리 · 허수아비 */
  B(27.3,10.3,()=>vWon(c,25.4,8.6,sd(25.4,8.6)));stack(28.7,9.1,1);stack(29.6,9.5,.8);oak(23.7,9.1,.9,2);scare(27,4.2);scare(29.8,16.5);scare(25.6,19.2);bush(22.9,2,.8,0);bush(22.9,14.8,.8,'#fffdf5');bush(23,6.4,.7,'#f4c84f');
  /* 앞마을 */
@@ -1633,7 +1657,7 @@ const VFOLK=[[3,.64,.97,.011,0,0,3],[2,.12,.85,.009,.7,1,0],[1,.24,.8,.03,.3,2,-
    모두 그림일 뿐 저장에는 손대지 않음. q = 떠 있는 말풍선·효과, spinT · ma = 물레방아를 누른 때와 그 뒤로 더 돈 각도.
    VHOT = 제자리에 있는 것: [칸 x, 칸 y, 높이, 누르는 반지름 px, 말, 효과] */
 const VFX={q:[],spinT:-9,ma:0,lt:0},FOLKSAY=['물 길러 가요','나무하러 가요','같이 놀자!','나 잡아 봐라!'],
- VHOT=[[-10.2,-5.6,3,30,'소원 하나 빌었어요','leaf'],[10.2,-3.25,1.2,25,'국밥 끓는 냄새','steam'],[-6.5,-11.9,1.6,22,'바람이 시원해요','']];
+ VHOT=[[-10.2,-5.6,3,30,'소원 하나 빌었어요','leaf'],[9.6,-3.5,1.2,25,'국밥 끓는 냄새','steam'],[-6.5,-11.9,1.6,22,'바람이 시원해요',''],[9.6,-3.5,1.2,25,'문이 닫혀 있어요',''],[15.15,-4,1,22,'땅, 땅, 땅!','']];
 function folkAt(i,t){const w=VFOLK[i],x=(t*w[3]+w[4])%2,p=vAlong(VIL.rd[w[0]],w[1]+(w[2]-w[1])*(x<1?x:2-x));return[p[0],p[1]+w[6],(x<1?1:-1)*(p[2]>=0?1:-1)]}
 function vfxOn(k,i,t,d){const f=VFX.q.find(f=>f.k===k&&f.i===i);return f&&t>=f.t0&&t-f.t0<d?t-f.t0:-1}
 function vilTap(wx,wy,t){if(!VIL.cv)return false;const m=18/cam.k,near=(x,y,r)=>Math.hypot(x-wx,y-wy)<Math.max(r,m),say=(k,i,tx)=>{VFX.q=VFX.q.filter(f=>f.k!==k||f.i!==i);VFX.q.push({k,i,tx,t0:t});SFX.rev();buzz(8);return true};
@@ -1641,7 +1665,10 @@ function vilTap(wx,wy,t){if(!VIL.cv)return false;const m=18/cam.k,near=(x,y,r)=>
  for(let i=0;i<(VIL.duck||[]).length;i++){const d=VIL.duck[i],q=Math.sin(t*.22+i*1.7)*11;if(near(d[0]+d[2]*q,d[1]+d[3]*q,15))return say('duck',i,'꽥꽥!')}
  const M=VIL.mill;if(M){const o=IP(M[0],M[1],M[2]);if(near(o[0],o[1],22)){VFX.spinT=t;return say('mill',0,'쿵덕쿵덕')}}
  const F=VIL.wf;if(F&&near((F[0]+F[2])/2,(F[1]+F[3])/2,24))return say('wf',0,'쏴아아');
- for(let i=0;i<VHOT.length;i++){const h=VHOT[i],p=IP(h[0],h[1],h[2]);if(near(p[0],p[1],h[3]))return say('hot',i,h[4])}
+ /* 주막(1)은 가마솥을 걸기 전에는 닫혀 있음(3) */
+ for(let i=0;i<3;i++){const h=VHOT[i],p=IP(h[0],h[1],h[2]);if(near(p[0],p[1],h[3])){const j=i===1&&!(S&&S.done.jm_pot!==undefined)?3:i;return say('hot',j,VHOT[j][4])}}
+ /* 대장간(4)은 세운 뒤에만 */
+ if(S&&S.done.ut_forge!==undefined){const h=VHOT[4],p=IP(h[0],h[1],h[2]);if(near(p[0],p[1],h[3]))return say('hot',4,h[4])}
  return false}
 /* 움직이는 것 ①: 물결 · 폭포 · 물레방아 (뜰보다 먼저 그림) */
 function vilLive(c,t,vb){const P=VIL.sp,n=P.length-1,inV=(x,y,m)=>!vb||(x>vb[0]-m&&x<vb[2]+m&&y>vb[1]-m&&y<vb[3]+m);
@@ -1678,6 +1705,145 @@ function vilTop(c,t,vb){const b=VIL.b,W=b[2]-b[0]+260;
  for(let i=0;i<4;i++){const x=b[0]-130+((t*(2.4+i*.7)+i*330)%W),y=b[1]+16+i*17,s=.9+i*.14;c.globalAlpha=.72;E(c,x,y,26*s,7*s,NT.w);E(c,x-14*s,y+2.5,14*s,5*s,NT.w);E(c,x+15*s,y+3,16*s,5.4*s,NT.w);c.globalAlpha=1}
  for(let i=0;i<3;i++){const x=b[0]-130+((t*(13+i*3)+i*370)%W),y=b[1]+36+i*20+Math.sin(t*.7+i*2)*7,f=Math.sin(t*7+i*2)*3.2;Q(c,x-6,y-f,x-3,y-2.5,x,y,1.1,'#4a5a5a');Q(c,x,y,x+3,y-2.5,x+6,y-f,1.1,'#4a5a5a')}}
 
+/* ───── 셋째 뜰: 주막거리 ─────
+   대문 밖, 뜰 담장과 큰길 사이의 긴 터(기준 칸 JB, 너비 10.4 · 깊이 5). 서쪽 반은 주막, 동쪽 반은 대장간 골목(대장간 · 난전 · 달구지 · 정자나무 — 뜰에 이미 있는 우물 · 장승 · 솟대와 겹치지 않게 고름).
+   차밭 언덕까지 끝내면(S.area가 PAGE3) 열림. 그 전에는 낡은 채로 팻말(자물쇠 · 주막거리)이 서 있음.
+   고친 모습은 한 번 그려 두고(JMC) 깔아 씀: 열쇠 = 일마다 했는지와 고른 모양. 움직이는 것(연기 · 김 · 불 · 팻말)만 그때그때 그림.
+   짚풀(좌판) · 남새 · 쇠붙이(곁갈래)가 재료로 듦 — 좌판에 놓인 물건도 재료로 셈(sbCells).
+   JMB = 그려 둘 네모(기준 칸의 화면 점에서 잰 범위), JMH = 주막 초가의 자리와 크기, JMF = 대장간의 자리와 크기 */
+const PAGE3=8,JB=[6.4,-5.7],JMB=[-98,-106,184,140],JMC={cv:null,key:'',pn:null},JMH=[1.4,.6,3.4,2],JMF=[7.6,.5,2.3,1.6],JM_IDS=['jm_weed','jm_roof','jm_pot','jm_mat','jm_lamp','ut_forge','ut_stall','ut_cart','ut_tree'];
+VLEAF.push(['#d9a52e','#f0c63f','#f9e08a'],['#c2512e','#e0703a','#f2a268']);
+/* 초가 앞면의 창호 칸(밤에 불 켤 자리): 칸마다 네 귀와 가운데. kit = 부엌 널문 칸(뺌) */
+function hutPanes(x,y,w,d,ax,kit){const o=[],len=ax?d:w,m=Math.max(2,Math.round(len/1.05)),iu=.17/len,P=(u,z)=>IP(ax?x+w:x+w*u,ax?y+d*u:y+d,z);
+ for(let i=0;i<m;i++){if(kit===i)continue;const a=i/m+iu,e=(i+1)/m-iu,q=[P(a,.36),P(e,.36),P(e,1.16),P(a,1.16)],ct=P((a+e)/2,.76);o.push([q[0][0],q[0][1],q[1][0],q[1][1],q[2][0],q[2][1],q[3][0],q[3][1],ct[0],ct[1]])}return o}
+function jmPanes(){return JMC.pn||(JMC.pn=hutPanes(JB[0]+JMH[0],JB[1]+JMH[1],JMH[2],JMH[3],0,0))}
+/* 잠긴 곳의 팻말: 말뚝 위 나무 패에 자물쇠와 이름(글 길이에 맞춰 넓어짐) */
+function vLockSign(c,px,py,nm,al){if(al<=0)return;const y=py-27;c.save();c.globalAlpha=al;c.font='12.5px Jua,"Malgun Gothic",sans-serif';const w=Math.max(66,c.measureText(nm).width+36),lx=px-w/2+9;
+ L(c,[px,y+8,px,py+1],3.4,'#7a5a44');L(c,[px-.9,y+9,px-.9,py],1,'#9a7a5c');E(c,px,py+1.4,4.6,1.6,'rgba(60,80,45,.25)');
+ R(c,px-w/2,y-12.5,w,25,7,'#8a6442');R(c,px-w/2+1.5,y-11,w-3,22,5.5,'#fffdf6');R(c,lx,y-3,10,8,2,'#2f5d7c');c.beginPath();c.arc(lx+5,y-3,3.3,Math.PI,0);c.lineWidth=1.9;c.strokeStyle='#2f5d7c';c.stroke();
+ c.textAlign='left';c.textBaseline='middle';c.fillStyle='#234860';c.fillText(nm,lx+14,y+.5);c.restore()}
+/* 거리의 멈춘 그림 한 장: D 했는지 · V 고른 모양 · eo 대장간 골목이 열렸는지. 뒤(먼 곳)부터 차례로 그림 */
+function jmBuild(D,V,eo){const s=VIL.s||2,B=JMB,o=IP(JB[0],JB[1],0),cv=document.createElement('canvas');cv.width=Math.round((B[2]-B[0])*s);cv.height=Math.round((B[3]-B[1])*s);const c=cv.getContext('2d');c.setTransform(s,0,0,s,-(o[0]+B[0])*s,-(o[1]+B[1])*s);
+ isoAt(JB[0],JB[1],()=>{const r=rnd(613),cl=D('jm_weed'),hx=JMH[0],hy=JMH[1],hw=JMH[2],hd=JMH[3],P=(x,y,z)=>IP(x,y,z||0),O=[],A=(x,y,f)=>O.push([x+y,f]);
+  /* 땅: 고친 곳은 다진 흙마당, 아직인 곳은 풀에 묻힌 옛 터 */
+  const earth=(x0,w,on)=>GP(c,()=>{c.beginPath();c.roundRect(x0-.12,.42,w+.24,4.5,1);c.fillStyle=on?'rgba(206,190,140,.6)':'rgba(170,166,116,.32)';c.fill();if(on){c.beginPath();c.roundRect(x0+.1,.64,w-.2,4.06,.85);c.fillStyle='#eadfb8';c.fill()}});
+  earth(.1,5.2,cl);earth(5.3,5,eo);
+  if(cl){isoPatches(c,0,.3,5.4,4.6,6,71,'rgba(214,196,142,.5)');isoSprigs(c,.4,.8,4.8,3.8,6,73)}
+  if(eo){isoPatches(c,5.2,.3,5.2,4.6,6,75,'rgba(214,196,142,.5)');isoSprigs(c,5.6,.8,4.5,3.8,6,77)}
+  /* 묵은 풀: 덤불을 걷기 전(서쪽) · 대장간 골목이 열리기 전(동쪽) */
+  const tuft=(x,y,i)=>A(x,y,()=>{const p=P(x,y),hh=6+(i*7)%9;Q(c,p[0],p[1],p[0]-2,p[1]-hh*.6,p[0]-3.6,p[1]-hh,1.5,'#6f8f4e');Q(c,p[0],p[1],p[0]+2,p[1]-hh*.6,p[0]+3.4,p[1]-hh,1.5,'#86a85e');Q(c,p[0],p[1],p[0]+.4,p[1]-hh*.7,p[0]+.2,p[1]-hh*1.15,1.3,'#7a9c56');if(i%5===0)E(c,p[0]+.4,p[1]-hh*1.15-1,1.4,1.2,i%10?'#fffdf5':'#f4c84f')});
+  if(!cl){for(let i=0;i<46;i++){const x=.2+r()*5.1,y=.5+r()*4.4;if(x>hx-.2&&x<hx+hw+.2&&y>hy-.2&&y<hy+hd+.1)continue;tuft(x,y,i)}
+   for(let i=0;i<4;i++){const x=.5+r()*3.4,y=3.3+r()*1.2;A(x,y,()=>{const p=P(x,y);Q(c,p[0],p[1],p[0]+14,p[1]-11,p[0]+30,p[1]+1,2,'#5f8f4e');LF(c,p[0]+12,p[1]-6,8,-.6,'#74a45f');LF(c,p[0]+22,p[1]-4,7,.5,'#74a45f')})}}
+  if(!eo)for(let i=0;i<42;i++)tuft(5.4+r()*4.8,.5+r()*4.4,i+3);
+  /* ── 주막 ── 초가: 지붕을 잇기 전에는 구멍 난 지붕에 널을 덧댄 문 */
+  A(hx+hw,hy+hd,()=>{if(D('jm_roof')){const v=V('jm_roof');vHut(c,hx,hy,hw,hd,0,rnd(77),v?{kit:0,tile:1,tc:ROOFC[v===1?2:0]}:{kit:0,gourd:1});
+    const q=P(hx+hw+.1,hy+hd+.5,1.5);L(c,[q[0],q[1],q[0],q[1]+3],.8,'#5a4034');R(c,q[0]-4.2,q[1]+3,8.4,11,1.5,'#fffdf5');R(c,q[0]-4.2,q[1]+3,8.4,2.2,1,'#d9483a');c.font='7.5px Jua,"Malgun Gothic",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#4a3826';c.fillText('주',q[0],q[1]+9.8)}
+   else{vHut(c,hx,hy,hw,hd,0,rnd(77),{kit:0,chim:0,nomaru:1});const fs=(u,k)=>P(hx-.55+(hw+1.1)*u,hy+hd/2+(hd/2+.55)*(1-k),1.46+.95*k);
+    for(const[u,k,q]of[[.28,.55,1],[.62,.4,.8],[.8,.7,.6]]){const p=fs(u,k);E(c,p[0],p[1],7*q,3.6*q,'#8a6f44');E(c,p[0]+.5,p[1]+.4,4.6*q,2.2*q,'#4a3826')}
+    for(const[u,k]of[[.15,.3],[.45,.75],[.7,.2],[.9,.45]]){const p=fs(u,k);E(c,p[0],p[1],5,2.2,'rgba(111,143,78,.75)');Q(c,p[0],p[1],p[0]-1,p[1]-4,p[0]-2.4,p[1]-6.5,1.1,'#6f8f4e');Q(c,p[0],p[1],p[0]+1.2,p[1]-3.5,p[0]+2.6,p[1]-5.6,1.1,'#86a85e')}
+    {const a=P(hx+.2,hy+hd,.25),b=P(hx+hw/3-.2,hy+hd,1.1),e=P(hx+.2,hy+hd,1.1),f=P(hx+hw/3-.2,hy+hd,.25);L(c,[a[0],a[1],b[0],b[1]],2,'#8a6a4a');L(c,[e[0],e[1],f[0],f[1]],2,'#7a5a3e')}
+    for(const u of[.5,.83]){const p=P(hx+hw*u,hy+hd,.8);E(c,p[0],p[1],2.6,3.6,'#6a5a48',.4)}}});
+  /* 부뚜막과 가마솥 · 장작 · 술독 */
+  A(1.25,2.45,()=>{if(D('jm_pot')){IBOX(c,.25,1.5,0,1,.92,.42,'#e3d2b0','#cdb690','#b39d7b');{const q=P(.75,2.42,.19);E(c,q[0],q[1],3.6,2.7,'#3d2c22');E(c,q[0],q[1]+.6,2.3,1.5,'#f08a3c')}
+     const p=P(.75,1.96,.42);E(c,p[0],p[1]-2.5,8.2,4.4,'#2f2f36');E(c,p[0],p[1]-4.2,8.2,4.2,'#3d3d46');E(c,p[0],p[1]-6,6.6,3,'#4d4d58');E(c,p[0],p[1]-8.2,1.6,1.1,'#2f2f36');E(c,p[0]-3,p[1]-6.6,2,.8,'#6a6a78');
+     for(let i=0;i<4;i++){const q=P(.3+i*.17,2.95+(i%2)*.12,0),up=i>1?2.6:0;E(c,q[0],q[1]-2-up,4.2,2.2,i%2?'#a57443':'#8a5f3a');E(c,q[0]+3,q[1]-2.6-up,1.4,1.5,'#e3c79a')}}
+    else{for(const[x,y,q]of[[.5,1.8,1],[.95,1.75,.8],[.4,2.2,.7],[1,2.2,.9]]){const p=P(x,y);E(c,p[0],p[1]+.8,4.4*q,2.2*q,'#8f998f');E(c,p[0],p[1],4.4*q,2.2*q,'#c9cec6')}const p=P(.72,2);E(c,p[0],p[1],5,2.4,'#5a5148')}});
+  if(D('jm_pot'))for(const[x,y,q]of[[4.25,3.35,1],[4.75,3.5,.85],[4.45,3.85,.7]])A(x,y,()=>{const p=P(x,y);vJar(c,p[0],p[1],q)});
+  /* 평상과 멍석 · 소반 */
+  A(2.9,4.65,()=>{if(D('jm_mat')){vPyeong(c,1,3.5,1.9,1.15);IQ(c,[[1.1,3.58,.43],[2.8,3.58,.43],[2.8,4.57,.43],[1.1,4.57,.43]],'#c9a850');IQ(c,[[1.16,3.63,.44],[2.74,3.63,.44],[2.74,4.52,.44],[1.16,4.52,.44]],'#ecd88f');for(let i=1;i<9;i++)IL(c,[1.16+i*.175,3.63,.44],[1.16+i*.175,4.52,.44],.5,i%2?'#d6bd6c':'#f5e6a8');
+     const p=P(1.95,4.05,.44);L(c,[p[0]-4,p[1]-1,p[0]-4,p[1]+2],1,'#6a3a28');L(c,[p[0]+4,p[1]-1,p[0]+4,p[1]+2],1,'#6a3a28');E(c,p[0],p[1]-2.6,6.8,3.1,'#7a4030');E(c,p[0],p[1]-3.4,6.8,3.1,'#9a5540');E(c,p[0]-2,p[1]-4.4,2.5,1.3,'#fffdf5');E(c,p[0]-2,p[1]-4.6,1.6,.7,'#e9d9a6');R(c,p[0]+1.4,p[1]-9,2.6,5,1.2,'#b9d6c6');R(c,p[0]+2,p[1]-10.6,1.4,2,.5,'#b9d6c6')}
+    else{IQ(c,[[1.1,3.7,0],[2.5,3.6,0],[2.6,3.95,0],[1.2,4.05,0]],'#9a7a58');IQ(c,[[1.4,4.1,0],[2.8,4.3,0],[2.75,4.6,0],[1.35,4.4,0]],'#8a6a4a');IL(c,[1.2,4.5,0],[1.2,4.5,.3],1.6,'#7a5232');const p=P(2.2,3.9);Q(c,p[0],p[1],p[0]-2,p[1]-5,p[0]-3.4,p[1]-8,1.3,'#6f8f4e');Q(c,p[0],p[1],p[0]+2,p[1]-5,p[0]+3,p[1]-7,1.3,'#86a85e')}});
+  /* 주막 등 */
+  A(4.6,4.4,()=>{const p=P(4.6,4.4);if(D('jm_lamp')){E(c,p[0],p[1]+.6,4.4,1.8,'#a9a393');vLamp(c,p[0],p[1])}else{E(c,p[0]+2,p[1]+1,6,2,'rgba(70,90,50,.2)');L(c,[p[0],p[1],p[0]+6,p[1]-21],1.8,'#8a7a66');L(c,[p[0]+5.6,p[1]-20,p[0]+10,p[1]-17],1.2,'#8a7a66')}});
+  /* ── 대장간 골목 ── 대장간(동쪽 뒤): 기둥에 너와 지붕, 동쪽은 흙벽, 앞은 트임. 안에 화덕과 풀무, 앞마당에 모루와 물통. 세우기 전에는 무너진 채 */
+  const fx=JMF[0],fy=JMF[1],fw=JMF[2],fd=JMF[3],zt=1.85;
+  A(fx+fw,fy+fd,()=>{
+   if(!D('ut_forge')){IBOX(c,fx+.3,fy+.55,0,.75,.6,.32,'#b3ad9e','#9a9486','#857f72');{const p=P(fx+.68,fy+.85,.32);E(c,p[0],p[1],5,2.4,'#5a5148');E(c,p[0]-4,p[1]+1.4,3.4,1.5,'rgba(111,143,78,.8)')}
+    IL(c,[fx+.1,fy+.15,0],[fx+.3,fy+.3,1.35],1.9,'#8a7a66');IL(c,[fx+fw-.1,fy+fd-.1,0],[fx+fw-.45,fy+fd-.3,1],1.9,'#7a6a58');
+    IQ(c,[[fx+1.1,fy+.5,.55],[fx+2.25,fy+.4,.2],[fx+2.3,fy+1.4,.02],[fx+1.2,fy+1.5,.3]],'#7d6652');for(let i=1;i<5;i++){const u=i/5;IL(c,[fx+1.1+1.15*u,fy+.5-.1*u,.55-.35*u],[fx+1.2+1.1*u,fy+1.5-.1*u,.3-.28*u],.6,'#5c4634')}
+    {const p=P(fx+1.95,fy+1.75);E(c,p[0],p[1],5,2,'rgba(111,143,78,.75)');Q(c,p[0],p[1],p[0]-1,p[1]-4,p[0]-2.4,p[1]-6.5,1.1,'#6f8f4e');Q(c,p[0],p[1],p[0]+1.2,p[1]-3.5,p[0]+2.6,p[1]-5.6,1.1,'#86a85e')}return}
+   /* 그늘진 바닥과 뒷벽 · 뒤 기둥 */
+   IQ(c,[[fx,fy,0],[fx+fw,fy,0],[fx+fw,fy,zt],[fx,fy,zt]],'#8a7458');IQ(c,[[fx,fy,.01],[fx+fw,fy,.01],[fx+fw,fy+fd,.01],[fx,fy+fd,.01]],'#c6b68e');IQ(c,[[fx,fy,.01],[fx+fw,fy,.01],[fx+fw,fy+.5,.01],[fx,fy+.5,.01]],'#b3a27c');
+   IL(c,[fx+.08,fy+.08,0],[fx+.08,fy+.08,zt],2,'#6a4a30');
+   /* 숯 더미 · 화덕(숯불) · 풀무 */
+   {const p=P(fx+.2,fy+1.25);E(c,p[0],p[1],5.4,2.7,'#2f2a28');E(c,p[0]-.6,p[1]-1.8,3.8,2.2,'#3d3835');E(c,p[0]+1.6,p[1]-1.2,1.2,.8,'#5a5450')}
+   IBOX(c,fx+.3,fy+.4,0,.8,.72,.5,'#c4bfae','#a9a393','#8f897c');{const q=P(fx+.7,fy+1.12,.2);E(c,q[0],q[1],2.8,2.6,'#3d2c22');E(c,q[0],q[1]+.7,1.7,1.2,'#e8662e')}
+   {const p=P(fx+.7,fy+.76,.5);E(c,p[0],p[1],7.6,3.7,'#3d2c22');E(c,p[0],p[1]-.3,5.2,2.4,'#e8662e');E(c,p[0]-.5,p[1]-.6,2.7,1.2,'#ffd27a')}
+   IBOX(c,fx+1.2,fy+.86,0,.56,.42,.36,'#c9a06a','#a57443','#8a5f3a');IL(c,[fx+1.1,fy+1.06,.2],[fx+1.2,fy+1.06,.2],1.6,'#5a4034');IL(c,[fx+1.48,fy+1.28,.22],[fx+1.52,fy+1.5,.34],1.3,'#5a4034');
+   /* 동쪽 흙벽: 아래는 막돌, 위에 살창 */
+   IQ(c,[[fx+fw,fy,0],[fx+fw,fy+fd,0],[fx+fw,fy+fd,zt],[fx+fw,fy,zt]],'#d6c19a');IQ(c,[[fx+fw,fy,0],[fx+fw,fy+fd,0],[fx+fw,fy+fd,.46],[fx+fw,fy,.46]],'#a9a393');
+   for(let i=0;i<4;i++)IL(c,[fx+fw,fy+.2+i*.4,(i%2)*.24],[fx+fw,fy+.2+i*.4,(i%2)*.24+.22],.6,'#8f897c');IL(c,[fx+fw,fy,.24],[fx+fw,fy+fd,.24],.6,'#8f897c');
+   IQ(c,[[fx+fw,fy+.5,.86],[fx+fw,fy+1.1,.86],[fx+fw,fy+1.1,1.42],[fx+fw,fy+.5,1.42]],'#4a3826');for(let i=1;i<4;i++)IL(c,[fx+fw,fy+.5+i*.15,.86],[fx+fw,fy+.5+i*.15,1.42],.9,'#c9a87c');
+   /* 앞 기둥 · 도리에 건 연장(낫 · 호미 · 집게) */
+   for(const a of[fx+.08,fx+fw-.04])IL(c,[a,fy+fd-.04,0],[a,fy+fd-.04,zt],2.2,'#7a5232');IL(c,[fx,fy+fd-.04,zt-.16],[fx+fw,fy+fd-.04,zt-.16],1.6,'#6a4a30');
+   {const tp=i=>{const q=P(fx+.3+i*.3,fy+fd-.04,zt-.2);return[q[0],q[1]+3]};let p=tp(0);L(c,[p[0],p[1],p[0],p[1]+8],1,'#a57443');Q(c,p[0],p[1]+8,p[0]+4.5,p[1]+7,p[0]+5,p[1]+3.5,1.3,'#7a7a8a');
+    p=tp(1);L(c,[p[0],p[1],p[0],p[1]+7],1,'#a57443');G(c,[p[0],p[1]+7,p[0]+3.6,p[1]+9.4,p[0]-.4,p[1]+10.6],'#6a6a78');
+    p=tp(2);L(c,[p[0]-1,p[1],p[0]+.8,p[1]+10],1,'#5a5a66');L(c,[p[0]+1,p[1],p[0]-.8,p[1]+10],1,'#6a6a78')}
+   /* 너와 지붕과 누름돌 · 굴뚝 */
+   {const x0=fx-.22,x1=fx+fw+.22,y0=fy-.2,y1=fy+fd+.25,ym=(y0+y1)/2;IROOF(c,x0,y0,x1,y1,zt,.62,.5,'#8a6c50','#5c4634','#6f553e');
+    for(const[u,k]of[[.2,.45],[.5,.3],[.78,.55]]){const p=P(x0+(x1-x0)*u,y1+(ym-y1)*k,zt+.62*k);E(c,p[0],p[1]+.7,2.8,1.6,'#8f998f');E(c,p[0],p[1],2.8,1.6,'#cdd2ca')}
+    IBOX(c,fx+.5,fy+.42,zt+.52,.3,.3,.5,'#b98552','#a57443','#8a5f3a');IEL(c,fx+.65,fy+.57,zt+1.02,2.2,'#3d2c22')}
+   /* 앞마당: 그루터기 위 모루와 메 · 담금질 물통 · 벽에 기댄 가래 */
+   {const p=P(fx+1.4,fy+fd+.55);E(c,p[0]+.8,p[1]+.8,6,2.4,'rgba(60,50,40,.2)');R(c,p[0]-3.6,p[1]-5,7.2,5.4,1.4,'#7a5a44');E(c,p[0],p[1]-5,3.6,1.6,'#c9a87c');
+    R(c,p[0]-2.4,p[1]-7.4,4.8,1.8,.3,'#2f2f36');R(c,p[0]-1.3,p[1]-9.6,2.6,2.4,0,'#3d3d46');R(c,p[0]-4,p[1]-12.2,8,2.8,.6,'#4d4d58');G(c,[p[0]-4,p[1]-12.2,p[0]-8.6,p[1]-11.2,p[0]-4,p[1]-9.6],'#4d4d58');L(c,[p[0]-3.4,p[1]-11.8,p[0]+3.4,p[1]-11.8],.7,'#8a8a98');
+    L(c,[p[0]-2.6,p[1]-12.9,p[0]+1,p[1]-13.2],1.4,'#f08a3c');L(c,[p[0]+2,p[1]-13.6,p[0]+8,p[1]-17],1.2,'#a57443');R(c,p[0]-.2,p[1]-15.4,3.6,2.6,.5,'#2f2f36')}
+   {const q=P(fx+.75,fy+fd+.4);E(c,q[0]+.6,q[1]+.6,6,2.8,'rgba(60,50,40,.2)');E(c,q[0],q[1],5.4,2.6,'#6a4a30');R(c,q[0]-5.4,q[1]-4.6,10.8,4.6,0,'#8a5f3a');Q(c,q[0]-5.4,q[1]-2.4,q[0],q[1]+.3,q[0]+5.4,q[1]-2.4,.7,'#4d4d58');E(c,q[0],q[1]-4.6,5.4,2.6,'#a57443');E(c,q[0],q[1]-4.6,4.2,1.9,'#7fb1bd');E(c,q[0]-1.2,q[1]-5,1.6,.6,'#b9dbe2')}
+   {const g=P(fx+fw+.3,fy+fd-.35,0);IL(c,[fx+fw+.3,fy+fd-.35,.1],[fx+fw+.04,fy+fd-.5,1.3],1.2,'#a57443');R(c,g[0]-2.3,g[1]-4.2,4.6,4.8,1.2,'#6a6a78');R(c,g[0]-2.3,g[1]-4.2,1.4,4.8,.6,'#8a8a98')}});
+  /* 난전 둘(담 앞줄): 차일 빛은 고른 대로 */
+  const AW=[['#3f77a8','#5b93c2','#2f5d7c'],['#e8b23a','#f4d06a','#c9902a'],['#d9483a','#ee7b6c','#b53a2f']][V('ut_stall')]||['#3f77a8','#5b93c2','#2f5d7c'];
+  const stall=(x,y,kind)=>A(x+1.5,y+.8,()=>{
+   if(!D('ut_stall')){IL(c,[x+.1,y+.1,0],[x+.5,y+.2,1.3],1.6,'#8a7a66');IL(c,[x+1.3,y+.6,0],[x+1.2,y+.3,.9],1.6,'#7a6a58');IQ(c,[[x+.2,y+.3,0],[x+1.3,y+.2,0],[x+1.4,y+.75,0],[x+.3,y+.85,0]],'#b8b09a');IQ(c,[[x+.5,y+.4,0],[x+1.1,y+.36,0],[x+1.15,y+.62,0],[x+.55,y+.68,0]],'#a39b86');return}
+   for(const a of[x,x+1.5])IL(c,[a,y,0],[a,y,1.9],1.6,'#7a5232');IBOX(c,x+.05,y+.08,0,1.4,.66,.45,'#e3bd88','#b98552','#9a6b3d');
+   if(kind){const p=P(x+.35,y+.42,.45);E(c,p[0],p[1]-1.2,3.2,1.6,'#e3cf8c');E(c,p[0]+3,p[1]-.2,3.2,1.6,'#d6bf78');const q=P(x+.85,y+.4,.45);E(c,q[0],q[1]-3,3.6,3.4,'#c9a850');E(c,q[0],q[1]-5.4,2.6,1,'#a8873a');const f=P(x+1.2,y+.45,.45);E(c,f[0],f[1]-1,3.4,1.2,'#9fb4c4',.3);E(c,f[0]+1.6,f[1]+.2,3.4,1.2,'#b9c8d4',.3)}
+   else{const p=P(x+.35,y+.42,.45);E(c,p[0],p[1]-2.4,3.6,2.8,'#e8943a');E(c,p[0],p[1]-4.8,.8,.8,'#6f8f4e');const q=P(x+.8,y+.4,.45);E(c,q[0],q[1]-2.4,3.2,2.9,'#8cc070');E(c,q[0]-.6,q[1]-3,1.6,1.8,'#b9dba0');const f=P(x+1.2,y+.45,.45);for(const[a,b]of[[0,0],[2.4,.4],[1.2,-1.6]])E(c,f[0]+a,f[1]-1.4+b,1.5,1.5,'#d9483a')}
+   for(const a of[x,x+1.5])IL(c,[a,y+.8,0],[a,y+.8,1.45],1.6,'#8a5f3a');
+   const n=6,W=1.74;for(let i=0;i<n;i++){const a=x-.12+W*i/n,b=x-.12+W*(i+1)/n;IQ(c,[[a,y-.12,1.9],[b,y-.12,1.9],[b,y+.95,1.45],[a,y+.95,1.45]],i%2?AW[1]:AW[0]);IQ(c,[[a,y+.95,1.45],[b,y+.95,1.45],[(a+b)/2,y+.95,1.27]],AW[2])}
+   IQ(c,[[x+1.62,y-.12,1.9],[x+1.62,y+.95,1.45],[x+1.62,y+.95,1.33],[x+1.62,y-.12,1.78]],AW[2])});
+  stall(5.5,3.45,0);stall(7.3,3.65,1);
+  /* 달구지(동쪽 끝): 고치기 전에는 바퀴가 빠져 기울어 있고, 고친 뒤에는 가마니와 독을 실음. 바퀴는 칸의 세로줄에 선 둥근 테 */
+  A(10.3,4.5,()=>{const ax=9.55,ay=3.25,aw=.64,al=1.25,wr=.4,my=ay+al/2,
+    wheel=(x,ph)=>{const o=P(x,my,wr),pt=(a,k)=>[o[0]-Math.cos(a)*wr*k*16,o[1]+Math.cos(a)*wr*k*8-Math.sin(a)*wr*k*15];
+     for(let i=0;i<4;i++){const a=i*.7854+ph,p=pt(a,.95),q=pt(a+3.1416,.95);L(c,[p[0],p[1],q[0],q[1]],1,'#a57443')}
+     c.beginPath();for(let i=0;i<=20;i++){const q=pt(i/20*6.2832,1);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])}c.lineWidth=2.2;c.strokeStyle='#6a4a30';c.stroke();E(c,o[0],o[1],1.9,1.9,'#5a4034');E(c,o[0],o[1],.8,.8,'#8a8a98')};
+   {const p=P(ax+aw/2,my);E(c,p[0]+1,p[1]+1,15,6,'rgba(60,50,40,.16)')}
+   wheel(ax-.05,.3);
+   if(!D('ut_cart')){IQ(c,[[ax,ay,.5],[ax+aw,ay,.12],[ax+aw,ay+al,.12],[ax,ay+al,.5]],'#a08462');IQ(c,[[ax+aw,ay,.12],[ax+aw,ay+al,.12],[ax+aw,ay+al,.02],[ax+aw,ay,.02]],'#7d6652');
+    for(let i=1;i<4;i++)IL(c,[ax+aw*i/4,ay,.5-.38*i/4],[ax+aw*i/4,ay+al,.5-.38*i/4],.5,'#7d6652');IL(c,[ax+.1,ay,.48],[ax+.2,ay-.75,.05],1.5,'#8a7a66');
+    {const p=P(ax+aw+.7,ay+al-.15);c.beginPath();c.ellipse(p[0],p[1],8.6,4.3,0,0,6.2832);c.lineWidth=2;c.strokeStyle='#7a6a58';c.stroke();L(c,[p[0]-8,p[1],p[0]+8,p[1]],.9,'#8a7a66');L(c,[p[0],p[1]-4,p[0],p[1]+4],.9,'#8a7a66');E(c,p[0],p[1],1.6,1,'#5a5148');
+     E(c,p[0]+6,p[1]+3,3.4,1.5,'rgba(111,143,78,.8)');Q(c,p[0]+6,p[1]+3,p[0]+7,p[1]-1,p[0]+8.4,p[1]-3.5,1.1,'#6f8f4e')}return}
+   /* 끌채와 멍에 · 바닥 널 · 먼 쪽 난간 */
+   for(const a of[ax+.1,ax+aw-.1])IL(c,[a,ay,.56],[a,ay-.8,.08],1.5,'#8a5f3a');IL(c,[ax-.02,ay-.76,.12],[ax+aw+.02,ay-.76,.12],1.7,'#7a5232');
+   IBOX(c,ax,ay,wr+.1,aw,al,.1,'#dcb07a','#b98552','#9a6b3d');for(let i=1;i<4;i++)IL(c,[ax+aw*i/4,ay,.61],[ax+aw*i/4,ay+al,.61],.5,'#b98552');
+   for(const b of[ay+.05,ay+al-.05])IL(c,[ax+.04,b,.6],[ax+.04,b,.98],1.2,'#8a5f3a');IL(c,[ax+.04,ay+.05,.96],[ax+.04,ay+al-.05,.96],1.1,'#8a5f3a');
+   /* 짐: 작은 독 하나 · 가마니 둘 */
+   {const j=P(ax+aw/2,ay+.28,.6);vJar(c,j[0],j[1],.6);const p=P(ax+aw/2,ay+.88,.6);
+    for(const[dx,dy,k]of[[0,0,1],[1.6,-5.2,.86]]){const X=p[0]+dx,Y=p[1]+dy;E(c,X,Y-3.4*k,7*k,4.2*k,'#c9a850');E(c,X-.6*k,Y-4*k,6*k,3.2*k,'#e3cf8c');L(c,[X-3*k,Y-7*k,X-3.4*k,Y+.2*k],.7,'#a8873a');L(c,[X+2.6*k,Y-7.2*k,X+2.9*k,Y],.7,'#a8873a')}}
+   /* 가까운 쪽 난간과 바퀴 */
+   for(const b of[ay+.05,ay+al-.05])IL(c,[ax+aw-.04,b,.6],[ax+aw-.04,b,.98],1.2,'#9a6b3d');IL(c,[ax+aw-.04,ay+.05,.96],[ax+aw-.04,ay+al-.05,.96],1.1,'#9a6b3d');
+   wheel(ax+aw+.05,.3)});
+  /* 정자나무(주막과 대장간 사이): 둥근 돌 축대 위에 심음 */
+  A(6.6,.95,()=>{const p=P(6.6,.95);if(D('ut_tree')){E(c,p[0],p[1]+1,14,6,'#b9b3a2');E(c,p[0],p[1],14,6,'#d6d1c2');E(c,p[0],p[1]-.6,9.8,4,'#c9bd94');vOak(c,p[0],p[1]-1,1.35,rnd(21),[1,5,6][V('ut_tree')]||1)}else thStump(c,p[0],p[1],1.05,rnd(3))});
+  O.sort((a,q)=>a[0]-q[0]).forEach(x=>x[1]())});
+ return cv}
+/* 거리 그리기: 그려 둔 한 장을 깔고 그 위에 움직이는 것. A = 지금 구역 번호(첫 화면 그림은 다 고친 모습으로) */
+function yard3(c,t,D,V,A,fade){const eo=A>PAGE3,key=JM_IDS.map(id=>D(id)?V(id):'-').join('')+(eo?1:0)+(VIL.s|0);if(!JMC.cv||JMC.key!==key){JMC.cv=jmBuild(D,V,eo);JMC.key=key}
+ const o=IP(JB[0],JB[1],0),B=JMB;c.drawImage(JMC.cv,o[0]+B[0],o[1]+B[1],B[2]-B[0],B[3]-B[1]);
+ isoAt(JB[0],JB[1],()=>{const hx=JMH[0],hy=JMH[1],hw=JMH[2];
+  if(D('jm_pot')){if(D('jm_roof')){const p=IP(hx+hw+.89,hy+.42,1.62);for(let i=0;i<5;i++){const u=(t*.16+i/5)%1;E(c,p[0]+Math.sin(u*5+i)*2.5+u*9,p[1]-u*30,2.2+u*5.5,1.8+u*4,'rgba(250,248,240,'+(.55*(1-u)*Math.min(1,u*6)).toFixed(2)+')')}}
+   const p=IP(.75,1.96,.42);for(let i=0;i<3;i++){const u=(t*.3+i/3)%1;E(c,p[0]+Math.sin(u*6+i*2)*2,p[1]-9-u*13,1.8+u*3.4,1.4+u*2.4,'rgba(255,253,246,'+(.6*(1-u)*Math.min(1,u*5)).toFixed(2)+')')}
+   const q=IP(.75,2.42,.19);E(c,q[0],q[1]+.4,2.2+.5*Math.sin(t*9),1.5+.3*Math.sin(t*7+1),'rgba(255,200,90,.85)')}
+  if(D('jm_lamp')){const p=IP(4.6,4.4,0),f=Math.sin(t*2.2);E(c,p[0]+6.5,p[1]-21,8+f,8.5+f,'rgba(246,207,99,'+(.14+.06*f).toFixed(2)+')')}
+  const a=fade(PAGE3);if(a>0){const p=IP(5.1,3.3,0);vLockSign(c,p[0],p[1],'주막거리',a)}else{const b=fade(PAGE3+1);if(b>0){const p=IP(7.6,2.9,0);vLockSign(c,p[0],p[1],'대장간 골목',b)}}
+  /* 대장간: 숯불 · 굴뚝 연기 · 모루에서 튀는 불똥 */
+  if(D('ut_forge')){const fx=JMF[0],fy=JMF[1],p=IP(fx+.7,fy+.76,.5);E(c,p[0],p[1]-.5,3.2+.7*Math.sin(t*9),1.5+.35*Math.sin(t*7+1),'rgba(255,205,100,.85)');
+   const s=IP(fx+.65,fy+.57,2.9);for(let i=0;i<4;i++){const u=(t*.2+i/4)%1;E(c,s[0]+Math.sin(u*5+i)*2.2+u*7,s[1]-u*26,1.8+u*4.6,1.5+u*3.4,'rgba(150,142,134,'+(.5*(1-u)*Math.min(1,u*6)).toFixed(2)+')')}
+   const a=IP(fx+1.4,fy+JMF[3]+.55,0),ph=(t*.7)%1;if(ph<.3){const u=ph/.3;for(let i=0;i<3;i++)E(c,a[0]-1+(i-1)*u*9,a[1]-13-u*11+u*u*9-(i%2)*u*3,.9,.9,'rgba(255,214,120,'+(1-u).toFixed(2)+')')}}})}
+/* 주막거리가 열린 것을 한 번 알림(S.jmSaw): 차밭 언덕을 막 끝냈을 때도, 이미 끝내 둔 사람이 새로 들어왔을 때도. 재료가 어디서 나는지 함께 알려 줌 */
+function jmCard(){if(!S||S.jmSaw||S.area!==PAGE3||view!=='garden'||busy||talkQ||looking||!$('modal').hidden)return;S.jmSaw=1;save();SFX.give();
+ modal(b=>{const hd=h('div','nh');hd.append(img('map'),h('h2','','주막거리가 열렸어요'));b.append(hd,h('p','','대문 밖의 낡은 거리예요.\n주막과 대장간 골목을 하나씩 고쳐요.'));
+  const hw=h('div','evh one');[['g_straw','짚풀은','좌판에서'],['g_seed','남새는','씨앗 주머니에서'],['g_tool','쇠붙이는','연장 궤에서']].forEach(x=>{const s=h('span');s.append(img(x[0]),document.createTextNode(x[1]),h('b','',x[2]));hw.append(s)});
+  b.append(hw,h('small','','좌판에 둔 짚풀도 재료로 쳐요'));const e=h('div','row end');e.append(btn('나중에','sb',closeModal),btn('가 보기','sb pri',()=>{closeModal();camFocus()}));b.append(e)})}
+
 /* ───── 저녁·밤 빛 ─────
    기기 시계를 따라 뜰과 마을의 빛이 바뀜: 새벽(5시 반~7시) 분홍 → 낮(그대로) → 저녁(17시~) 노을 → 밤(8시쯤~) 달빛.
    NKEY = [시각, 곱할 빛 r·g·b, 불 밝기] 를 이어 놓고 사이를 고르게 섞음.
@@ -1694,7 +1860,7 @@ function ntUpdate(t){if(t>=NT.at&&t-NT.at<5)return;NT.at=t;let hr=NT.h;if(hr<0){
 /* 불빛 한 덩이: 한 번 그려 두고 더해 칠함 */
 function ntGlow(){if(NT.gl)return NT.gl;const cv=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'rgba(255,226,156,1)');q.addColorStop(.3,'rgba(255,198,112,.55)');q.addColorStop(1,'rgba(255,176,88,0)');g.fillStyle=q;g.fillRect(0,0,64,64);return NT.gl=cv}
 /* 뜰과 강아지까지 그린 뒤에 부름: 빛을 덧칠해 입히고, 그 위에 달 · 별 · 불빛을 더함(말풍선과 구름은 이 뒤에 그려 물들지 않음) */
-function ntDraw(c,t,D,two,vb){if(!NT.on)return;const b=VIL.b,n=NT.n,x0=vb?Math.max(b[0],vb[0]):b[0]-80,y0=vb?Math.max(b[1],vb[1]):b[1]-80,x1=vb?Math.min(b[2],vb[2]):b[2]+80,y1=vb?Math.min(b[3],vb[3]):b[3]+10;if(x1<=x0||y1<=y0)return;
+function ntDraw(c,t,D,two,vb,J){if(!NT.on)return;const b=VIL.b,n=NT.n,x0=vb?Math.max(b[0],vb[0]):b[0]-80,y0=vb?Math.max(b[1],vb[1]):b[1]-80,x1=vb?Math.min(b[2],vb[2]):b[2]+80,y1=vb?Math.min(b[3],vb[3]):b[3]+10;if(x1<=x0||y1<=y0)return;
  c.fillStyle=NT.css;c.fillRect(x0,y0,x1-x0,y1-y0);if(n<.03)return;
  const inV=(x,y,m)=>x>x0-m&&x<x1+m&&y>y0-m&&y<y1+m,gl=ntGlow(),LT=(x,y,r,a)=>{if(!inV(x,y,r))return;c.globalAlpha=Math.min(1,a*n);c.drawImage(gl,x-r,y-r*.8,r*2,r*1.6)},mx=566,my=b[1]+27;
  /* 하늘: 달과 별(먼 산 위로만) */
@@ -1703,7 +1869,7 @@ function ntDraw(c,t,D,two,vb){if(!NT.on)return;const b=VIL.b,n=NT.n,x0=vb?Math.m
    if(top<b[1]+8||!inV(x,y,3)||Math.hypot(x-mx,y-my)<32)continue;const tw=.4+.6*Math.abs(Math.sin(t*(.6+i%5*.17)+i*1.3)),r=i%7?.75:1.25;E(c,x,y,r,r,'rgba(255,250,232,'+(tw*n).toFixed(2)+')')}}
  c.globalCompositeOperation='lighter';
  /* 마을: 초가 창호에 불 */
- {const W=VIL.win||[];c.fillStyle='rgba(255,188,96,'+(.5*n).toFixed(2)+')';for(let i=0;i<W.length;i++){const q=W[i];if(!inV(q[8],q[9],26))continue;c.globalAlpha=1;c.beginPath();c.moveTo(q[0],q[1]);c.lineTo(q[2],q[3]);c.lineTo(q[4],q[5]);c.lineTo(q[6],q[7]);c.closePath();c.fill();LT(q[8],q[9],17,.5)}}
+ {const W=(VIL.win||[]).concat(J&&J('jm_roof')?jmPanes():[]);c.fillStyle='rgba(255,188,96,'+(.5*n).toFixed(2)+')';for(let i=0;i<W.length;i++){const q=W[i];if(!inV(q[8],q[9],26))continue;c.globalAlpha=1;c.beginPath();c.moveTo(q[0],q[1]);c.lineTo(q[2],q[3]);c.lineTo(q[4],q[5]);c.lineTo(q[6],q[7]);c.closePath();c.fill();LT(q[8],q[9],17,.5)}}
  /* 뜰: 석등(꽃계단 10,0) · 정자(뒤뜰 0,10) · 별채 마루와 초롱 · 다정(안뜰 Y2) · 놀이마당 청사초롱(SPB) — 구역의 기준 칸을 더해 적음.
     지붕에 가리는 집은 처마 밑 마루 쪽에 불빛을 둠(지붕 위에 얹히면 어색함) */
  if(D('lamp')){const p=IP(18.2,8.4,0);LT(p[0],p[1]-22,25,.6)}
@@ -1714,6 +1880,10 @@ function ntDraw(c,t,D,two,vb){if(!NT.on)return;const b=VIL.b,n=NT.n,x0=vb?Math.m
   if(D('dajeong')){const p=IP(ax+4.3,ay+4.3,2.6);LT(p[0],p[1],17,.35)}}
  if(D('sp_lamp')){const sx=SPB[0],sy=SPB[1],A=IP(sx+.6,sy+.6,3.2);for(const e of[[SPN-.6,.6],[.6,SPN-.6]]){const B=IP(sx+e[0],sy+e[1],3.2),hx=(A[0]+B[0])/2,hy=(A[1]+B[1])/2+12;
    for(let i=1;i<6;i++){const u=i/6,x=(1-u)*(1-u)*A[0]+2*u*(1-u)*hx+u*u*B[0],y=(1-u)*(1-u)*A[1]+2*u*(1-u)*hy+u*u*B[1];LT(x,y+7,13,.8)}}}
+ /* 주막거리(J = 그 뜰의 일을 했는지): 주막 등 · 아궁이 불. 주막 창호는 위의 창호 목록에 함께 */
+ if(J&&J('jm_lamp')){const p=IP(JB[0]+4.6,JB[1]+4.4,0);LT(p[0]+6.5,p[1]-21,20,.85)}
+ if(J&&J('jm_pot')){const p=IP(JB[0]+.75,JB[1]+2.42,.19);LT(p[0],p[1],10,.6)}
+ if(J&&J('ut_forge')){const p=IP(JB[0]+JMF[0]+.7,JB[1]+JMF[1]+.76,.5);LT(p[0],p[1]-1,16,.8)}
  /* 밤길 가는 마을 사람의 등불 · 개울가 반딧불 */
  if(VIL.rd&&n>.3)for(let i=0;i<VFOLK.length;i++){const p=folkAt(i,t);LT(p[0]+p[2]*4,p[1]-9,11,.7)}
  if(n>.5&&VIL.sp){const P=VIL.sp,m=P.length,k2=(n-.5)*2;for(let i=0;i<16;i++){const k=P[(i*7+3)%m],x=k[0]+((i*.618034)%1-.5)*76+Math.sin(t*.4+i*1.9)*10,y=k[1]-10+((i*.381966)%1-.5)*28+Math.cos(t*.33+i*1.3)*6,bl=Math.max(0,Math.sin(t*1.1+i*2.4))*k2;
@@ -1721,6 +1891,7 @@ function ntDraw(c,t,D,two,vb){if(!NT.on)return;const b=VIL.b,n=NT.n,x0=vb?Math.m
  c.globalAlpha=1;c.globalCompositeOperation='source-over'}
 
 
+/* 온 세계를 그림. vb = 화면에 보이는 네모(세계 좌표) — 벗어난 뜰은 건너뜀 */
 function worldIso(c,t,st,pv,fx,vb){const D=id=>st.done[id]!==undefined||!!(pv&&pv.id===id),V=id=>pv&&pv.id===id?pv.v:st.done[id]|0,A=st.area,two=A>=PAGE2&&!st.one;
  const fade=k=>{let al=A<k?1:0;if(fx&&fx.a&&fx.a.k===k){const q=(t-fx.a.t0)/1.4;al=q<0?1:q<1?1-q:0}return al};
  /* 마을 바탕: 그려 둔 그림에서 보이는 만큼만 깔고, 그 위에 물결 같은 움직임 */
@@ -1731,8 +1902,10 @@ function worldIso(c,t,st,pv,fx,vb){const D=id=>st.done[id]!==undefined||!!(pv&&p
  /* 놀이마당은 두 뜰보다 뒤(위)에 있어 먼저 그림. 열릴 때 안개가 걷힘(fx.s). 첫 화면 그림(st.one)에서는 안개 없는 빈 터 */
  if(!vb||(vb[2]>790&&vb[1]<300)){let al=st.one||D('sp_open')?0:1;if(fx&&fx.s){const q=(t-fx.s.t0)/1.6;al=q<0?1:q<1?1-q:0}isoAt(SPB[0],SPB[1],()=>yardSp(c,t,D,al))}
  if(two&&(!vb||vb[0]<680)){isoAt(Y2[0],Y2[1],()=>yard2(c,t,st,D,V,A,fade));isoBridge(c)}
+ /* 주막거리(대문 밖): 뜰 1보다 뒤라 먼저 그림. 첫 화면 그림(st.one)은 다 고친 모습 */
+ if(!vb||(vb[2]>810&&vb[3]>160&&vb[1]<430)){if(st.one)yard3(c,t,()=>true,()=>0,99,()=>0);else yard3(c,t,D,V,A,fade)}
  if(!vb||vb[2]>384)yard1(c,t,st,D,V,A,fade);
- drawDogs(c,st,t);ntDraw(c,t,D,two,vb);vilTop(c,t,vb);
+ drawDogs(c,st,t);ntDraw(c,t,D,two,vb,st.one?(()=>true):D);vilTop(c,t,vb);
  if(fx&&fx.g){const q=(t-fx.g.t0)/1.1;if(q>=0&&q<1){const x=fx.g.p[0],y=fx.g.p[1];c.globalAlpha=1-q;c.beginPath();c.arc(x,y,8+q*34,0,6.2832);c.lineWidth=2.5;c.strokeStyle='#fff6c8';c.stroke();for(let i=0;i<8;i++){const a=i/8*6.2832+q;FL(c,x+Math.cos(a)*(10+q*38),y+Math.sin(a)*(10+q*38)*.7,3.6,4,'#fff6c8','#f4c84f')}c.globalAlpha=1}}}
 /* ───── 상태 ───── */
 let S=null,sel=-1,CS=48,CLW=48,CLH=48,dpr=1,drag=null,needDraw=true,view='board',talkQ=null;
@@ -2386,7 +2559,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&looking)lookSet(fal
 /* 강아지: 제자리(칸 좌표) 둘레를 어슬렁거림(시간으로만 정해져 저장할 것이 없음). 누르면 폴짝 뛰고 하트가 뜸.
    먹물이는 지금 가꾸는 뜰로 따라오고, 호두는 평상이 놓이면 그 위에 앉음 */
 const DOGHOME={muk:[4,6.5],chi:[8,9.4],bori:[12.5,18.5],hodu:[16,8.7],nun:[3.6,19],kong:[-6.5,13.5],som:[-19,19],bam:[-9,9.2],dal:[-15.4,10.7]};
-function dogHome(id,st){let h=DOGHOME[id];if(!h)return null;if(id==='muk'&&st.area>=PAGE2&&!st.one)h=[-5.1,19.2];else if(id==='hodu'&&st.done.pyeong!==undefined)h=[7.5,17.5,.56];return IP(h[0],h[1],h[2]||0)}
+function dogHome(id,st){let h=DOGHOME[id];if(!h)return null;if(id==='muk'&&st.area>=PAGE2&&!st.one)h=st.area>=PAGE3?[9.4,-1.35]:[-5.1,19.2];else if(id==='hodu'&&st.done.pyeong!==undefined)h=[7.5,17.5,.56];return IP(h[0],h[1],h[2]||0)}
 function dogAt(i,h,t){const a=t*.21+i*1.9,b=t*.13+i*.7;return[h[0]+13*Math.sin(a)*Math.cos(b),h[1]+4*Math.sin(t*.17+i*2.3),13*(.21*Math.cos(a)*Math.cos(b)-.13*Math.sin(a)*Math.sin(b))]}
 function drawDogs(c,st,t){const ls=[];st.cats.forEach((id,i)=>{const h=dogHome(id,st);if(h)ls.push([id,i,dogAt(i,h,t)])});ls.sort((a,b)=>a[2][1]-b[2][1]);
  ls.forEach(([id,i,p])=>{const mine=petHop&&petHop.id===id&&st===S;let y=p[1]-Math.abs(Math.sin(t*7+i))*Math.min(1.2,Math.abs(p[2])*.6),q=mine?(t-petHop.t0):9;if(q<.6)y-=Math.sin(q/.6*Math.PI)*9;
@@ -2422,14 +2595,17 @@ function sceneTap(sx,sy){const wx=cam.x+sx/cam.k,wy=cam.y+sy/cam.k,t=performance
 /* 고칠 일의 자리(칸 x, y, 높이). 앞뜰은 0~20, 안뜰은 그 왼쪽(-24~-4) */
 const TPOS={weed:[5,5],gate:[5,.4,1.2],path:[5,5.5],wall:[9,.3,.7],bed:[7.8,7],dig:[15,15],water:[15,15],lotus:[15,15],bridge:[15,15,.6],terr:[15,3.5,.8],terrfl:[15,4.5,.8],jang:[12.9,8.5],lamp:[18.2,8.4,1],bamboo:[1.2,13,2],pyeong:[7.5,17.6,.5],jeong:[5.2,13.2,1.5],tree:[2.3,17.6,3.5],
  ivy:[-9,15],well:[-10,14,1],wash:[-7.6,16.4],cherry:[-11.8,17.4,2.5],plow:[-19,15],fence:[-19,18],veg:[-19,15],scare:[-14.8,14.6,1.5],base:[-9,4.6,.3],pillar:[-9,4.6,1.5],roof:[-9,4.6,3.5],maru:[-9,4.6,1.5],lantern:[-9,7.9,1.5],steps:[-19.4,8,1],tea:[-19,5,1],dajeong:[-20.4,3.6,3.5],sotdae:[-18.4,2.6,4],
+ jm_weed:[9,-3.2],jm_roof:[9.5,-4.1,2],jm_pot:[7.15,-3.75,.5],jm_mat:[8.35,-1.65,.4],jm_lamp:[11,-1.3,1.5],ut_forge:[15.15,-4.4,2.2],ut_stall:[13.55,-1.7,1],ut_cart:[16.25,-1.85,1],ut_tree:[13,-4.75,3],
  sp_open:[2,-11],sp_lamp:[2,-14,2],sp_swing:[.3,-11.1,2.5],sp_nol:[3.8,-10.2,.5],sp_drum:[4,-12.8,2]};
 /* 구역 0~3은 앞뜰, 4~7은 안뜰 */
 const PAGE2=4;
 function nextTask(){const a=AREAS[S.area];return a?a.tasks.find(t=>S.done[t.id]===undefined):null}
 /* 재료는 판의 풀린 물건과 보따리 속 물건을 함께 셈 */
-function haveCount(){const m={},ad=it=>{const k=it.k+it.t;m[k]=(m[k]||0)+1};MB().forEach(it=>{if(it&&!it.g&&!it.l)ad(it)});S.bag.forEach(ad);return m}
+/* 좌판에 놓인 물건: 주막거리의 짚풀처럼 좌판에서 만든 것도 뜰 고치는 재료로 셈(장날 판은 치지 않음) */
+function sbCells(){return S.alt===1?S.b:S.sb&&Array.isArray(S.sb.b)?S.sb.b:[]}
+function haveCount(){const m={},ad=it=>{const k=it.k+it.t;m[k]=(m[k]||0)+1},bd=it=>{if(it&&!it.g&&!it.l)ad(it)};MB().forEach(bd);S.bag.forEach(ad);sbCells().forEach(bd);return m}
 function matLack(t,hc){hc=hc||haveCount();const o=[];(t.m||[]).forEach(q=>{const d=q[2]-(hc[q[0]+q[1]]||0);if(d>0)o.push([q[0],q[1],d])});return o}
-function takeMats(t){const B=MB();(t.m||[]).forEach(q=>{for(let n=0;n<q[2];n++){let j=B.findIndex(it=>it&&!it.g&&!it.l&&it.k===q[0]&&it.t===q[1]);if(j>=0){B[j]=null;if(!S.alt&&sel===j)sel=-1}else{j=S.bag.findIndex(it=>it.k===q[0]&&it.t===q[1]);if(j>=0)S.bag.splice(j,1)}}})}
+function takeMats(t){const B=MB();(t.m||[]).forEach(q=>{for(let n=0;n<q[2];n++){let j=B.findIndex(it=>it&&!it.g&&!it.l&&it.k===q[0]&&it.t===q[1]);if(j>=0){B[j]=null;if(!S.alt&&sel===j)sel=-1}else{j=S.bag.findIndex(it=>it.k===q[0]&&it.t===q[1]);if(j>=0)S.bag.splice(j,1);else{const X=sbCells();j=X.findIndex(it=>it&&!it.g&&!it.l&&it.k===q[0]&&it.t===q[1]);if(j>=0){X[j]=null;if(S.alt===1&&sel===j)sel=-1}}}}})}
 function taskNeed(){const s={},t=nextTask();if(t)(t.m||[]).forEach(q=>{s[q[0]+q[1]]=1});return s}
 function canDo(t){return !!t&&S.coin>=t.c&&!matLack(t).length}
 /* 아래 줄의 붉은 점: 오른쪽 끝(뜰 ⇄ 합치기)은 건너편에 할 것이 있을 때, 왼쪽 끝(할 일)은 받을 과제나 고칠 것이 있을 때.
@@ -2466,7 +2642,7 @@ function openSp(){const t=spNext(),dn=spN(),n=NOLI.tasks.length;
    const r=h('div','tk sm'),tx=h('div','tx');tx.append(h('b','','끝내면 받아요'));r.append(tx,spPill(t.rw));b.append(r)}
   if(dn)b.append(btn('패 바꾸기 · 도구 받기','sb wide',openTk));
   const e=h('div','row end');e.append(btn('가 보기','sb',spGo),btn('닫기','sb pri',closeModal));b.append(e)})}
-function areaOpen(){if(GFX.a&&GFX.a.t0>1e11){GFX.a.t0=performance.now()/1000;SFX.rev();if(S.area===PAGE2)toast('뒷문 너머 안뜰이 열렸어요')}if(view==='garden'){renderTasks();camFit();camFocus()}}
+function areaOpen(){if(GFX.a&&GFX.a.t0>1e11){GFX.a.t0=performance.now()/1000;SFX.rev();if(S.area===PAGE2)toast('뒷문 너머 안뜰이 열렸어요');else if(S.area===PAGE3)toast('대문 밖 주막거리가 열렸어요')}if(view==='garden'){renderTasks();camFit();camFocus()}}
 function areaDone(Ls){const a=AREAS[S.area];S.area++;S.gem+=CFG.AREA_GEM;if(S.area<AREAS.length)GFX.a={k:S.area,t0:1e12};
  if(a.cat){S.cats.push(a.cat);Ls.push(['me',a.catLine])}
  if(a.note!=null){S.notes.push(a.note);Ls.push(['muk','멍!\n(먹물이가 쪽지를 물고 왔다)'],['note',NOTES[a.note]])}
@@ -2474,7 +2650,7 @@ function areaDone(Ls){const a=AREAS[S.area];S.area++;S.gem+=CFG.AREA_GEM;if(S.ar
  /* 안뜰 구역의 보상: 여분 도구(가진 것 가운데 아무거나)와 모래시계 */
  if(a.tools||a.hg){const ow=ownTools(),got=[];for(let i=0;i<(a.tools|0)&&ow.length;i++){const g=ow[Math.random()*ow.length|0];{const x=toolGift(g);gift(x,1);got.push(giftName(x))}}for(let i=0;i<(a.hg|0);i++)gift({k:'hg',t:1},1);
   Ls.push(['me',(got.length?'보따리에 선물이 왔다: '+got.join(', ')+'\n':'')+(a.hg?'모래시계 +'+a.hg+' · ':'')+'옥구슬 +'+CFG.AREA_GEM])}
- if(S.area>=AREAS.length){S.end=1;Ls.push(['me','안뜰까지 다 가꿨다.\n둘째 이야기 끝. 다음 이야기는 준비 중.'])}else Ls.push(['me',a.next||('다음은 '+AREAS[S.area].n+' 차례다.\n수풀을 걷어 내자.')]);
+ if(S.area>=AREAS.length){S.end=1;Ls.push(['me','주막거리에 다시 사람이 모인다.\n셋째 이야기 끝. 다음 이야기는 준비 중.'])}else Ls.push(['me',a.next||('다음은 '+AREAS[S.area].n+' 차례다.\n수풀을 걷어 내자.')]);
  placePend()}
 function costEl(n){const c=h('small','cost');c.append(img('coin'),document.createTextNode(n+'냥'));return c}
 function matRow(t,hc,small){const r=h('div','mats'+(small?' s':''));
@@ -2484,7 +2660,7 @@ function openStyles(){modal(b=>{b.append(h('h2','','꾸민 모양 바꾸기'),h(
  styleTasks().forEach(t=>{const r=h('div','tk'),tx=h('div','tx');tx.append(h('b','',t.n),h('small','',t.st[S.done[t.id]|0]));r.append(tx,btn('바꾸기','sb',()=>pickStyle(t,v=>{S.done[t.id]=v;closeModal();renderTasks();save()})));b.append(r)});
  const e=h('div','row end');e.append(btn('닫기','sb pri',closeModal));b.append(e)})}
 /* 지금 할 일 한 장(뜰 화면 아래와 할 일 창에서 함께 씀) */
-function nowCard(t,hc,go,lbl){const r=h('div','tk now'),tx=h('div','tx'),lack=t.c-S.coin;tx.append(h('b','',t.n),costEl(t.c));if(lack>0)tx.append(h('small','lack','엽전 '+lack+'냥 더 모아요'));r.append(tx,btn(lbl||'고치기','sb pri'+(canDo(t)?'':' off'),go));if(t.m)r.append(matRow(t,hc,false));return r}
+function nowCard(t,hc,go,lbl){const r=h('div','tk now'),tx=h('div','tx'),lack=t.c-S.coin;tx.append(h('b','',t.n),costEl(t.c));if(lack>0)tx.append(h('small','lack','엽전 '+lack+'냥 더 모아요'));else if(t.tip&&matLack(t,hc).length)tx.append(h('small','',t.tip));r.append(tx,btn(lbl||'고치기','sb pri'+(canDo(t)?'':' off'),go));if(t.m)r.append(matRow(t,hc,false));return r}
 function areaBar(a){const dn=a.tasks.filter(t=>S.done[t.id]!==undefined).length,pc=Math.round(dn/a.tasks.length*100),pb=h('span','pbar'),pf=h('i');pf.style.width=pc+'%';pb.append(pf,h('b','',pc+'%'));return pb}
 /* 뜰 화면 아래: 구역 줄과 지금 할 일 한 장만. 나머지(남은 일·다음 구역·꾸민 모양·오늘 과제)는 할 일 창에 */
 function renderTasks(){const w=$('tasks');w.innerHTML='';const a=AREAS[S.area],t=nextTask(),fb=$('gFlip');fb.hidden=S.tut<5&&S.area<PAGE2;
@@ -2618,7 +2794,7 @@ function start(){
  window.addEventListener('resize',()=>{if(!S){if(!$('start').hidden)sizeScene($('sCv'));return}hudFit();if(view==='board')sizeBoard();else{sizeGarden();camFit()}});
  document.addEventListener('visibilitychange',()=>{if(S&&document.hidden)saveNow();else if(S){tickEn();if(S.alt===2)funTick();hud();if(S.intro&&!talkQ)checkGift()}});
  window.addEventListener('pagehide',()=>{if(S)saveNow()});
- setInterval(()=>{if(S){tickEn();if(S.alt===2)funTick();enTimer();placeCard()}},1000);
+ setInterval(()=>{if(S){tickEn();if(S.alt===2)funTick();enTimer();placeCard();jmCard()}},1000);
  S=load();if(S)enter();else showStart();
  initCloud();requestAnimationFrame(loop);
  window.__sd={state:()=>S,drop,tap,give,spawn,show,icon:iconURL,CH,AREAS,fix:fixState,poll:newsPoll,NEWS,cam,world:worldIso,day:d=>{fakeDay=d;refresh();if(view==='garden')renderTasks()},book:openBook,wk:openWk,sp:openSp,NOLI,ev:openEv,lq:openLq,nb:openNb,tk:openTk,tcol:openTcol,alt:altGo,mb:MB,wkb:wkbEnter,map:openMap,look:lookSet,fun:openFun,hour:h=>{NT.h=h;NT.at=-9}};
