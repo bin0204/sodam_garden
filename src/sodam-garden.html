@@ -422,6 +422,7 @@ const SAVE='sodam-garden-save-v1';
 /* 소식: 큰 패치를 올릴 때 맨 앞에 한 묶음을 넣고 n을 1 올림(작은 고침은 넣지 않음).
    하던 사람은 다음에 들어올 때 한 번 보고, 더 보기 → 소식에서 다시 봄. build.ps1이 맨 앞 n을 version.txt에 적음 */
 const NEWS=[
+ {n:39,d:'12월 3일',t:'뜰의 내력',l:['큰 일을 마칠 때마다 스승의 글이 한 장씩 열려요','더 보기 → 내력에서 읽어요','일곱 장을 다 읽으면 끝 장이 열려요']},
  {n:38,d:'12월 3일',t:'강아지 탐험',l:['신선 산에서 강아지를 탐험 보내요','여섯 시간 뒤 물건을 물고 돌아와요','한 번에 두 마리까지, 친할수록 좋은 것을 물어 와요']},
  {n:37,d:'12월 3일',t:'궁궐',l:['한양 길가를 다 고치면 성문 안 궁궐에 들어가요','박석 마당 · 행각 · 월대 · 정전까지 여덟 곳을 고쳐요','고칠수록 왕궁 하사품이 후해져요']},
  {n:36,d:'12월 3일',t:'신선 산',l:['아랫마을이 열리면 큰길 가의 푸른 푯말로 가요','짚신 하나로 구름 한 칸을 걷어요','구름 속에서 물건과 영물을 찾아요','관문은 합쳐 만든 물건을 바치면 열려요']},
@@ -2143,7 +2144,7 @@ function modal(build){const b=$('mBox');b.innerHTML='';b.style.textAlign='';$('m
 function closeModal(){$('modal').hidden=true;$('modal').classList.remove('sheet');pv=null;const f=afterM;afterM=null;if(f)f()}
 function say(lines,then){if(!lines||!lines.length){if(then)then();return}talkQ={lines,i:0,then};showTalk()}
 function showTalk(){const q=talkQ,w=q.lines[q.i][0],tx=q.lines[q.i][1],box=$('tBox');box.innerHTML='';
- if(w==='note'){box.className='note';box.append(h('b','','스승의 쪽지'),h('p','',tx),h('small','','— 스승'),h('div','nx','눌러서 넘기기'))}
+ if(w==='note'||w==='sage'){box.className='note';box.append(h('b','',w==='sage'?'스승':'스승의 쪽지'),h('p','',tx));if(w==='note')box.append(h('small','','— 스승'));box.append(h('div','nx','눌러서 넘기기'))}
  else{box.className='';const d=h('div');d.append(h('b','',nameOf(w)),h('p','',tx),h('div','nx','눌러서 넘기기'));box.append(img('p_'+w),d)}
  $('talk').hidden=false}
 function talkNext(){if(!talkQ)return;talkQ.i++;if(talkQ.i>=talkQ.lines.length){const th=talkQ.then;talkQ=null;$('talk').hidden=true;if(th)th()}else showTalk()}
@@ -2844,7 +2845,7 @@ function taskNeed(){const s={},t=nextTask();if(t)(t.m||[]).forEach(q=>{s[q[0]+q[
 function canDo(t){return !!t&&S.coin>=t.c&&!matLack(t).length}
 /* 아래 줄의 붉은 점: 오른쪽 끝(뜰 ⇄ 합치기)은 건너편에 할 것이 있을 때, 왼쪽 끝(할 일)은 받을 과제나 고칠 것이 있을 때.
    길잡이 동안에는 가야 할 쪽 단추가 깜빡임(뜰이 첫 화면이라, 처음에는 합치기로 가라고 알려 줌) */
-function navDot(){const t=nextTask(),b=$('nView'),gd=view==='garden',can=canDo(t);let d=b.querySelector('.dot');const on=gd?(S.orders.some(o=>o&&canFill(o))||S.gifts.length>0):can;if(on&&!d)b.append(h('i','dot'));else if(!on&&d)d.remove();{const bk=$('nBook'),bd=bk.querySelector('.dot'),bo=colClaims()>0;if(bo&&!bd)bk.append(h('i','dot'));else if(!bo&&bd)bd.remove()}b.classList.toggle('hint',gd?S.tut<4:can&&S.tut===4);const m=$('nQuest'),md=m.querySelector('.dot'),mo=dqClaimable()||(can&&!gd)||wkClaimable()||(S.tut>=5&&canDo(spNext()))||lqClaims()>0;$('hMore').classList.toggle('dot1',colClaims()>0);if(mo&&!md)m.append(h('i','dot'));else if(!mo&&md)md.remove();
+function navDot(){const t=nextTask(),b=$('nView'),gd=view==='garden',can=canDo(t);let d=b.querySelector('.dot');const on=gd?(S.orders.some(o=>o&&canFill(o))||S.gifts.length>0):can;if(on&&!d)b.append(h('i','dot'));else if(!on&&d)d.remove();{const bk=$('nBook'),bd=bk.querySelector('.dot'),bo=colClaims()>0;if(bo&&!bd)bk.append(h('i','dot'));else if(!bo&&bd)bd.remove()}b.classList.toggle('hint',gd?S.tut<4:can&&S.tut===4);const m=$('nQuest'),md=m.querySelector('.dot'),mo=dqClaimable()||(can&&!gd)||wkClaimable()||(S.tut>=5&&canDo(spNext()))||lqClaims()>0;$('hMore').classList.toggle('dot1',colClaims()>0||loreNew());if(mo&&!md)m.append(h('i','dot'));else if(!mo&&md)md.remove();
  giftBtn()}
 function pickStyle(t,cb){if(view!=='garden')show('garden');{const p=taskSpot(t);camTo(p[0],p[1])}pv={id:t.id,v:S.done[t.id]!==undefined?S.done[t.id]|0:0};
  modal(b=>{b.append(h('h2','',t.n),h('p','','골라 보면 위 그림에 바로 보여요.'));const r=h('div','row'),ps=[];r.style.flexWrap='nowrap';
@@ -3283,6 +3284,39 @@ function ggIso(c,t,st,pv,fx,vb){const D=id=>st.done[id]!==undefined||!!(pv&&pv.i
  {const nx=st===S&&!pv?ggNext():null;if(nx){const q=taskSpot(nx),bb=Math.sin(t*4)*2.4;G(c,[q[0]-5.5,q[1]-25+bb,q[0]+5.5,q[1]-25+bb,q[0],q[1]-16+bb],'#8a6442');G(c,[q[0]-3.8,q[1]-24+bb,q[0]+3.8,q[1]-24+bb,q[0],q[1]-17.8+bb],'#f2b84a')}}
  if(fx&&fx.g){const q=(t-fx.g.t0)/1.1;if(q>=0&&q<1){const x=fx.g.p[0],y=fx.g.p[1];c.globalAlpha=1-q;c.beginPath();c.arc(x,y,8+q*34,0,6.2832);c.lineWidth=2.5;c.strokeStyle='#fff6c8';c.stroke();c.globalAlpha=1}}
  if(NT.on){c.fillStyle=NT.css;c.fillRect(b[0]-90,b[1]-90,b[2]-b[0]+180,b[3]-b[1]+180)}}
+/* ───── 뜰의 내력(끝 목표) ─────
+   큰 일을 하나 마칠 때마다 스승의 글이 한 장씩 열림(일곱 장). 읽으면 옥구슬. 일곱 장을 다 읽으면 끝 장: 스승이 돌아와 큰 뜰지기가 됨.
+   그 뒤로 대문 밖에 삿갓 쓴 스승이 서 있고, 제자에게 남길 내 쪽지를 써 둘 수 있음(S.myNote, 쪽지 창 맨 끝에 보임).
+   S.lore = {r{장:1} 읽은 장, end 끝 장 봄}. 받는 것은 누르는 자리에서 바로 저장 */
+const LORE=[
+ {t:'물려받은 뜰',c:'뜰과 마을을 다 가꾸기',ok:()=>S.area>=AREAS.length,x:'뜰이 다 피었구나.\n나도 스승께 이 뜰을 받던 날,\n잡풀부터 뽑았느니라.'},
+ {t:'장날 북소리',c:'놀이마당을 다 짓기',ok:()=>spN()>=NOLI.tasks.length,x:'나는 장날 북소리를 들으며 컸다.\n뜰은 담 안에만 있는 것이 아니다.\n사람이 모이는 곳이 다 뜰이다.'},
+ {t:'한양 가는 길',c:'한양 길가를 다 고치기',ok:()=>hyN()>=8,x:'젊은 날 이 길로 한양에 갔다.\n봇짐에는 꽃씨 한 줌뿐이었지.\n고갯길은 그때도 미끄러웠다.'},
+ {t:'궁궐의 동산바치',c:'궁궐을 다 고치기',ok:()=>ggN()>=8,x:'내 스승의 스승은\n궁궐 후원을 가꾸던 동산바치셨다.\n임금의 뜰도 네 뜰도 흙은 같은 흙이다.'},
+ {t:'신선대',c:'신선대에 한 번 오르기',ok:()=>!!(S.sn&&S.sn.n>=1),x:'신선대에 올랐느냐.\n복숭아 든 노인을 보았거든\n안부를 전해 다오. 이 뜰을 처음 여신 분이다.'},
+ {t:'찾아오는 것들',c:'신선 산 도감을 다 모으기',ok:()=>!!(S.sn&&S.sn.bk&&SN_BK.every((x,k)=>S.sn.bk[k])),x:'학도 사슴도 뜰을 찾는다.\n잘 가꾼 뜰에는\n부르지 않아도 온다.'},
+ {t:'이름 없는 꽃',c:'진상 행렬로 왕궁에 세 번 닿기',ok:()=>!!(S.jin&&S.jin.n>=3),x:'네 뜰의 것이 왕궁에 세 번 올랐다지.\n이름은 남기지 마라.\n꽃이 남으면 된다.'}];
+function loreState(){if(!S.lore)S.lore={r:{},end:0};return S.lore}
+function loreN(){const L=loreState();return LORE.filter((x,i)=>L.r[i]).length}
+function loreNew(){if(!S)return false;const L=loreState();return LORE.some((x,i)=>!L.r[i]&&x.ok())||(!L.end&&loreN()>=LORE.length)}
+function loreRead(i){const L=loreState(),x=LORE[i];if(!x.ok())return;const first=!L.r[i];if(first){L.r[i]=1;S.gem+=5;save();SFX.give();refresh()}
+ modal(b=>{b.append(h('h2','',(i+1)+'장 · '+x.t));const d=h('div','notec',x.x);d.append(h('small','','— 스승'));b.append(d);if(first)b.append(h('small','','옥구슬 +5'));const e=h('div','row end');e.append(btn('내력 보기','sb pri',openLore));b.append(e)})}
+function loreEnd(){const L=loreState();if(loreN()<LORE.length)return;const first=!L.end,Ls=[['muk','멍! 멍!\n(먹물이가 대문으로 달려간다)'],['me','대문 밖에 삿갓 쓴 노인이 서 있다.'],['sage','꽃이 지고 다시 필 무렵\n들르마 했지.\n잘 가꾸었구나.'],['sage','이제 네가 큰 뜰지기다.\n네 제자에게 남길 쪽지를\n한 장 써 두거라.']];
+ if(first){L.end=1;S.gem+=50;const ow=ownTools();let nm='';if(ow.length){const x=toolGift(ow[Math.random()*ow.length|0]);gift(x,1);nm=giftName(x)+' · '}save();SFX.give();refresh();Ls.push(['me','큰 뜰지기가 되었다.\n'+nm+'옥구슬 +50'])}
+ closeModal();if(scene)hySet(0);if(view!=='garden')show('garden');renderTasks();{const p=IP(LORE_AT[0],LORE_AT[1],0);camTo(p[0],p[1]-20)}say(Ls,openLore)}
+function openLore(){const L=loreState(),n=loreN();modal(b=>{const hd=h('div','nh');hd.append(img('map'),h('h2','','뜰의 내력'));b.append(hd,h('p','','큰 일을 마칠 때마다 스승의 글이 한 장씩 열려요.\n읽은 장 '+n+' / '+LORE.length));
+ LORE.forEach((x,i)=>{const r=h('div','tk sm'),tx=h('div','tx'),rd=!!L.r[i],ok=x.ok();tx.append(h('b','',(i+1)+'장 · '+(rd||ok?x.t:'?')),h('small','',rd?'읽었어요':ok?'새 글이 왔어요':x.c));r.append(tx);if(rd)r.append(btn('다시','sb',()=>loreRead(i)));else if(ok)r.append(btn('읽기','sb pri',()=>loreRead(i)));b.append(r)});
+ {const r=h('div','tk'),tx=h('div','tx'),ok=n>=LORE.length;tx.append(h('b','','끝 장 · '+(L.end?'돌아온 스승':'?')),h('small','',L.end?'큰 뜰지기가 되었어요':ok?'누가 대문을 두드려요':'일곱 장을 다 읽기'));r.append(tx);if(ok)r.append(btn(L.end?'다시':'나가 보기','sb'+(L.end?'':' pri'),loreEnd));b.append(r)}
+ if(L.end){const lb=h('label','fld','제자에게 남길 쪽지'),inp=h('input');inp.maxLength=30;inp.value=S.myNote||'';inp.placeholder='한 줄 적어 두세요';inp.autocomplete='off';inp.onchange=()=>{S.myNote=inp.value.trim().slice(0,30);save();toast('쪽지를 적어 두었어요')};lb.append(inp);b.append(lb)}
+ const e=h('div','row end');e.append(btn('쪽지','sb',openNotes),btn('닫기','sb pri',closeModal));b.append(e)})}
+/* 내력의 새 장이 열린 것을 알림: 처음 한 번은 창으로, 그 뒤로는 더 보기 단추의 붉은 점으로 */
+function loreCard(){if(!S||S.loreSaw||view!=='garden'||scene||busy||talkQ||looking||!$('modal').hidden||!loreNew())return;S.loreSaw=1;save();SFX.give();
+ modal(b=>{const hd=h('div','nh');hd.append(img('map'),h('h2','','뜰의 내력이 열렸어요'));b.append(hd,h('p','','스승이 남긴 글이 한 장 왔어요.\n큰 일을 마칠 때마다 한 장씩 열려요.'),h('small','','더 보기 → 내력에서 언제든 봐요'));const e=h('div','row end');e.append(btn('나중에','sb',closeModal),btn('읽어 보기','sb pri',openLore));b.append(e)})}
+const LORE_AT=[5.9,-2.6];
+function loreDraw(c,t,st){if(st.one||!st.lore||!st.lore.end)return;const p=IP(LORE_AT[0],LORE_AT[1],0),X=p[0],Y=p[1],b=Math.sin(t*1.6)*.5;E(c,X+1,Y+1,9,3,'rgba(60,50,40,.25)');L(c,[X+9,Y,X+10,Y-27],1.4,'#7a5232');E(c,X+10,Y-27.6,1.6,1.8,'#d9b45e');
+ G(c,[X-7,Y,X-5.4,Y-16+b,X+5.4,Y-16+b,X+7,Y],'#f3f0e6');G(c,[X-7,Y,X-6.6,Y-3,X+6.6,Y-3,X+7,Y],'#cfd8dc');R(c,X-5.6,Y-10+b,11.2,2,.6,'#5f7f95');L(c,[X,Y-16+b,X,Y-3],.7,'rgba(90,70,50,.3)');
+ E(c,X,Y-20.4+b,4.8,4.8,'#f1dcc0');G(c,[X-3,Y-18.6+b,X,Y-10+b,X+3,Y-18.6+b],'#fffdf6');E(c,X-1.7,Y-21+b,.6,.6,'#2b2622');E(c,X+1.7,Y-21+b,.6,.6,'#2b2622');G(c,[X-10.4,Y-22.6+b,X,Y-31+b,X+10.4,Y-22.6+b],'#d9b45e');L(c,[X-10.4,Y-22.6+b,X+10.4,Y-22.6+b],1.1,'#b98f3e');L(c,[X-5,Y-26.6+b,X+5,Y-26.6+b],.6,'#b98f3e');
+ R(c,X-9,Y-14+b,3.4,8,1.4,'#a57443');L(c,[X-7.4,Y-14+b,X-4,Y-16+b],.9,'#7a5232')}
 /* ───── 주막 돌림판 ─────
    주막 평상에 멍석을 깔면(jm_mat) 열림. 엽전을 걸고 돌림: 꽝 · 엽전 · 물건 · 도구 조각 · 옥구슬 · 대박. 횟수 제한 없음.
    건 돈보다 덜 돌아오는 놀이(엽전을 쓰는 곳). 대박이 터지면 스물다섯 판 동안 판이 식음(S.rl.cold, 사용자 261203: 보이지 않게). S.rl.hot(판돈 두 배)은 이제 켜지 않음.
@@ -3328,7 +3362,7 @@ function openRl(){if(!S.rl)S.rl={hot:0,n:0};modal(b=>{const hd=h('div','nh');hd.
  const e=h('div','row end');e.append(btn('닫기','sb pri',closeModal));b.append(e)})}
 /* 뜰 그림 위의 표지: 한양 가는 길의 이정표(큰길 갈림목) · 주막 평상 곁의 돌림판. 열린 뒤에만 서고, 누르면 그 창이 열림 */
 const JIN_AT=[6.4,-7.1],SAN_AT=[10.2,-8.6],RL_AT=[JB[0]+2.62,JB[1]+3.72,.44];
-function signDraw(c,t,st){if(st.one)return;
+function signDraw(c,t,st){if(st.one)return;loreDraw(c,t,st);
  if(st.area>=PAGE3){const p=IP(JIN_AT[0],JIN_AT[1],0);E(c,p[0]+1,p[1]+1,6,2.2,'rgba(60,80,45,.25)');L(c,[p[0],p[1],p[0],p[1]-27],2.6,'#7a5a44');L(c,[p[0]-.7,p[1],p[0]-.7,p[1]-27],.8,'#9a7a5c');
   G(c,[p[0]-3,p[1]-27,p[0]+17,p[1]-27,p[0]+22,p[1]-21.5,p[0]+17,p[1]-16,p[0]-3,p[1]-16],'#8a6442');G(c,[p[0]-1.6,p[1]-25.6,p[0]+16.4,p[1]-25.6,p[0]+20.2,p[1]-21.5,p[0]+16.4,p[1]-17.4,p[0]-1.6,p[1]-17.4],'#fffdf6');
   c.font='7.5px Jua,"Malgun Gothic",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#4a3826';c.fillText('한양',p[0]+8,p[1]-21.2);E(c,p[0],p[1]-28.4,2.4,1.4,'#5a4034')}
@@ -3340,6 +3374,7 @@ function signDraw(c,t,st){if(st.one)return;
   E(c,p[0],y,8,8,'#8a6442');const cl=['#f3dc9a','#ece5d2','#c4e3c8','#f2b84a','#ece5d2','#e06a5a'];for(let i=0;i<6;i++){const a=t*.5+i*1.0472;c.beginPath();c.moveTo(p[0],y);c.arc(p[0],y,6.6,a,a+1.0472);c.closePath();c.fillStyle=cl[i];c.fill()}
   E(c,p[0],y,1.6,1.6,'#8a6442');G(c,[p[0]-2.4,y-9.6,p[0]+2.4,y-9.6,p[0],y-5.6],'#d9483a')}}
 function signTap(wx,wy,near){if(!S)return false;
+ if(S.lore&&S.lore.end){const p=IP(LORE_AT[0],LORE_AT[1],0);if(near(p[0],p[1]-16,16)){SFX.rev();toast(['스승: 꽃이 남으면 된다.','스승: 차 한 잔 얻어 마시마.','스승: 먹물이가 살이 올랐구나.'][Math.random()*3|0]);return true}}
  if(jinOpen()){const p=IP(JIN_AT[0],JIN_AT[1],0);if(near(p[0]+6,p[1]-18,18)){openJin();return true}}
  if(sanOpen()){const p=IP(SAN_AT[0],SAN_AT[1],0);if(near(p[0]-8,p[1]-20,18)){hySet(2);return true}}
  if(rlOpen()){const p=IP(RL_AT[0],RL_AT[1],RL_AT[2]);if(near(p[0],p[1]-14,15)){openRl();return true}}return false}
@@ -3394,7 +3429,7 @@ function renderTasks(){const w=$('tasks');w.innerHTML='';const a=AREAS[S.area],t
   if(gt)w.append(nowCard(gt,haveCount(),()=>doTask(gt)));else{const r=h('div','tk done'),tx=h('div','tx');tx.append(h('b','','궁궐을 다 고쳤어요'),h('small','','왕궁 하사품에 옥구슬 +'+ggGem()));r.append(tx);w.append(r)}return}
  if(scene){const ht=hyNext(),n=hyN();$('gTitle').textContent=HY.n;const hd=h('div','ah');hd.append(h('span','','길가 고치기'));{const pb=h('span','pbar'),pf=h('i');pf.style.width=Math.round(n/8*100)+'%';pb.append(pf,h('b','',n+' / 8'));hd.append(pb)}hd.append(btn('마을로','sb',()=>hySet(0)));w.append(hd);
   if(ht){w.append(nowCard(ht,haveCount(),()=>doTask(ht)))}else{const r=h('div','tk done'),tx=h('div','tx');tx.append(h('b','','길을 다 고쳤어요'),h('small','','성문 안 궁궐에 들어갈 수 있어요'));r.append(tx,btn('궁궐로','sb pri',()=>hySet(3)));w.append(r)}return}
- $('gTitle').textContent=S.garden+' · '+(a?a.n:'다 가꿈');
+ $('gTitle').textContent=S.garden+' · '+(a?a.n:S.lore&&S.lore.end?'큰 뜰지기':'다 가꿈');
  {const ge=$('gEvt'),cl=wkClaimable(),E=EVS[evNow()];ge.hidden=S.tut<5;ge.classList.toggle('glow',cl);ge.querySelector('img').src=iconURL(E.ic);ge.querySelector('span').textContent=E.s;ge.setAttribute('aria-label',E.n)}
  const hd=h('div','ah');hd.append(h('span','',a?a.n:'뜰'));if(a)hd.append(areaBar(a));hd.append(famBtn());w.append(hd);
  if(t)w.append(nowCard(t,haveCount(),()=>doTask(t)));
@@ -3420,7 +3455,7 @@ function openBag(){modal(b=>{b.append(h('h2','','보따리'));
  const e=h('div','row end');if(S.bagN<CFG.BAG_MAX){const p=bagCost(),x=btn('칸 늘리기 ','sb'+(S.coin>=p?'':' off'),()=>{const c=bagCost();if(S.coin<c){SFX.no();toast('엽전이 '+(c-S.coin)+'냥 모자라요');return}S.coin-=c;S.bagN++;SFX.give();refresh();openBag()});x.append(img('coin'),document.createTextNode(' '+p));e.append(x)}
  e.append(btn('닫기','sb pri',closeModal));b.append(g,e)})}
 function openNotes(){modal(b=>{b.append(h('h2','','스승의 쪽지'),h('p','','구역을 다 고치면 먹물이가 한 장씩 물어 와요.'));S.notes.forEach(n=>{const d=h('div','notec',NOTES[n]);d.append(h('small','','— 스승'));b.append(d)});
- if(S.notes.length<NOTES.length)b.append(h('p','','아직 못 찾은 쪽지 '+(NOTES.length-S.notes.length)+'장'));const e=h('div','row end');e.append(btn('닫기','sb pri',closeModal));b.append(e)})}
+ if(S.notes.length<NOTES.length)b.append(h('p','','아직 못 찾은 쪽지 '+(NOTES.length-S.notes.length)+'장'));if(S.myNote){const d=h('div','notec',S.myNote);d.append(h('small','','— 나, 제자에게'));b.append(d)}const e=h('div','row end');e.append(btn('닫기','sb pri',closeModal));b.append(e)})}
 function openEnergy(){const mx=enMax();modal(b=>{const hd=h('div','nh');hd.append(img('en'),h('h2','','기력'));b.append(hd,h('p','',mmss(enMs())+'마다 1씩, '+mx+'까지 차요.\n지금 '+S.en+(S.en<mx?' · 다음까지 '+$('enT').textContent:' · 가득')));
  if(enMax0()<CFG.EN_CAP){const r=h('div','tk'),tx=h('div','tx'),p=enUpCost();tx.append(h('b','','기력 통 키우기'),h('small','',mx+' → '+(mx+CFG.EN_STEP)+' · 기력도 가득 차요'));
   const u=btn('','sb'+(S.coin>=p?' pri':' off'),()=>{const c=enUpCost();if(S.coin<c){SFX.no();toast('엽전이 '+(c-S.coin)+'냥 모자라요');return}S.coin-=c;S.enMax=enMax0()+CFG.EN_STEP;/* 통을 키우면 기력도 새 통만큼 가득 참(이미 넘쳐 있었으면 늘어난 만큼만 더함) */S.en=Math.max(S.en+CFG.EN_STEP,enMax());S.enAt=Date.now();SFX.give();bump($('hEn'));refresh();openEnergy();toast('통이 커졌어요 · 기력 가득')});u.append(img('coin'),document.createTextNode(' '+p));r.append(img('en'),tx,u);b.append(r)}
@@ -3428,7 +3463,7 @@ function openEnergy(){const mx=enMax();modal(b=>{const hd=h('div','nh');hd.appen
 function openMore(){modal(b=>{b.append(h('h2','','더 보기'),h('p','','같은 것 둘을 끌어다 합쳐요.\n주문으로 엽전을 벌어 뜰을 고쳐요.\n덩굴은 같은 것을 올리면 풀려요.'));
  const cats=h('div','row');S.cats.forEach(id=>{const s=h('span','pill');s.append(img('p_'+id),document.createTextNode(WHO[id].n));cats.append(s)});b.append(h('b','','강아지 식구 '+S.cats.length+'마리'),cats);
  const lb=h('label','fld','뜰 이름'),inp=h('input');inp.id='gName';inp.maxLength=10;inp.value=S.garden;inp.autocomplete='off';inp.onchange=()=>{const v=inp.value.trim().slice(0,10);if(v){S.garden=v;renderTasks();save()}};lb.append(inp);b.append(lb);
- const mn=h('div','row');mn.append(btn('도감','sb'+(colClaims()?' pri':''),openBook),btn('식구','sb',openFam),btn('이웃','sb',openNb),btn('할 일','sb'+(dqClaimable()?' pri':''),openQuests),btn('출석','sb',openAtt),btn('쪽지','sb',openNotes),btn('소식','sb',()=>openNews(false)));b.append(mn);
+ const mn=h('div','row');mn.append(btn('도감','sb'+(colClaims()?' pri':''),openBook),btn('식구','sb',openFam),btn('이웃','sb',openNb),btn('할 일','sb'+(dqClaimable()?' pri':''),openQuests),btn('출석','sb',openAtt),btn('쪽지','sb',openNotes),btn('내력','sb'+(loreNew()?' pri':''),openLore),btn('소식','sb',()=>openNews(false)));b.append(mn);
  const e=h('div','row end');e.append(btn('소리 '+(S.snd?'끄기':'켜기'),'sb',()=>{S.snd=S.snd?0:1;save();openMore()}));if(navigator.vibrate)e.append(btn('진동 '+(S.vib===0?'켜기':'끄기'),'sb',()=>{S.vib=S.vib===0?1:0;save();buzz(20);openMore()}));e.append(btn('밤 빛 '+(S.nt===0?'켜기':'끄기'),'sb',()=>{S.nt=S.nt===0?1:0;NT.at=-9;save();openMore()}),btn('처음부터 다시','sb',resetAsk),btn('닫기','sb pri',closeModal));b.append(e)})}
 /* 소식 창. first=큰 패치 뒤 처음 들어왔을 때(못 본 것만, 닫으면 하루 선물로 이어짐) */
 function openNews(first){const from=first?S.news|0:-1,ls=NEWS.filter(x=>x.n>from).slice(0,first?1:3);if(first){S.news=NEWS_N;save()}
@@ -3524,7 +3559,7 @@ function start(){
  window.addEventListener('resize',()=>{if(!S){if(!$('start').hidden)sizeScene($('sCv'));return}hudFit();if(view==='board')sizeBoard();else{sizeGarden();camFit()}});
  document.addEventListener('visibilitychange',()=>{if(S&&document.hidden)saveNow();else if(S){tickEn();if(S.alt===2)funTick();hud();if(S.intro&&!talkQ)checkGift()}});
  window.addEventListener('pagehide',()=>{if(S)saveNow()});
- setInterval(()=>{if(S){tickEn();if(S.alt===2)funTick();enTimer();placeCard();jmCard();amCard();decoCard();playCard();sanTick();sanDogTick()}},1000);
+ setInterval(()=>{if(S){tickEn();if(S.alt===2)funTick();enTimer();placeCard();jmCard();amCard();decoCard();playCard();loreCard();sanTick();sanDogTick()}},1000);
  S=load();if(S)enter();else showStart();
  initCloud();requestAnimationFrame(loop);
  window.__sd={state:()=>S,drop,tap,give,spawn,show,icon:iconURL,CH,AREAS,fix:fixState,poll:newsPoll,NEWS,cam,world:worldIso,day:d=>{fakeDay=d;refresh();if(view==='garden')renderTasks()},book:openBook,wk:openWk,sp:openSp,NOLI,ev:openEv,lq:openLq,nb:openNb,tk:openTk,tcol:openTcol,alt:altGo,mb:MB,wkb:wkbEnter,map:openMap,look:lookSet,fun:openFun,hour:h=>{NT.h=h;NT.at=-9},deco:v=>{decoShow=v?1:0},road:roadIso,hy:hySet,san:sanIso,gg:ggIso};
