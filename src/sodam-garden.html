@@ -416,6 +416,7 @@ const SAVE='sodam-garden-save-v1';
 /* 소식: 큰 패치를 올릴 때 맨 앞에 한 묶음을 넣고 n을 1 올림(작은 고침은 넣지 않음).
    하던 사람은 다음에 들어올 때 한 번 보고, 더 보기 → 소식에서 다시 봄. build.ps1이 맨 앞 n을 version.txt에 적음 */
 const NEWS=[
+ {n:24,d:'12월 3일',t:'마을을 눌러 보세요',l:['오리 · 물레방아 · 당산나무 · 주막','지나가는 마을 사람도 대답해요']},
  {n:23,d:'12월 3일',t:'잠긴 곳은 묵은 숲',l:['잡목 · 대숲 · 덩굴이 우거졌어요','무너진 돌담과 기운 석등이 숨어 있어요']},
  {n:22,d:'12월 3일',t:'화면에 꽉 차는 판',l:['판이 화면 비율에 맞춰 넓어져요','넓히기 전에도 양옆이 비지 않아요']},
 {n:21,d:'12월 3일',t:'한 땅으로 이어진 마을',l:['뜰 둘레에 산 · 개울 · 길 · 논밭 · 초가','놀이마당까지 길로 이어져요','물레방아와 오리, 마을 사람이 움직여요']},
@@ -1556,23 +1557,51 @@ function vDuck(c,X,Y,s,f,cl){c.save();c.translate(X,Y);c.scale(s*f,s);E(c,-.6,1.
 function vAlong(R,u){const d=R.d,g=d[d.length-1]*u;let i=1;while(i<d.length-1&&d[i]<g)i++;const e=(g-d[i-1])/((d[i]-d[i-1])||1),a=R.p[i-1],b=R.p[i];return[a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e,b[0]-a[0]]}
 /* 걷는 이: [길 번호, 처음, 끝, 빠르기, 엇박, 생김새, 길 가운데에서 아래로 비켜 걷는 px] — 뜰·놀이마당의 축대나 초가 지붕에 가려야 할 자리는 피해서 잡음 */
 const VFOLK=[[3,.64,.97,.011,0,0,3],[2,.12,.85,.009,.7,1,0],[1,.24,.8,.03,.3,2,-3],[4,.14,.6,.011,1.3,0,3],[1,.3,.76,.03,.52,3,-2]];
+/* 마을을 눌렀을 때의 반응(VFX): 오리는 꽥꽥 뛰고, 물레방아는 세게 돌고, 당산나무는 잎을 떨구고, 주막은 김을 올리고, 걷는 이는 한마디 함.
+   모두 그림일 뿐 저장에는 손대지 않음. q = 떠 있는 말풍선·효과, spinT · ma = 물레방아를 누른 때와 그 뒤로 더 돈 각도.
+   VHOT = 제자리에 있는 것: [칸 x, 칸 y, 높이, 누르는 반지름 px, 말, 효과] */
+const VFX={q:[],spinT:-9,ma:0,lt:0},FOLKSAY=['물 길러 가요','나무하러 가요','같이 놀자!','나 잡아 봐라!'],
+ VHOT=[[-10.2,-5.6,3,30,'소원 하나 빌었어요','leaf'],[10.2,-3.25,1.2,25,'국밥 끓는 냄새','steam'],[-6.5,-11.9,1.6,22,'바람이 시원해요','']];
+function folkAt(i,t){const w=VFOLK[i],x=(t*w[3]+w[4])%2,p=vAlong(VIL.rd[w[0]],w[1]+(w[2]-w[1])*(x<1?x:2-x));return[p[0],p[1]+w[6],(x<1?1:-1)*(p[2]>=0?1:-1)]}
+function vfxOn(k,i,t,d){const f=VFX.q.find(f=>f.k===k&&f.i===i);return f&&t>=f.t0&&t-f.t0<d?t-f.t0:-1}
+function vilTap(wx,wy,t){if(!VIL.cv)return false;const m=18/cam.k,near=(x,y,r)=>Math.hypot(x-wx,y-wy)<Math.max(r,m),say=(k,i,tx)=>{VFX.q=VFX.q.filter(f=>f.k!==k||f.i!==i);VFX.q.push({k,i,tx,t0:t});SFX.rev();buzz(8);return true};
+ if(VIL.rd)for(let i=0;i<VFOLK.length;i++){const p=folkAt(i,t);if(near(p[0],p[1]-8,13))return say('folk',i,FOLKSAY[VFOLK[i][5]])}
+ for(let i=0;i<(VIL.duck||[]).length;i++){const d=VIL.duck[i],q=Math.sin(t*.22+i*1.7)*11;if(near(d[0]+d[2]*q,d[1]+d[3]*q,15))return say('duck',i,'꽥꽥!')}
+ const M=VIL.mill;if(M){const o=IP(M[0],M[1],M[2]);if(near(o[0],o[1],22)){VFX.spinT=t;return say('mill',0,'쿵덕쿵덕')}}
+ const F=VIL.wf;if(F&&near((F[0]+F[2])/2,(F[1]+F[3])/2,24))return say('wf',0,'쏴아아');
+ for(let i=0;i<VHOT.length;i++){const h=VHOT[i],p=IP(h[0],h[1],h[2]);if(near(p[0],p[1],h[3]))return say('hot',i,h[4])}
+ return false}
 /* 움직이는 것 ①: 물결 · 폭포 · 물레방아 (뜰보다 먼저 그림) */
 function vilLive(c,t,vb){const P=VIL.sp,n=P.length-1,inV=(x,y,m)=>!vb||(x>vb[0]-m&&x<vb[2]+m&&y>vb[1]-m&&y<vb[3]+m);
+ {const dt=Math.min(.1,Math.max(0,t-VFX.lt)),q=t-VFX.spinT;VFX.lt=t;if(q>=0&&q<3)VFX.ma+=dt*7*(1-q/3)}
  for(let i=0;i<30;i++){const u=(t*.03*(1+(i%3)*.3)+i*.618034)%1,f=u*n,k=Math.min(n-1,f|0),a=P[k],q=P[k+1],e=f-k,x=a[0]+(q[0]-a[0])*e,y=a[1]+(q[1]-a[1])*e;if(!inV(x,y,14))continue;
   const dx=q[0]-a[0],dy=q[1]-a[1],l=Math.hypot(dx,dy)||1,o=((i*37)%11/10-.5)*VIL.sw[k]*6.4,ox=-dy/l*o,oy=dx/l*o*.6,al=.8*Math.min(1,u*9,(1-u)*9);L(c,[x+ox-dx/l*3.4,y+oy-dy/l*3.4,x+ox+dx/l*3.4,y+oy+dy/l*3.4],1.1,'rgba(255,255,255,'+al.toFixed(2)+')')}
  const F=VIL.wf;if(F&&inV(F[0],F[1],70)){for(let i=0;i<8;i++){const u=(t*.9+i/8)%1,x=F[0]+(F[2]-F[0])*u+((i%3)-1)*2,y=F[1]+(F[3]-F[1])*u;L(c,[x,y,x+(F[2]-F[0])*.07,y+(F[3]-F[1])*.07+2],1.3,'rgba(255,255,255,'+(.9-u*.3).toFixed(2)+')')}
   for(let i=0;i<3;i++){const u=(t*.5+i/3)%1,q=5+u*11;c.beginPath();c.ellipse(F[2]-3,F[3]+5,q,q*.42,0,0,6.2832);c.lineWidth=1;c.strokeStyle='rgba(255,255,255,'+(.7*(1-u)).toFixed(2)+')';c.stroke()}}
- const M=VIL.mill;if(M){const o=IP(M[0],M[1],M[2]);if(inV(o[0],o[1],40)){const Rw=M[3],a0=-t*.8,pt=(a,k)=>IP(M[0],M[1]+Rw*k*Math.cos(a),M[2]+Rw*k*Math.sin(a));
+ const M=VIL.mill;if(M){const o=IP(M[0],M[1],M[2]);if(inV(o[0],o[1],40)){const Rw=M[3],a0=-t*.8-VFX.ma,pt=(a,k)=>IP(M[0],M[1]+Rw*k*Math.cos(a),M[2]+Rw*k*Math.sin(a));
    for(const[k,w,cl]of[[1,2.4,'#8a5f3a'],[.68,1.1,'#a57443']]){c.beginPath();for(let i=0;i<=22;i++){const p=pt(i/22*6.2832,k);i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])}c.lineWidth=w;c.strokeStyle=cl;c.stroke()}
    for(let i=0;i<8;i++){const a=a0+i*.7854,p=pt(a,1),q=IP(M[0]+.36,M[1]+Rw*Math.cos(a),M[2]+Rw*Math.sin(a));L(c,[o[0],o[1],p[0],p[1]],1.3,'#7a5232');L(c,[p[0],p[1],q[0],q[1]],2.8,'#b98552')}
    E(c,o[0],o[1],2.6,2.6,'#5a4034');
    const tp=IP(M[0]+.18,M[1]-.3,M[2]+Rw+.3);for(let i=0;i<3;i++){const u=(t*1.6+i/3)%1;L(c,[tp[0]+i-1,tp[1]+u*8,tp[0]+i-1,tp[1]+u*8+3.5],1,'rgba(235,248,250,.85)')}
    const bt=IP(M[0]+.2,M[1]+.25,0);for(let i=0;i<3;i++){const u=(t*.8+i/3)%1,q=3+u*8;c.beginPath();c.ellipse(bt[0],bt[1],q,q*.45,0,0,6.2832);c.lineWidth=.9;c.strokeStyle='rgba(255,255,255,'+(.6*(1-u)).toFixed(2)+')';c.stroke()}}}
- (VIL.duck||[]).forEach((d,i)=>{if(!inV(d[0],d[1],30))return;for(let j=d[4];j>=0;j--){const q=t*.22+i*1.7-j*.55,m=Math.sin(q)*11,f=Math.cos(q)*d[2]>=0?1:-1;vDuck(c,d[0]+d[2]*m+(j?(j%2?4:-3):0),d[1]+d[3]*m+Math.sin(t*2+i+j)*.5+(j?2*j-1:0),j?.6:1,f,j?'#f6d76a':'#fffdf5')}});
- if(VIL.rd)VFOLK.forEach(w=>{const x=(t*w[3]+w[4])%2,p=vAlong(VIL.rd[w[0]],w[1]+(w[2]-w[1])*(x<1?x:2-x));if(!inV(p[0],p[1],24))return;vFolk(c,p[0],p[1]+w[6],w[5],(x<1?1:-1)*(p[2]>=0?1:-1),t*(w[5]>1?11:6)+w[4]*9,w[5]>1?.78:1)})}
+ (VIL.duck||[]).forEach((d,i)=>{if(!inV(d[0],d[1],30))return;const hq=vfxOn('duck',i,t,1.3);
+  if(hq>=0){const m=Math.sin(t*.22+i*1.7)*11;for(let k=0;k<2;k++){const u=(hq*1.5+k/2)%1,q=4+u*11;c.beginPath();c.ellipse(d[0]+d[2]*m,d[1]+d[3]*m+2,q,q*.45,0,0,6.2832);c.lineWidth=1;c.strokeStyle='rgba(255,255,255,'+(.75*(1-u)*(1-hq/1.3)).toFixed(2)+')';c.stroke()}}
+  for(let j=d[4];j>=0;j--){const q=t*.22+i*1.7-j*.55,m=Math.sin(q)*11,f=Math.cos(q)*d[2]>=0?1:-1,hop=hq>=0?Math.abs(Math.sin(hq*9-j*.8))*5*(1-hq/1.3):0;vDuck(c,d[0]+d[2]*m+(j?(j%2?4:-3):0),d[1]+d[3]*m+Math.sin(t*2+i+j)*.5+(j?2*j-1:0)-hop,j?.6:1,f,j?'#f6d76a':'#fffdf5')}});
+ if(VIL.rd)VFOLK.forEach((w,i)=>{const p=folkAt(i,t);if(!inV(p[0],p[1],24))return;const hq=vfxOn('folk',i,t,1.1),hop=hq>=0?Math.abs(Math.sin(hq*8.6))*4.5*(1-hq/1.1):0;vFolk(c,p[0],p[1]-hop,w[5],p[2],t*(w[5]>1?11:6)+w[4]*9,w[5]>1?.78:1)})}
 /* 움직이는 것 ②: 굴뚝 연기 · 새 · 구름 (맨 위에 그림) */
 function vilTop(c,t,vb){const b=VIL.b,W=b[2]-b[0]+260;
  VIL.smoke.forEach((p,j)=>{if(vb&&(p[0]<vb[0]-30||p[0]>vb[2]+30||p[1]<vb[1]-10||p[1]>vb[3]+50))return;for(let i=0;i<5;i++){const u=(t*.16+i/5+j*.37)%1;E(c,p[0]+Math.sin(u*5+j+i)*2.5+u*9,p[1]-u*30,2.2+u*5.5,1.8+u*4,'rgba(250,248,240,'+(.55*(1-u)*Math.min(1,u*6)).toFixed(2)+')')}});
+ /* 눌러서 생긴 것: 당산나무 잎 · 주막 김 · 말풍선 */
+ if(VFX.q.length){VFX.q=VFX.q.filter(f=>t-f.t0<2.4&&t>f.t0-1);VFX.q.forEach(f=>{const q=t-f.t0;let x,y;
+  if(f.k==='folk'){if(!VIL.rd)return;const p=folkAt(f.i,t);x=p[0];y=p[1]-25}
+  else if(f.k==='duck'){const d=VIL.duck&&VIL.duck[f.i];if(!d)return;const m=Math.sin(t*.22+f.i*1.7)*11;x=d[0]+d[2]*m;y=d[1]+d[3]*m-16}
+  else if(f.k==='mill'){const M=VIL.mill;if(!M)return;const o=IP(M[0],M[1],M[2]);x=o[0];y=o[1]-25}
+  else if(f.k==='wf'){const F=VIL.wf;if(!F)return;x=(F[0]+F[2])/2;y=F[1]-8}
+  else{const h=VHOT[f.i],p=IP(h[0],h[1],h[2]);x=p[0];y=p[1]-h[3]*.55;
+   if(h[5]==='leaf')for(let j=0;j<14;j++){const u=(j*.618)%1,v=(j*.37)%1,qq=q-v*.5;if(qq<0)continue;c.globalAlpha=Math.max(0,1-qq/1.9);LF(c,p[0]+(u-.5)*58+Math.sin(qq*3+j)*6,p[1]-6+qq*(20+v*16),4.6,qq*4+j,j%3?'#86c06c':'#b9d67c');c.globalAlpha=1}
+   else if(h[5]==='steam')for(let j=0;j<6;j++){const u=(q*.6+j/6)%1;E(c,p[0]-14+j*3+Math.sin(u*6+j)*3,p[1]+4-u*30,3+u*6,2.4+u*4.6,'rgba(255,253,246,'+(.7*(1-u)*Math.min(1,q*4)*Math.max(0,Math.min(1,(2.4-q)*2))).toFixed(2)+')')}}
+  const al=Math.min(1,q*9,(2.4-q)*2.5);if(al<=0)return;y-=Math.min(1,q*4)*5;c.globalAlpha=al;c.font='10px Jua,"Malgun Gothic",sans-serif';const w=c.measureText(f.tx).width+13;
+  R(c,x-w/2-1,y-10.2,w+2,18.4,9,'#8a6442');G(c,[x-4.4,y+7.4,x+4.4,y+7.4,x,y+12.4],'#8a6442');R(c,x-w/2,y-9.2,w,16.4,8,'#fffdf6');G(c,[x-3.2,y+6.6,x+3.2,y+6.6,x,y+10.6],'#fffdf6');c.textAlign='center';c.textBaseline='middle';c.fillStyle='#4a3826';c.fillText(f.tx,x,y-.4);c.globalAlpha=1})}
  if(vb&&vb[1]>30)return;
  for(let i=0;i<4;i++){const x=b[0]-130+((t*(2.4+i*.7)+i*330)%W),y=b[1]+16+i*17,s=.9+i*.14;c.globalAlpha=.72;E(c,x,y,26*s,7*s,'#ffffff');E(c,x-14*s,y+2.5,14*s,5*s,'#ffffff');E(c,x+15*s,y+3,16*s,5.4*s,'#ffffff');c.globalAlpha=1}
  for(let i=0;i<3;i++){const x=b[0]-130+((t*(13+i*3)+i*370)%W),y=b[1]+36+i*20+Math.sin(t*.7+i*2)*7,f=Math.sin(t*7+i*2)*3.2;Q(c,x-6,y-f,x-3,y-2.5,x,y,1.1,'#4a5a5a');Q(c,x,y,x+3,y-2.5,x+6,y-f,1.1,'#4a5a5a')}}
@@ -2242,6 +2271,8 @@ let gTapAt=0;
 function sceneTap(sx,sy){const wx=cam.x+sx/cam.k,wy=cam.y+sy/cam.k,t=performance.now()/1000;let best=null,bd=Math.max(16,20/cam.k);
  S.cats.forEach((id,i)=>{const h=dogHome(id,S);if(!h)return;const p=dogAt(i,h,t),dd=Math.hypot(p[0]-wx,p[1]-10-wy);if(dd<bd){bd=dd;best=id}});
  if(best){petHop={id:best,t0:t};SFX.rev();return}
+ /* 마을의 오리 · 물레방아 · 당산나무 · 주막 · 걷는 이 */
+ if(vilTap(wx,wy,t)){gTapAt=0;return}
  /* 놀이마당 땅(또는 그 위에 선 것)을 누르면 놀이마당 창 */
  if(!looking&&S.tut>=5&&[0,22].some(dy=>{const a=(wx-ISO.ox)/ISO.hw,b=(wy+dy-ISO.oy)/ISO.hh,x=(a+b)/2-SPB[0],y=(b-a)/2-SPB[1];return x>-.3&&y>-.3&&x<SPN+.3&&y<SPN+.3})){gTapAt=0;openSp();return}
  const n=performance.now();if(n-gTapAt<320){const k0=camDef();camZoom(cam.k>k0*1.3?k0/cam.k:1.7,sx,sy);gTapAt=0}else gTapAt=n}
