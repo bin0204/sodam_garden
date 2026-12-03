@@ -414,6 +414,7 @@ const SAVE='sodam-garden-save-v1';
 /* 소식: 큰 패치를 올릴 때 맨 앞에 한 묶음을 넣고 n을 1 올림(작은 고침은 넣지 않음).
    하던 사람은 다음에 들어올 때 한 번 보고, 더 보기 → 소식에서 다시 봄. build.ps1이 맨 앞 n을 version.txt에 적음 */
 const NEWS=[
+ {n:28,d:'12월 3일',t:'저녁과 밤의 뜰',l:['해 질 녘엔 노을, 밤엔 달과 별이 떠요','창호 · 석등 · 초롱에 불이 켜져요','더 보기에서 끌 수 있어요']},
  {n:27,d:'12월 3일',t:'높은 도구의 새 모습',l:['Lv 12부터 도구마다 생김새가 달라져요','꽃수레 · 연장 장 · 황포돛배 · 기와 가마 · 수라간']},
  {n:26,d:'12월 3일',t:'끌어서 보따리에',l:['물건을 보따리 단추로 끌어다 놓으면 들어가요']},
  {n:25,d:'12월 3일',t:'더 커진 판',l:['판 위의 패를 없애 판이 커졌어요','딴 판은 판 아래 단추로 가요','판 넓히기는 장터에 · 가득 차면 알려 줘요']},
@@ -1512,11 +1513,13 @@ function vFields(c,x0,y0,x1,y1,nx,ny,sd,kd){const r=rnd(sd),g=[],jx=(x1-x0)/nx*.
 
 /* 바탕 그림을 한 번 그려 둠 */
 function vilBuild(two){const b=two?WORLD.all:WORLD.front,s=(window.devicePixelRatio||1)>=1.5?3:2,x0=b[0],x1=b[2],W=x1-x0,H=b[3]-b[1],cv=VIL.cv||(VIL.cv=document.createElement('canvas'));
- cv.width=Math.round(W*s);cv.height=Math.round(H*s);const c=cv.getContext('2d');c.setTransform(s,0,0,s,-x0*s,-b[1]*s);VIL.key=two?2:1;VIL.b=b;VIL.s=s;VIL.smoke=[];
+ cv.width=Math.round(W*s);cv.height=Math.round(H*s);const c=cv.getContext('2d');c.setTransform(s,0,0,s,-x0*s,-b[1]*s);VIL.key=two?2:1;VIL.b=b;VIL.s=s;VIL.smoke=[];VIL.win=[];
  const r=rnd(77),O=[],sd=(x,y)=>rnd(Math.abs(Math.round(x*131+y*977))+7),top=x=>50+6*Math.sin(x*.013+1)+3*Math.sin(x*.041+2),
   T=(x,y,f,db)=>{const p=IP(x,y,0);if(p[0]<x0-70||p[0]>x1+70||p[1]>b[3]+80)return;O.push([p[1]+(db||0),()=>f(p[0],p[1],sd(x,y))])},
   B=(x,y,f,db)=>{O.push([IP(x,y,0)[1]+(db||0),f])},
-  hut=(x,y,w,d,ax,o)=>{B(x+w,y+d,()=>vHut(c,x,y,w,d,ax,sd(x,y),o));if(o&&o.smoke)VIL.smoke.push(IP(x+w+.89,y+.42,1.62))};
+  hut=(x,y,w,d,ax,o)=>{B(x+w,y+d,()=>vHut(c,x,y,w,d,ax,sd(x,y),o));if(o&&o.smoke)VIL.smoke.push(IP(x+w+.89,y+.42,1.62));
+   /* 밤에 불 켤 창호: 앞면(ax)의 칸마다 네 귀와 가운데를 적어 둠(부엌 널문 칸은 뺌) */
+   {const len=ax?d:w,m=Math.max(2,Math.round(len/1.05)),iu=.17/len,P=(u,z)=>IP(ax?x+w:x+w*u,ax?y+d*u:y+d,z);for(let i=0;i<m;i++){if(o&&o.kit===i)continue;const a=i/m+iu,e=(i+1)/m-iu,q=[P(a,.36),P(e,.36),P(e,1.16),P(a,1.16)],ct=P((a+e)/2,.76);VIL.win.push([q[0][0],q[0][1],q[1][0],q[1][1],q[2][0],q[2][1],q[3][0],q[3][1],ct[0],ct[1]])}}};
  /* 하늘과 해 */
  let g=c.createLinearGradient(0,b[1],0,70);g.addColorStop(0,'#c6dde6');g.addColorStop(.6,'#e4eee6');g.addColorStop(1,'#f4efdc');c.fillStyle=g;c.fillRect(x0,b[1],W,170);
  E(c,566,b[1]+27,30,30,'rgba(255,250,226,.45)');E(c,566,b[1]+27,16,16,'#fff9e4');
@@ -1671,14 +1674,56 @@ function vilTop(c,t,vb){const b=VIL.b,W=b[2]-b[0]+260;
   const al=Math.min(1,q*9,(2.4-q)*2.5);if(al<=0)return;y-=Math.min(1,q*4)*5;c.globalAlpha=al;c.font='10px Jua,"Malgun Gothic",sans-serif';const w=c.measureText(f.tx).width+13;
   R(c,x-w/2-1,y-10.2,w+2,18.4,9,'#8a6442');G(c,[x-4.4,y+7.4,x+4.4,y+7.4,x,y+12.4],'#8a6442');R(c,x-w/2,y-9.2,w,16.4,8,'#fffdf6');G(c,[x-3.2,y+6.6,x+3.2,y+6.6,x,y+10.6],'#fffdf6');c.textAlign='center';c.textBaseline='middle';c.fillStyle='#4a3826';c.fillText(f.tx,x,y-.4);c.globalAlpha=1})}
  if(vb&&vb[1]>30)return;
- for(let i=0;i<4;i++){const x=b[0]-130+((t*(2.4+i*.7)+i*330)%W),y=b[1]+16+i*17,s=.9+i*.14;c.globalAlpha=.72;E(c,x,y,26*s,7*s,'#ffffff');E(c,x-14*s,y+2.5,14*s,5*s,'#ffffff');E(c,x+15*s,y+3,16*s,5.4*s,'#ffffff');c.globalAlpha=1}
+ for(let i=0;i<4;i++){const x=b[0]-130+((t*(2.4+i*.7)+i*330)%W),y=b[1]+16+i*17,s=.9+i*.14;c.globalAlpha=.72;E(c,x,y,26*s,7*s,NT.w);E(c,x-14*s,y+2.5,14*s,5*s,NT.w);E(c,x+15*s,y+3,16*s,5.4*s,NT.w);c.globalAlpha=1}
  for(let i=0;i<3;i++){const x=b[0]-130+((t*(13+i*3)+i*370)%W),y=b[1]+36+i*20+Math.sin(t*.7+i*2)*7,f=Math.sin(t*7+i*2)*3.2;Q(c,x-6,y-f,x-3,y-2.5,x,y,1.1,'#4a5a5a');Q(c,x,y,x+3,y-2.5,x+6,y-f,1.1,'#4a5a5a')}}
 
-/* 온 세계를 그림. vb = 화면에 보이는 네모(세계 좌표) — 벗어난 뜰은 건너뜀 */
+/* ───── 저녁·밤 빛 ─────
+   기기 시계를 따라 뜰과 마을의 빛이 바뀜: 새벽(5시 반~7시) 분홍 → 낮(그대로) → 저녁(17시~) 노을 → 밤(8시쯤~) 달빛.
+   NKEY = [시각, 곱할 빛 r·g·b, 불 밝기] 를 이어 놓고 사이를 고르게 섞음.
+   NT.on 빛을 입힐지 · NT.css 덧칠할 빛 · NT.n 불 밝기(0~1: 창호 · 석등 · 초롱 · 달 · 별 · 반딧불) · NT.w 구름의 빛.
+   더 보기의 "밤 빛 끄기"(S.nt===0)로 끔 — 밤에만 하는 사람도 밝은 뜰을 볼 수 있게.
+   시험: __sd.hour(21) 로 시각을 바꿔 보고, __sd.hour(-1) 로 되돌림 */
+const NKEY=[[0,150,162,216,1],[5.4,150,162,216,1],[6.2,255,214,200,.25],[7.1,255,255,255,0],[16.9,255,255,255,0],[18.2,255,224,192,.4],[19.1,196,172,208,.85],[19.9,150,162,216,1],[24,150,162,216,1]];
+const NT={on:false,css:'#ffffff',n:0,w:'#ffffff',at:-9,h:-1,gl:null};
+function ntUpdate(t){if(t>=NT.at&&t-NT.at<5)return;NT.at=t;let hr=NT.h;if(hr<0){if(S&&S.nt===0){NT.on=false;NT.n=0;NT.w='#ffffff';return}const d=new Date();hr=d.getHours()+d.getMinutes()/60}
+ let i=0;while(i<NKEY.length-2&&hr>=NKEY[i+1][0])i++;const a=NKEY[i],b=NKEY[i+1],u=Math.min(1,Math.max(0,(hr-a[0])/(b[0]-a[0]))),m=k=>Math.round(a[k]+(b[k]-a[k])*u),r=m(1),g=m(2),bl=m(3);
+ NT.n=a[4]+(b[4]-a[4])*u;NT.on=r+g+bl<762;NT.w=NT.on?'rgb('+r+','+g+','+bl+')':'#ffffff';
+ /* 곱하기(multiply)로 입히면 기기에 따라 한 장 그리는 데 10ms쯤 더 걸려, 같은 빛이 나오는 반투명 덧칠로 바꿔 씀: 흰 곳은 곱한 것과 같고 어두운 곳은 살짝 그 빛이 돎 */
+ const al=1-Math.min(r,g,bl)/255,f=v=>al>0?Math.round((v/255-(1-al))/al*255):0;NT.css='rgba('+f(r)+','+f(g)+','+f(bl)+','+al.toFixed(3)+')'}
+/* 불빛 한 덩이: 한 번 그려 두고 더해 칠함 */
+function ntGlow(){if(NT.gl)return NT.gl;const cv=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'rgba(255,226,156,1)');q.addColorStop(.3,'rgba(255,198,112,.55)');q.addColorStop(1,'rgba(255,176,88,0)');g.fillStyle=q;g.fillRect(0,0,64,64);return NT.gl=cv}
+/* 뜰과 강아지까지 그린 뒤에 부름: 빛을 덧칠해 입히고, 그 위에 달 · 별 · 불빛을 더함(말풍선과 구름은 이 뒤에 그려 물들지 않음) */
+function ntDraw(c,t,D,two,vb){if(!NT.on)return;const b=VIL.b,n=NT.n,x0=vb?Math.max(b[0],vb[0]):b[0]-80,y0=vb?Math.max(b[1],vb[1]):b[1]-80,x1=vb?Math.min(b[2],vb[2]):b[2]+80,y1=vb?Math.min(b[3],vb[3]):b[3]+10;if(x1<=x0||y1<=y0)return;
+ c.fillStyle=NT.css;c.fillRect(x0,y0,x1-x0,y1-y0);if(n<.03)return;
+ const inV=(x,y,m)=>x>x0-m&&x<x1+m&&y>y0-m&&y<y1+m,gl=ntGlow(),GL=(x,y,r,a)=>{if(!inV(x,y,r))return;c.globalAlpha=Math.min(1,a*n);c.drawImage(gl,x-r,y-r*.8,r*2,r*1.6)},mx=566,my=b[1]+27;
+ /* 하늘: 달과 별(먼 산 위로만) */
+ if(y0<-6){if(inV(mx,my,40)){E(c,mx,my,28,28,'rgba(214,226,255,'+(.2*n).toFixed(2)+')');E(c,mx,my,15,15,'rgba(255,252,236,'+(.95*n).toFixed(2)+')');E(c,mx-5,my-4,3.4,2.6,'rgba(206,214,224,'+(.5*n).toFixed(2)+')');E(c,mx+5,my+4,2.4,2,'rgba(206,214,224,'+(.45*n).toFixed(2)+')')}
+  for(let i=0;i<44;i++){const x=b[0]+((i*.618034)%1)*(b[2]-b[0]),top=2-42*(.55*Math.sin(x*.0052+1.3)+.3*Math.sin(x*.01196+2.21)+.15*Math.sin(x*.02756+.78)+.5)-10,y=b[1]+4+((i*.381966+.13)%1)*(top-b[1]-4);
+   if(top<b[1]+8||!inV(x,y,3)||Math.hypot(x-mx,y-my)<32)continue;const tw=.4+.6*Math.abs(Math.sin(t*(.6+i%5*.17)+i*1.3)),r=i%7?.75:1.25;E(c,x,y,r,r,'rgba(255,250,232,'+(tw*n).toFixed(2)+')')}}
+ c.globalCompositeOperation='lighter';
+ /* 마을: 초가 창호에 불 */
+ {const W=VIL.win||[];c.fillStyle='rgba(255,188,96,'+(.5*n).toFixed(2)+')';for(let i=0;i<W.length;i++){const q=W[i];if(!inV(q[8],q[9],26))continue;c.globalAlpha=1;c.beginPath();c.moveTo(q[0],q[1]);c.lineTo(q[2],q[3]);c.lineTo(q[4],q[5]);c.lineTo(q[6],q[7]);c.closePath();c.fill();GL(q[8],q[9],17,.5)}}
+ /* 뜰: 석등(꽃계단 10,0) · 정자(뒤뜰 0,10) · 별채 마루와 초롱 · 다정(안뜰 Y2) · 놀이마당 청사초롱(SPB) — 구역의 기준 칸을 더해 적음.
+    지붕에 가리는 집은 처마 밑 마루 쪽에 불빛을 둠(지붕 위에 얹히면 어색함) */
+ if(D('lamp')){const p=IP(18.2,8.4,0);GL(p[0],p[1]-22,25,.6)}
+ if(D('jeong')){const p=IP(6.2,14.2,.7);GL(p[0],p[1],24,.4)}
+ if(two){const ax=Y2[0],ay=Y2[1];
+  if(D('maru'))for(const u of[.25,.75]){const p=IP(ax+11.6+6.8*u,ay+6.7,.8);GL(p[0],p[1],23,.4)}
+  if(D('lantern'))for(const x of[1.2,8.2]){const p=IP(ax+10+x,ay+7.9,2.3);GL(p[0],p[1]+14,22,.8)}
+  if(D('dajeong')){const p=IP(ax+4.3,ay+4.3,2.6);GL(p[0],p[1],17,.35)}}
+ if(D('sp_lamp')){const sx=SPB[0],sy=SPB[1],A=IP(sx+.6,sy+.6,3.2);for(const e of[[SPN-.6,.6],[.6,SPN-.6]]){const B=IP(sx+e[0],sy+e[1],3.2),hx=(A[0]+B[0])/2,hy=(A[1]+B[1])/2+12;
+   for(let i=1;i<6;i++){const u=i/6,x=(1-u)*(1-u)*A[0]+2*u*(1-u)*hx+u*u*B[0],y=(1-u)*(1-u)*A[1]+2*u*(1-u)*hy+u*u*B[1];GL(x,y+7,13,.8)}}}
+ /* 밤길 가는 마을 사람의 등불 · 개울가 반딧불 */
+ if(VIL.rd&&n>.3)for(let i=0;i<VFOLK.length;i++){const p=folkAt(i,t);GL(p[0]+p[2]*4,p[1]-9,11,.7)}
+ if(n>.5&&VIL.sp){const P=VIL.sp,m=P.length,k2=(n-.5)*2;for(let i=0;i<16;i++){const k=P[(i*7+3)%m],x=k[0]+((i*.618034)%1-.5)*76+Math.sin(t*.4+i*1.9)*10,y=k[1]-10+((i*.381966)%1-.5)*28+Math.cos(t*.33+i*1.3)*6,bl=Math.max(0,Math.sin(t*1.1+i*2.4))*k2;
+   if(bl<.05||!inV(x,y,8))continue;c.globalAlpha=bl*.55;c.drawImage(gl,x-5,y-5,10,10);c.globalAlpha=bl;E(c,x,y,1,1,'#d8ff8a')}}
+ c.globalAlpha=1;c.globalCompositeOperation='source-over'}
+
+
 function worldIso(c,t,st,pv,fx,vb){const D=id=>st.done[id]!==undefined||!!(pv&&pv.id===id),V=id=>pv&&pv.id===id?pv.v:st.done[id]|0,A=st.area,two=A>=PAGE2&&!st.one;
  const fade=k=>{let al=A<k?1:0;if(fx&&fx.a&&fx.a.k===k){const q=(t-fx.a.t0)/1.4;al=q<0?1:q<1?1-q:0}return al};
  /* 마을 바탕: 그려 둔 그림에서 보이는 만큼만 깔고, 그 위에 물결 같은 움직임 */
- if(!VIL.cv||VIL.key!==(two?2:1))vilBuild(two);
+ ntUpdate(t);if(!VIL.cv||VIL.key!==(two?2:1))vilBuild(two);
  {const b=VIL.b,s=VIL.s;if(!vb){c.fillStyle='#dbe8e4';c.fillRect(b[0]-80,b[1]-80,b[2]-b[0]+160,150);c.fillStyle='#bcd392';c.fillRect(b[0]-80,b[1]+70,b[2]-b[0]+160,b[3]-b[1]+10);c.drawImage(VIL.cv,b[0],b[1],b[2]-b[0],b[3]-b[1])}
   else{const X0=Math.max(b[0],vb[0]),Y0=Math.max(b[1],vb[1]),X1=Math.min(b[2],vb[2]),Y1=Math.min(b[3],vb[3]);if(X1>X0&&Y1>Y0)c.drawImage(VIL.cv,(X0-b[0])*s,(Y0-b[1])*s,(X1-X0)*s,(Y1-Y0)*s,X0,Y0,X1-X0,Y1-Y0)}}
  vilLive(c,t,vb);
@@ -1686,7 +1731,7 @@ function worldIso(c,t,st,pv,fx,vb){const D=id=>st.done[id]!==undefined||!!(pv&&p
  if(!vb||(vb[2]>790&&vb[1]<300)){let al=st.one||D('sp_open')?0:1;if(fx&&fx.s){const q=(t-fx.s.t0)/1.6;al=q<0?1:q<1?1-q:0}isoAt(SPB[0],SPB[1],()=>yardSp(c,t,D,al))}
  if(two&&(!vb||vb[0]<680)){isoAt(Y2[0],Y2[1],()=>yard2(c,t,st,D,V,A,fade));isoBridge(c)}
  if(!vb||vb[2]>384)yard1(c,t,st,D,V,A,fade);
- drawDogs(c,st,t);vilTop(c,t,vb);
+ drawDogs(c,st,t);ntDraw(c,t,D,two,vb);vilTop(c,t,vb);
  if(fx&&fx.g){const q=(t-fx.g.t0)/1.1;if(q>=0&&q<1){const x=fx.g.p[0],y=fx.g.p[1];c.globalAlpha=1-q;c.beginPath();c.arc(x,y,8+q*34,0,6.2832);c.lineWidth=2.5;c.strokeStyle='#fff6c8';c.stroke();for(let i=0;i<8;i++){const a=i/8*6.2832+q;FL(c,x+Math.cos(a)*(10+q*38),y+Math.sin(a)*(10+q*38)*.7,3.6,4,'#fff6c8','#f4c84f')}c.globalAlpha=1}}}
 /* ───── 상태 ───── */
 let S=null,sel=-1,CS=48,CLW=48,CLH=48,dpr=1,drag=null,needDraw=true,view='board',talkQ=null;
@@ -2475,7 +2520,7 @@ function openMore(){modal(b=>{b.append(h('h2','','더 보기'),h('p','','같은 
  const cats=h('div','row');S.cats.forEach(id=>{const s=h('span','pill');s.append(img('p_'+id),document.createTextNode(WHO[id].n));cats.append(s)});b.append(h('b','','강아지 식구 '+S.cats.length+'마리'),cats);
  const lb=h('label','fld','뜰 이름'),inp=h('input');inp.id='gName';inp.maxLength=10;inp.value=S.garden;inp.autocomplete='off';inp.onchange=()=>{const v=inp.value.trim().slice(0,10);if(v){S.garden=v;renderTasks();save()}};lb.append(inp);b.append(lb);
  const mn=h('div','row');mn.append(btn('도감','sb'+(colClaims()?' pri':''),openBook),btn('식구','sb',openFam),btn('이웃','sb',openNb),btn('할 일','sb'+(dqClaimable()?' pri':''),openQuests),btn('출석','sb',openAtt),btn('쪽지','sb',openNotes),btn('소식','sb',()=>openNews(false)));b.append(mn);
- const e=h('div','row end');e.append(btn('소리 '+(S.snd?'끄기':'켜기'),'sb',()=>{S.snd=S.snd?0:1;save();openMore()}));if(navigator.vibrate)e.append(btn('진동 '+(S.vib===0?'켜기':'끄기'),'sb',()=>{S.vib=S.vib===0?1:0;save();buzz(20);openMore()}));e.append(btn('처음부터 다시','sb',resetAsk),btn('닫기','sb pri',closeModal));b.append(e)})}
+ const e=h('div','row end');e.append(btn('소리 '+(S.snd?'끄기':'켜기'),'sb',()=>{S.snd=S.snd?0:1;save();openMore()}));if(navigator.vibrate)e.append(btn('진동 '+(S.vib===0?'켜기':'끄기'),'sb',()=>{S.vib=S.vib===0?1:0;save();buzz(20);openMore()}));e.append(btn('밤 빛 '+(S.nt===0?'켜기':'끄기'),'sb',()=>{S.nt=S.nt===0?1:0;NT.at=-9;save();openMore()}),btn('처음부터 다시','sb',resetAsk),btn('닫기','sb pri',closeModal));b.append(e)})}
 /* 소식 창. first=큰 패치 뒤 처음 들어왔을 때(못 본 것만, 닫으면 하루 선물로 이어짐) */
 function openNews(first){const from=first?S.news|0:-1,ls=NEWS.filter(x=>x.n>from).slice(0,first?1:3);if(first){S.news=NEWS_N;save()}
  modal(b=>{const hd=h('div','nh');hd.append(img('p_muk'),h('h2','',first?'새 소식이 왔어요':'소식'));b.append(hd);
@@ -2573,7 +2618,7 @@ function start(){
  setInterval(()=>{if(S){tickEn();if(S.alt===2)funTick();enTimer();placeCard()}},1000);
  S=load();if(S)enter();else showStart();
  initCloud();requestAnimationFrame(loop);
- window.__sd={state:()=>S,drop,tap,give,spawn,show,icon:iconURL,CH,AREAS,fix:fixState,poll:newsPoll,NEWS,cam,world:worldIso,day:d=>{fakeDay=d;refresh();if(view==='garden')renderTasks()},book:openBook,wk:openWk,sp:openSp,NOLI,ev:openEv,lq:openLq,nb:openNb,tk:openTk,tcol:openTcol,alt:altGo,mb:MB,wkb:wkbEnter,map:openMap,look:lookSet,fun:openFun};
+ window.__sd={state:()=>S,drop,tap,give,spawn,show,icon:iconURL,CH,AREAS,fix:fixState,poll:newsPoll,NEWS,cam,world:worldIso,day:d=>{fakeDay=d;refresh();if(view==='garden')renderTasks()},book:openBook,wk:openWk,sp:openSp,NOLI,ev:openEv,lq:openLq,nb:openNb,tk:openTk,tcol:openTcol,alt:altGo,mb:MB,wkb:wkbEnter,map:openMap,look:lookSet,fun:openFun,hour:h=>{NT.h=h;NT.at=-9}};
 }
 try{if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>{saveNow();return{}})}catch(e){}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(start);else start();
