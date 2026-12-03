@@ -429,6 +429,7 @@ const SAVE='sodam-garden-save-v1';
 /* 소식: 큰 패치를 올릴 때 맨 앞에 한 묶음을 넣고 n을 1 올림(작은 고침은 넣지 않음).
    하던 사람은 다음에 들어올 때 한 번 보고, 더 보기 → 소식에서 다시 봄. build.ps1이 맨 앞 n을 version.txt에 적음 */
 const NEWS=[
+ {n:33,d:'12월 3일',t:'엽전 궤 손봄',l:['궤에서 스무 닢은 이제 안 나와요','세 닢 · 여덟 닢이 나와요']},
  {n:32,d:'12월 3일',t:'개울가 아랫마을',l:['대장간 골목까지 고치면 열려요','글방 마을과 나루를 하나씩 고쳐요','섶다리를 놓으면 두 마을이 이어져요']},
  {n:31,d:'12월 3일',t:'꾸밈 놓기',l:['도감 묶음 보상을 받으면 꾸밈도 하나 와요','다 고친 뜰의 빈 터(＋)를 눌러 놓아요','이미 받은 묶음만큼 꾸밈이 와 있어요']},
  {n:30,d:'12월 3일',t:'대문 밖 주막거리',l:['차밭 언덕까지 가꾸면 열려요','낡은 주막과 대장간 골목을 고쳐요','짚풀 · 남새 · 쇠붙이가 재료로 들어요']},
@@ -2257,12 +2258,12 @@ function pullSm(i){const it=S.b[i];if(!it||it.k!=='sm'||it.l)return;const j=near
  const a=cellXY(i),b=cellXY(j);flies.push({to:j,fx:a[0],fy:a[1],tx:b[0],ty:b[1],t0:performance.now()});SFX.spawn();
  if(n<=0){burst(i,'#c9a45a');S.b[i]=null;sel=-1;toast('망태를 다 비웠어요')}else it.u=n;refresh()}
 /* 엽전 궤(cn의 끝 단계): 누를 때마다 엽전이 쏟아지고(CNP.coin) 곁에 엽전 닢이나 옥구슬 알이 하나 튀어나옴(기력을 쓰지 않음).
-   CNP.n번 꺼내면 사라짐. 칸의 u = 남은 횟수. 나온 닢을 다 모아도 궤 하나가 다시 되지는 않게 닢의 단계를 잡음(스무 닢 여덟이 궤 하나) */
+   CNP.n번 꺼내면 사라짐. 칸의 u = 남은 횟수. 나온 닢을 다 모아도 궤 하나가 다시 되지는 않게 세 닢 · 여덟 닢만 나옴(스무 닢 여덟이 궤 하나라, 다 모아도 반 궤가 안 됨) */
 const CNP={n:8,coin:25,gem:.12};
 function isChest(it){return!!it&&it.k==='cn'&&it.t>=CH.cn.it.length}
 function cnLeft(it){return it.u==null?CNP.n:it.u}
 function pullCn(i){const it=S.b[i];if(!isChest(it)||it.l)return;const j=nearEmpty(i);if(j<0){fullGuide();renderInfo();return}
- const n=cnLeft(it)-1,r=Math.random(),o=Math.random()<CNP.gem?{k:'ob',t:r<.15?2:1}:{k:'nb',t:r<.2?2:r<.65?3:4};S.b[j]=o;seen(o.k,o.t);S.coin+=CNP.coin;bump($('hCoin'));
+ const n=cnLeft(it)-1,r=Math.random(),o=Math.random()<CNP.gem?{k:'ob',t:r<.15?2:1}:{k:'nb',t:r<.3?2:3};S.b[j]=o;seen(o.k,o.t);S.coin+=CNP.coin;bump($('hCoin'));
  const a=cellXY(i),b=cellXY(j);flies.push({to:j,fx:a[0],fy:a[1],tx:b[0],ty:b[1],t0:performance.now()});burst(i,'#e8b23a');taps[i]=performance.now();SFX.spawn();buzz(9);
  if(n<=0){S.b[i]=null;sel=-1;toast('궤를 다 비웠어요')}else it.u=n;refresh()}
 /* 팔 수 없는 것: 모래시계·도구 조각·먹거나 여는 것·방망이 */
