@@ -427,6 +427,7 @@ const SAVE='sodam-garden-save-v1';
 /* 소식: 큰 패치를 올릴 때 맨 앞에 한 묶음을 넣고 n을 1 올림(작은 고침은 넣지 않음).
    하던 사람은 다음에 들어올 때 한 번 보고, 더 보기 → 소식에서 다시 봄. build.ps1이 맨 앞 n을 version.txt에 적음 */
 const NEWS=[
+ {n:29,d:'12월 3일',t:'도감에 새 갈래',l:['좌판과 장날 판의 물건도 도감에 실려요','묶음을 다 모으면 보상']},
  {n:28,d:'12월 3일',t:'저녁과 밤의 뜰',l:['해 질 녘엔 노을, 밤엔 달과 별이 떠요','창호 · 석등 · 초롱에 불이 켜져요','더 보기에서 끌 수 있어요']},
  {n:27,d:'12월 3일',t:'높은 도구의 새 모습',l:['Lv 12부터 도구마다 생김새가 달라져요','꽃수레 · 연장 장 · 황포돛배 · 기와 가마 · 수라간']},
  {n:26,d:'12월 3일',t:'끌어서 보따리에',l:['물건을 보따리 단추로 끌어다 놓으면 들어가요']},
@@ -1708,26 +1709,26 @@ function ntGlow(){if(NT.gl)return NT.gl;const cv=document.createElement('canvas'
 /* 뜰과 강아지까지 그린 뒤에 부름: 빛을 덧칠해 입히고, 그 위에 달 · 별 · 불빛을 더함(말풍선과 구름은 이 뒤에 그려 물들지 않음) */
 function ntDraw(c,t,D,two,vb){if(!NT.on)return;const b=VIL.b,n=NT.n,x0=vb?Math.max(b[0],vb[0]):b[0]-80,y0=vb?Math.max(b[1],vb[1]):b[1]-80,x1=vb?Math.min(b[2],vb[2]):b[2]+80,y1=vb?Math.min(b[3],vb[3]):b[3]+10;if(x1<=x0||y1<=y0)return;
  c.fillStyle=NT.css;c.fillRect(x0,y0,x1-x0,y1-y0);if(n<.03)return;
- const inV=(x,y,m)=>x>x0-m&&x<x1+m&&y>y0-m&&y<y1+m,gl=ntGlow(),GL=(x,y,r,a)=>{if(!inV(x,y,r))return;c.globalAlpha=Math.min(1,a*n);c.drawImage(gl,x-r,y-r*.8,r*2,r*1.6)},mx=566,my=b[1]+27;
+ const inV=(x,y,m)=>x>x0-m&&x<x1+m&&y>y0-m&&y<y1+m,gl=ntGlow(),LT=(x,y,r,a)=>{if(!inV(x,y,r))return;c.globalAlpha=Math.min(1,a*n);c.drawImage(gl,x-r,y-r*.8,r*2,r*1.6)},mx=566,my=b[1]+27;
  /* 하늘: 달과 별(먼 산 위로만) */
  if(y0<-6){if(inV(mx,my,40)){E(c,mx,my,28,28,'rgba(214,226,255,'+(.2*n).toFixed(2)+')');E(c,mx,my,15,15,'rgba(255,252,236,'+(.95*n).toFixed(2)+')');E(c,mx-5,my-4,3.4,2.6,'rgba(206,214,224,'+(.5*n).toFixed(2)+')');E(c,mx+5,my+4,2.4,2,'rgba(206,214,224,'+(.45*n).toFixed(2)+')')}
   for(let i=0;i<44;i++){const x=b[0]+((i*.618034)%1)*(b[2]-b[0]),top=2-42*(.55*Math.sin(x*.0052+1.3)+.3*Math.sin(x*.01196+2.21)+.15*Math.sin(x*.02756+.78)+.5)-10,y=b[1]+4+((i*.381966+.13)%1)*(top-b[1]-4);
    if(top<b[1]+8||!inV(x,y,3)||Math.hypot(x-mx,y-my)<32)continue;const tw=.4+.6*Math.abs(Math.sin(t*(.6+i%5*.17)+i*1.3)),r=i%7?.75:1.25;E(c,x,y,r,r,'rgba(255,250,232,'+(tw*n).toFixed(2)+')')}}
  c.globalCompositeOperation='lighter';
  /* 마을: 초가 창호에 불 */
- {const W=VIL.win||[];c.fillStyle='rgba(255,188,96,'+(.5*n).toFixed(2)+')';for(let i=0;i<W.length;i++){const q=W[i];if(!inV(q[8],q[9],26))continue;c.globalAlpha=1;c.beginPath();c.moveTo(q[0],q[1]);c.lineTo(q[2],q[3]);c.lineTo(q[4],q[5]);c.lineTo(q[6],q[7]);c.closePath();c.fill();GL(q[8],q[9],17,.5)}}
+ {const W=VIL.win||[];c.fillStyle='rgba(255,188,96,'+(.5*n).toFixed(2)+')';for(let i=0;i<W.length;i++){const q=W[i];if(!inV(q[8],q[9],26))continue;c.globalAlpha=1;c.beginPath();c.moveTo(q[0],q[1]);c.lineTo(q[2],q[3]);c.lineTo(q[4],q[5]);c.lineTo(q[6],q[7]);c.closePath();c.fill();LT(q[8],q[9],17,.5)}}
  /* 뜰: 석등(꽃계단 10,0) · 정자(뒤뜰 0,10) · 별채 마루와 초롱 · 다정(안뜰 Y2) · 놀이마당 청사초롱(SPB) — 구역의 기준 칸을 더해 적음.
     지붕에 가리는 집은 처마 밑 마루 쪽에 불빛을 둠(지붕 위에 얹히면 어색함) */
- if(D('lamp')){const p=IP(18.2,8.4,0);GL(p[0],p[1]-22,25,.6)}
- if(D('jeong')){const p=IP(6.2,14.2,.7);GL(p[0],p[1],24,.4)}
+ if(D('lamp')){const p=IP(18.2,8.4,0);LT(p[0],p[1]-22,25,.6)}
+ if(D('jeong')){const p=IP(6.2,14.2,.7);LT(p[0],p[1],24,.4)}
  if(two){const ax=Y2[0],ay=Y2[1];
-  if(D('maru'))for(const u of[.25,.75]){const p=IP(ax+11.6+6.8*u,ay+6.7,.8);GL(p[0],p[1],23,.4)}
-  if(D('lantern'))for(const x of[1.2,8.2]){const p=IP(ax+10+x,ay+7.9,2.3);GL(p[0],p[1]+14,22,.8)}
-  if(D('dajeong')){const p=IP(ax+4.3,ay+4.3,2.6);GL(p[0],p[1],17,.35)}}
+  if(D('maru'))for(const u of[.25,.75]){const p=IP(ax+11.6+6.8*u,ay+6.7,.8);LT(p[0],p[1],23,.4)}
+  if(D('lantern'))for(const x of[1.2,8.2]){const p=IP(ax+10+x,ay+7.9,2.3);LT(p[0],p[1]+14,22,.8)}
+  if(D('dajeong')){const p=IP(ax+4.3,ay+4.3,2.6);LT(p[0],p[1],17,.35)}}
  if(D('sp_lamp')){const sx=SPB[0],sy=SPB[1],A=IP(sx+.6,sy+.6,3.2);for(const e of[[SPN-.6,.6],[.6,SPN-.6]]){const B=IP(sx+e[0],sy+e[1],3.2),hx=(A[0]+B[0])/2,hy=(A[1]+B[1])/2+12;
-   for(let i=1;i<6;i++){const u=i/6,x=(1-u)*(1-u)*A[0]+2*u*(1-u)*hx+u*u*B[0],y=(1-u)*(1-u)*A[1]+2*u*(1-u)*hy+u*u*B[1];GL(x,y+7,13,.8)}}}
+   for(let i=1;i<6;i++){const u=i/6,x=(1-u)*(1-u)*A[0]+2*u*(1-u)*hx+u*u*B[0],y=(1-u)*(1-u)*A[1]+2*u*(1-u)*hy+u*u*B[1];LT(x,y+7,13,.8)}}}
  /* 밤길 가는 마을 사람의 등불 · 개울가 반딧불 */
- if(VIL.rd&&n>.3)for(let i=0;i<VFOLK.length;i++){const p=folkAt(i,t);GL(p[0]+p[2]*4,p[1]-9,11,.7)}
+ if(VIL.rd&&n>.3)for(let i=0;i<VFOLK.length;i++){const p=folkAt(i,t);LT(p[0]+p[2]*4,p[1]-9,11,.7)}
  if(n>.5&&VIL.sp){const P=VIL.sp,m=P.length,k2=(n-.5)*2;for(let i=0;i<16;i++){const k=P[(i*7+3)%m],x=k[0]+((i*.618034)%1-.5)*76+Math.sin(t*.4+i*1.9)*10,y=k[1]-10+((i*.381966)%1-.5)*28+Math.cos(t*.33+i*1.3)*6,bl=Math.max(0,Math.sin(t*1.1+i*2.4))*k2;
    if(bl<.05||!inV(x,y,8))continue;c.globalAlpha=bl*.55;c.drawImage(gl,x-5,y-5,10,10);c.globalAlpha=bl;E(c,x,y,1,1,'#d8ff8a')}}
  c.globalAlpha=1;c.globalCompositeOperation='source-over'}
@@ -2073,18 +2074,20 @@ function openQuests(){const a=AREAS[S.area],t=nextTask();
 function dqTake(j){const d=dqToday(),x=d.q[j];if(!x||x.got)return;if(x.p<x.n){SFX.no();toast('아직 다 하지 못했어요');return}x.got=1;S.coin+=dqCoin();wkAdd(3);SFX.give();bump($('hCoin'));refresh();openQuests()}
 function dqBox(){const d=dqToday();if(d.box)return;if(!d.q.every(x=>x.got)){SFX.no();toast('과제를 모두 먼저 받아요');return}d.box=1;gift({k:'hg',t:1},1);{const ow=ownTools();if(ow.length)gift({k:PART_OF[ow[Math.random()*ow.length|0]],t:1},1)}S.gem+=3;SFX.give();bump($('hGem'));refresh();openQuests();toast('상자: 모래시계 1 · 도구 조각 1 · 옥구슬 3')}
 
-/* ───── 도감: 갈래마다 다섯 단계씩 세 묶음. 묶음을 끝까지 만들어 보면(S.seen) 보상을 받음.
+/* ───── 도감: 갈래마다 다섯 단계씩 세 묶음(좌판의 짚풀 · 장날 판의 놀잇감은 두 묶음 — 못 본 동안에는 이름을 감춤). 묶음을 끝까지 만들어 보면(S.seen) 보상을 받음.
    방망이는 가장 높은 셋째 묶음에서만. 도구는 Lv 4·7·10에 닿으면(S.tseen) 보상. 받은 것은 S.col[id]=1 ───── */
-const COL_K=['fl','st','wd','po','fd','fi'];
+const COL_K=['fl','st','wd','po','fd','fi','ms','tg'];
+/* 묶음 수: 열다섯 단계 갈래는 셋, 좌판의 짚풀·장날 판의 놀잇감(아홉 단계)은 둘(다섯 + 넷) */
+function colN(k){return Math.min(3,Math.ceil(CH[k].it.length/5))}
 const COL_RW=[{k:'cn',t:1},{k:'cn',t:2,gem:5},{k:'jk',t:2,gem:10}];
 const TCOL=[[4,{k:'cn',t:2,gem:10}],[7,{k:'jk',t:1,gem:20}],[10,{k:'jk',t:3,gem:40}],[11,{k:'cn',t:3,gem:60}],[13,{k:'jk',t:4,gem:80}],[15,{k:'gm',t:2,gem:150}]];
 function colDone(k,s){return(S.seen[k]||0)>=Math.min(CH[k].it.length,(s+1)*5)}
-function colClaims(){let n=0;COL_K.forEach(k=>{for(let s=0;s<3;s++)if(colDone(k,s)&&!S.col[k+s])n++});toolKeys().forEach(g=>TCOL.forEach((m,i)=>{if((S.tseen[g]|0)>=m[0]&&!S.col['t_'+g+i])n++}));return n}
+function colClaims(){let n=0;COL_K.forEach(k=>{for(let s=0;s<colN(k);s++)if(colDone(k,s)&&!S.col[k+s])n++});toolKeys().forEach(g=>TCOL.forEach((m,i)=>{if((S.tseen[g]|0)>=m[0]&&!S.col['t_'+g+i])n++}));return n}
 function colTake(id,rw){if(S.col[id])return;S.col[id]=1;gift({k:rw.k,t:rw.t},1);if(rw.gem){S.gem+=rw.gem;bump($('hGem'))}SFX.give();refresh();toast('도감 보상: '+CH[rw.k].it[rw.t-1]+(rw.gem?' · 옥구슬 +'+rw.gem:''))}
 function rwPill(rw){const p=h('span','pill');p.append(img(rw.k+rw.t),document.createTextNode(CH[rw.k].it[rw.t-1]));if(rw.gem)p.append(img('gem'),document.createTextNode('+'+rw.gem));return p}
 function openBook(){const tot=COL_K.reduce((a,k)=>a+Math.min(S.seen[k]||0,CH[k].it.length),0),all=COL_K.reduce((a,k)=>a+CH[k].it.length,0);
  modal(b=>{const hd=h('div','nh');hd.append(img('note'),h('h2','','도감'));b.append(hd,h('p','','만들어 본 물건 '+tot+' / '+all+' · 묶음을 다 모으면 보상'));
-  COL_K.forEach(k=>{const n=CH[k].it.length,sn=Math.min(S.seen[k]||0,n),r=h('div','tk'),tx=h('div','tx'),pb=h('span','pbar dqb'),pf=h('i'),can=[0,1,2].some(s=>colDone(k,s)&&!S.col[k+s]);
+  COL_K.forEach(k=>{const n=CH[k].it.length,sn=Math.min(S.seen[k]||0,n),r=h('div','tk'),tx=h('div','tx'),pb=h('span','pbar dqb'),pf=h('i'),can=[0,1,2].some(s=>s<colN(k)&&colDone(k,s)&&!S.col[k+s]);
    if(!sn){r.classList.add('sm');tx.append(h('b','','아직 못 본 갈래'));r.append(img('more'),tx);b.append(r);return}
    pf.style.width=Math.round(sn/n*100)+'%';pb.append(pf,h('b','',sn+' / '+n));tx.append(h('b','',CH[k].n),pb);r.append(img(k+sn),tx,btn(can?'받기':'보기','sb'+(can?' pri':''),()=>openCol(k)));b.append(r)});
   /* 도구도 물건처럼 하나씩: 가장 높이 올려 본 단계까지 */
@@ -2095,8 +2098,8 @@ function openBook(){const tot=COL_K.reduce((a,k)=>a+Math.min(S.seen[k]||0,CH[k].
   const e=h('div','row end');e.append(btn('닫기','sb pri',closeModal));b.append(e)})}
 function openCol(k){const ch=CH[k],sn=Math.min(S.seen[k]||0,ch.it.length);
  modal(b=>{const hd=h('div','nh');hd.append(img(k+Math.max(1,sn)),h('h2','',ch.n+' 도감'));b.append(hd);
-  ['첫째','둘째','셋째'].forEach((nm,s)=>{const rw=COL_RW[s],done=colDone(k,s),hr=h('div','ah colh');hr.append(h('span','',nm+' 묶음'),rwPill(rw));
-   if(S.col[k+s])hr.append(h('small','','받음'));else hr.append(btn('받기','sb'+(done?' pri':' off'),()=>{if(!done){SFX.no();toast('다섯 가지를 다 만들면 받아요');return}colTake(k+s,rw);openCol(k)}));
+  ['첫째','둘째','셋째'].slice(0,colN(k)).forEach((nm,s)=>{const rw=COL_RW[s],done=colDone(k,s),hr=h('div','ah colh');hr.append(h('span','',nm+' 묶음'),rwPill(rw));
+   if(S.col[k+s])hr.append(h('small','','받음'));else hr.append(btn('받기','sb'+(done?' pri':' off'),()=>{if(!done){SFX.no();toast('묶음을 다 만들면 받아요');return}colTake(k+s,rw);openCol(k)}));
    const g=h('div','grid g5');for(let i=s*5;i<s*5+5&&i<ch.it.length;i++){const kn=i<sn,c=h('div','cell'+(kn?'':' dim'));c.append(h('i','no',String(i+1)),img(k+(i+1)),h('small','',kn?ch.it[i]:'?'));g.append(c)}
    b.append(hr,g)});
   const e=h('div','row end');e.append(btn('도감','sb',openBook),btn('닫기','sb pri',closeModal));b.append(e)})}
