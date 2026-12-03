@@ -134,9 +134,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--chija);outline-
 #app.look #gw{margin:9px 7px 12px}
 #gBack{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);height:32px;padding:0 15px;border-radius:16px;background:var(--btn-g);border:1.5px solid #cdb886;box-shadow:0 3px 0 #bfa670;font-family:var(--f-d);font-size:13px;color:#5a4630}
 /* 판 고르기 패: 판의 위 틀에 걸린 나무 패(합치기 판·좌판·장날 판). 지금 판은 밝은 종이 패, 장날 판은 평일에 흐림 */
-#bw{position:relative}
-#bw.tabs{padding-top:14px}
-#bTabs{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:2;white-space:nowrap}
+/* 판 고르기 패: 판의 틀 위에 따로 놓임(틀·칸과 겹치지 않게 흐름 안에 둠). 높이와 위아래 여백은 sizeBoard의 셈과 맞출 것 */
+#bw.tabs{display:flex;flex-direction:column;align-items:center;justify-content:center}
+#bTabs{display:flex;gap:6px;white-space:nowrap;flex:none;margin:2px 0 15px}
+#app.tight #bTabs{margin:1px 0 13px}
+#app.tight #bTabs button{height:22px;font-size:12px;padding:0 8px 0 3px}
+#app.tight #bTabs img{width:18px;height:18px}
 #bTabs button{position:relative;display:flex;align-items:center;gap:3px;height:25px;padding:0 9px 0 4px;border-radius:8px;background:var(--wood-g);color:var(--cream);font-family:var(--f-d);font-size:12.5px;text-shadow:0 1px 0 rgba(60,30,10,.5);box-shadow:inset 0 1.5px 0 rgba(255,235,200,.45),0 0 0 1.5px var(--wood-dd),0 2px 0 1.5px rgba(50,30,12,.55)}
 #bTabs img{width:21px;height:21px;flex:none}
 #bTabs .on{background:var(--btn-g);color:#4a3826;text-shadow:none;box-shadow:inset 0 0 0 1.5px #fff,0 0 0 1.5px var(--wood-dd),0 2px 0 1.5px rgba(50,30,12,.55)}
@@ -1821,8 +1824,8 @@ function drawBoard(now){needDraw=false;const c=$('cv').getContext('2d');c.setTra
  if(S.tut<5&&!talkQ&&!dragging){const tx=TIPS[S.tut],bh=CS*.62;c.font=Math.round(CS*.31)+'px Jua,"Malgun Gothic",sans-serif';const bw=c.measureText(tx).width+CS*.7,bx0=(COLS*CS-bw)/2,by0=CS*.14;c.globalAlpha=.94;R(c,bx0,by0,bw,bh,bh/2,'#2f5d7c');c.globalAlpha=1;c.fillStyle='#ffffff';c.textAlign='center';c.textBaseline='middle';c.fillText(tx,COLS*CS/2,by0+bh/2+1)}}
 function cellAt(x,y){if(x<0||y<0||x>=COLS*CS||y>=ROWS*CS)return-1;return(y/CS|0)*COLS+(x/CS|0)}
 /* 판 둘레에 나무 틀(그림자)이 있어 그만큼 비워 둠: 양옆은 화면 여백으로 조금 나가도 됨 */
-function sizeBoard(){sizeBoard0();/* 판 고르기 패는 판의 위 틀에 걸침(틀 위로 조금 올라옴) */const t=$('bTabs');if(!t.hidden)t.style.top=($('cv').offsetTop-26)+'px'}
-function sizeBoard0(){const w=$('bw'),ap=$('app'),pad=(innerHeight<=820?23:30)+($('bTabs').hidden?0:14),m=()=>[(w.clientWidth-6)/COLS,(w.clientHeight-pad)/ROWS];
+/* 판 고르기 패가 보이면 그 높이와 위아래 여백(보통 17 · tight 14, CSS와 같게)만큼 더 비움 — 패는 틀 위에 따로 놓임 */
+function sizeBoard(){const w=$('bw'),ap=$('app'),tb=$('bTabs'),pad=innerHeight<=820?23:30,m=()=>[(w.clientWidth-6)/COLS,(w.clientHeight-pad-(tb.hidden?0:tb.offsetHeight+(ap.classList.contains('tight')?14:17)))/ROWS];
  /* 판이 높이에 걸려 작아지면 주문의 이름 띠를 접고 정보 줄을 낮춰(tight) 판에 자리를 줌 */
  ap.classList.remove('tight');let a=m();if(a[1]<a[0]-.5){ap.classList.add('tight');a=m()}
  const cs=Math.floor(Math.min(a[0],a[1]));if(cs<12)return;if(cs===CS&&$('cv').style.width===COLS*cs+'px'&&$('cv').style.height===ROWS*cs+'px')return;CS=cs;dpr=Math.min(3,window.devicePixelRatio||1);const cv=$('cv');cv.style.width=COLS*CS+'px';cv.style.height=ROWS*CS+'px';cv.width=Math.round(COLS*CS*dpr);cv.height=Math.round(ROWS*CS*dpr);needDraw=true}
@@ -2046,7 +2049,7 @@ function altGo(m){m=m|0;if(!S||(S.alt|0)===m||!(m>=0&&m<SUBS.length))return;if(m
    도장: 덩굴 하나 풀 때 +2, 주문 한 장 +3(어려운 주문 +6) — 합치기 판(주문 +2)보다 잘 쌓임. 엽전·경험은 합치기 판과 같음 ───── */
 function wkbOpen(){return S.tut>=5&&S.lv>=ALT.lv&&!!wkKey()}
 /* ───── 가는 곳 알리기 ─────
-   판 고르기 패(#bTabs): 판의 위 틀에 걸린 나무 패 셋 — 그림과 이름으로 합치기 판·좌판·장날 판을 늘 보여 주고, 누르면 그 판으로 감.
+   판 고르기 패(#bTabs): 판의 틀 위에 놓인 나무 패 셋 — 그림과 이름으로 합치기 판·좌판·장날 판을 늘 보여 주고, 누르면 그 판으로 감.
    좌판이 열린 뒤(altOpen)부터 보임. 지금 판은 밝게, 장날 판은 평일에 흐리게(토·일). 아직 안 가 본 판에는 붉은 점.
    새 판 알림(placeCard): 좌판은 처음 열렸을 때 한 번(S.sbSaw), 장날 판은 주말마다 한 번(S.wkSaw=그 주말 열쇠) 어떤 판인지 창으로 알림 */
 let tabSig='';
